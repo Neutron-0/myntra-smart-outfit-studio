@@ -83,8 +83,14 @@ export interface SizeScoreItem {
 export interface SizeAdviceResult {
   recommendedSize: ApparelSize;
   confidencePct: number;
-  evidenceLevel: "low" | "moderate" | "high";
+  evidenceLevel: "insufficient" | "limited" | "moderate" | "high";
+  method:
+    | "measurement-matched"
+    | "feedback-calibrated"
+    | "rule-based-estimate"
+    | "insufficient-data";
   rationale: string;
+  limitationNote: string | null;
   feedbackAlert: string | null;
   sizeBreakdown: SizeScoreItem[];
 }

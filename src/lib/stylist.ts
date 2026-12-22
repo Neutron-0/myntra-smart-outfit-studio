@@ -1,3 +1,7 @@
+import {
+  evaluateOutfitCompatibility,
+  type OutfitCompatibilityResult,
+} from "./outfit-compatibility";
 import type { FitProfile, Occasion, Product } from "./types";
 
 export interface HarmonyResult {
@@ -6,97 +10,44 @@ export interface HarmonyResult {
   notes: string[];
 }
 
-const NEUTRAL_KEYWORDS = [
-  "black",
-  "white",
-  "ivory",
-  "cream",
-  "beige",
-  "sand",
-  "charcoal",
-  "graphite",
-  "tan",
-  "indigo",
-  "brown",
-  "espresso",
-];
-
-function isNeutralColor(colorName: string): boolean {
-  const lower = colorName.toLowerCase();
-  return NEUTRAL_KEYWORDS.some((k) => lower.includes(k));
+/**
+ * Backward-compatible wrapper around the transparent Outfit Compatibility Engine.
+ */
+export function scoreOutfitHarmony(items: Product[]): HarmonyResult {
+  const res = evaluateOutfitCompatibility(items);
+  return {
+    score: res.overallScore ?? 0,
+    verdict: res.verdict,
+    notes: [res.summaryExplanation, ...res.improvements].filter(Boolean),
+  };
 }
 
-export function scoreOutfitHarmony(items: Product[]): HarmonyResult {
-  if (items.length === 0) {
-    return { score: 0, verdict: "Add pieces to score", notes: [] };
-  }
-  if (items.length === 1) {
-    return {
-      score: 68,
-      verdict: "Great starting piece",
-      notes: ["Add a matching bottom or footwear to complete the look."],
-    };
-  }
-
-  let score = 74;
-  const notes: string[] = [];
-
-  // Occasion alignment
-  const occasions = items.map((i) => i.occasion);
-  const dominantOccasion = occasions[0];
-  const sameOccasionCount = occasions.filter((o) => o === dominantOccasion).length;
-  if (sameOccasionCount === items.length) {
-    score += 14;
-    notes.push(`Cohesive ${dominantOccasion} occasion pairing across all pieces.`);
-  } else if (sameOccasionCount >= items.length - 1) {
-    score += 7;
-    notes.push("Balanced cross-occasion smart-casual layering.");
-  } else {
-    score -= 6;
-    notes.push("Eclectic mix — consider aligning footwear or top occasion.");
-  }
-
-  // Color palette harmony
-  const neutralCount = items.filter((i) => isNeutralColor(i.color)).length;
-  if (neutralCount >= items.length - 1) {
-    score += 9;
-    notes.push("Clean neutral-anchored palette keeps proportions effortless.");
-  } else if (neutralCount >= 1) {
-    score += 5;
-    notes.push("Statement color grounded by neutral supporting pieces.");
-  }
-
-  // Completeness bonus
-  const categories = new Set(items.map((i) => i.category));
-  if (categories.has("Tops") && categories.has("Bottoms") && categories.has("Footwear")) {
-    score += 2;
-  }
-
-  const finalScore = Math.min(98, Math.max(58, score));
-  const verdict =
-    finalScore >= 90
-      ? "Runway-Ready Match"
-      : finalScore >= 80
-      ? "Stylist Approved"
-      : "Good Mix";
-
-  return { score: finalScore, verdict, notes };
+export interface StylistQueryOptions {
+  query?: string;
+  occasion?: Occasion | "Any";
+  budgetInr?: number | null;
+  preferredColor?: string;
+  stylePreference?: "Balanced" | "Tailored" | "Relaxed";
+  includeAccessory?: boolean;
 }
 
 export interface StylistOutfitSuggestion {
+  id: string;
   title: string;
   occasion: Occasion;
   harmony: HarmonyResult;
+  compatibility: OutfitCompatibilityResult;
   totalPrice: number;
   stylistNote: string;
+  missingWarnings: string[];
   top: Product;
   bottom: Product;
   footwear: Product;
-  accessory: Product;
+  accessory: Product | null;
 }
 
 export function generateStylistRecommendations(
-  query: string,
+  input: string | StylistQueryOptions,
   products: Product[],
   fitProfile?: FitProfile | null
 ): {
@@ -104,102 +55,147 @@ export function generateStylistRecommendations(
   detectedBudget: number | null;
   suggestions: StylistOutfitSuggestion[];
 } {
-  const q = query.toLowerCase();
+  const opts: StylistQueryOptions =
+    typeof input === "string" ? { query: input } : input;
+  const q = (opts.query ?? "").toLowerCase();
 
-  let detectedOccasion: Occasion | null = null;
-  if (/(ethnic|festive|diwali|wedding|kurta|traditional|sangeet)/.test(q)) {
-    detectedOccasion = "Ethnic";
-  } else if (/(party|club|date|night|evening|cocktail)/.test(q)) {
-    detectedOccasion = "Party";
-  } else if (/(office|work|formal|meeting|interview|business)/.test(q)) {
-    detectedOccasion = "Office";
-  } else if (/(casual|weekend|brunch|travel|street|everyday|chill)/.test(q)) {
-    detectedOccasion = "Casual";
+  let detectedOccasion: Occasion | null =
+    opts.occasion && opts.occasion !== "Any" ? opts.occasion : null;
+
+  if (!detectedOccasion && q) {
+    if (/(ethnic|festive|diwali|wedding|kurta|traditional|sangeet)/.test(q)) {
+      detectedOccasion = "Ethnic";
+    } else if (/(party|club|date|night|evening|cocktail)/.test(q)) {
+      detectedOccasion = "Party";
+    } else if (/(office|work|formal|meeting|interview|business)/.test(q)) {
+      detectedOccasion = "Office";
+    } else if (/(casual|weekend|brunch|travel|street|everyday|chill)/.test(q)) {
+      detectedOccasion = "Casual";
+    }
   }
 
   const budgetMatch = q.match(/(?:under|below|within|budget|rs\.?|₹)\s*(\d{3,5})/i);
-  const detectedBudget = budgetMatch ? Number(budgetMatch[1]) : null;
+  const detectedBudget =
+    typeof opts.budgetInr === "number" && opts.budgetInr > 0
+      ? opts.budgetInr
+      : budgetMatch
+      ? Number(budgetMatch[1])
+      : null;
 
   const tops = products.filter((p) => p.category === "Tops");
   const bottoms = products.filter((p) => p.category === "Bottoms");
   const footwear = products.filter((p) => p.category === "Footwear");
   const accessories = products.filter((p) => p.category === "Accessories");
 
+  if (tops.length === 0 || bottoms.length === 0 || footwear.length === 0) {
+    return { detectedOccasion, detectedBudget, suggestions: [] };
+  }
+
+  const seenKeys = new Set<string>();
   const candidates: StylistOutfitSuggestion[] = [];
+  const prefColor = opts.preferredColor?.trim().toLowerCase() ?? "";
 
   for (const top of tops) {
     if (detectedOccasion && top.occasion !== detectedOccasion) continue;
 
-    // Pick best matching bottom, footwear, accessory
-    const sortedBottoms = [...bottoms].sort((a, b) => {
-      const aMatch = a.occasion === top.occasion ? 1 : 0;
-      const bMatch = b.occasion === top.occasion ? 1 : 0;
-      return bMatch - aMatch || a.price - b.price;
-    });
-    const sortedFootwear = [...footwear].sort((a, b) => {
-      const aMatch = a.occasion === top.occasion ? 1 : 0;
-      const bMatch = b.occasion === top.occasion ? 1 : 0;
-      return bMatch - aMatch || a.price - b.price;
-    });
-    const sortedAcc = [...accessories].sort((a, b) => {
-      const aMatch = a.occasion === top.occasion ? 1 : 0;
-      const bMatch = b.occasion === top.occasion ? 1 : 0;
-      return bMatch - aMatch || a.price - b.price;
-    });
+    for (const bottom of bottoms) {
+      for (const shoe of footwear) {
+        const acc =
+          opts.includeAccessory !== false && accessories.length > 0
+            ? accessories.find((a) => a.occasion === (detectedOccasion ?? top.occasion)) ??
+              accessories[0]
+            : null;
 
-    const bottom = sortedBottoms[0];
-    const shoe = sortedFootwear[0];
-    const acc = sortedAcc[0];
-    if (!bottom || !shoe || !acc) continue;
+        const items = acc ? [top, bottom, shoe, acc] : [top, bottom, shoe];
+        const totalPrice = items.reduce((s, p) => s + p.price, 0);
 
-    const totalPrice = top.price + bottom.price + shoe.price + acc.price;
-    const harmony = scoreOutfitHarmony([top, bottom, shoe, acc]);
+        if (detectedBudget && totalPrice > detectedBudget) continue;
 
-    if (detectedBudget && totalPrice > detectedBudget * 1.25) continue;
+        if (
+          prefColor &&
+          !items.some((i) => i.color.toLowerCase().includes(prefColor))
+        ) {
+          continue;
+        }
 
-    const sizeHint = fitProfile?.recommendedSize
-      ? ` Recommended in your ${fitProfile.recommendedSize} (${fitProfile.preferredFit} fit).`
-      : "";
+        if (opts.stylePreference === "Tailored") {
+          const hasSlimOrReg =
+            top.garmentFit !== "Oversized" && bottom.garmentFit !== "Relaxed";
+          if (!hasSlimOrReg) continue;
+        } else if (opts.stylePreference === "Relaxed") {
+          const hasRelaxed =
+            top.garmentFit === "Relaxed" || bottom.garmentFit === "Relaxed";
+          if (!hasRelaxed) continue;
+        }
 
-    candidates.push({
-      title: `${top.occasion} ${top.color} Edit`,
-      occasion: top.occasion,
-      harmony,
-      totalPrice,
-      stylistNote: `Pairs ${top.brand}'s ${top.color.toLowerCase()} ${top.fabric.toLowerCase()} top with ${bottom.color.toLowerCase()} bottoms and ${shoe.name.toLowerCase()}.${sizeHint}`,
-      top,
-      bottom,
-      footwear: shoe,
-      accessory: acc,
-    });
+        const key = `${top.id}:${bottom.id}:${shoe.id}:${acc?.id ?? "none"}`;
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+
+        const compatibility = evaluateOutfitCompatibility(items, {
+          targetOccasion: detectedOccasion ?? top.occasion,
+          budgetInr: detectedBudget,
+        });
+
+        const missingWarnings: string[] = [];
+        const hasMissingChart = items.some((i) =>
+          i.variants.every((v) => !v.chestCm && !v.waistCm)
+        );
+        if (hasMissingChart) {
+          missingWarnings.push(
+            "Some items lack detailed garment measurement charts."
+          );
+        }
+
+        const sizeHint = fitProfile?.recommendedSize
+          ? ` Profile size: ${fitProfile.recommendedSize} (${fitProfile.preferredFit} fit).`
+          : "";
+
+        candidates.push({
+          id: key,
+          title: `${detectedOccasion ?? top.occasion} ${top.color} Look`,
+          occasion: detectedOccasion ?? top.occasion,
+          harmony: {
+            score: compatibility.overallScore ?? 0,
+            verdict: compatibility.verdict,
+            notes: [
+              compatibility.summaryExplanation,
+              ...compatibility.improvements,
+            ],
+          },
+          compatibility,
+          totalPrice,
+          stylistNote: `${compatibility.summaryExplanation}${sizeHint}`,
+          missingWarnings,
+          top,
+          bottom,
+          footwear: shoe,
+          accessory: acc,
+        });
+      }
+    }
   }
 
-  // Fallback if budget filter was super tight
-  if (candidates.length === 0 && tops.length > 0 && bottoms.length > 0 && footwear.length > 0 && accessories.length > 0) {
-    const cheapestTop = [...tops].sort((a, b) => a.price - b.price)[0];
-    const cheapestBottom = [...bottoms].sort((a, b) => a.price - b.price)[0];
-    const cheapestShoe = [...footwear].sort((a, b) => a.price - b.price)[0];
-    const cheapestAcc = [...accessories].sort((a, b) => a.price - b.price)[0];
-    const totalPrice =
-      cheapestTop.price + cheapestBottom.price + cheapestShoe.price + cheapestAcc.price;
-    candidates.push({
-      title: "Smart Value Capsule Look",
-      occasion: cheapestTop.occasion,
-      harmony: scoreOutfitHarmony([cheapestTop, cheapestBottom, cheapestShoe, cheapestAcc]),
-      totalPrice,
-      stylistNote: `Best-value complete 4-piece look curated from the catalog.`,
-      top: cheapestTop,
-      bottom: cheapestBottom,
-      footwear: cheapestShoe,
-      accessory: cheapestAcc,
-    });
-  }
+  candidates.sort(
+    (a, b) =>
+      (b.compatibility.overallScore ?? 0) - (a.compatibility.overallScore ?? 0) ||
+      a.totalPrice - b.totalPrice
+  );
 
-  candidates.sort((a, b) => b.harmony.score - a.harmony.score || a.totalPrice - b.totalPrice);
+  // Return top 4 diverse combinations (avoiding repeating the exact same top+bottom)
+  const diverse: StylistOutfitSuggestion[] = [];
+  const usedPairs = new Set<string>();
+  for (const c of candidates) {
+    const pairKey = `${c.top.id}:${c.bottom.id}`;
+    if (usedPairs.has(pairKey)) continue;
+    usedPairs.add(pairKey);
+    diverse.push(c);
+    if (diverse.length >= 4) break;
+  }
 
   return {
     detectedOccasion,
     detectedBudget,
-    suggestions: candidates.slice(0, 3),
+    suggestions: diverse,
   };
 }
