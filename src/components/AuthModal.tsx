@@ -12,6 +12,7 @@ export function AuthModal() {
     refreshSession,
     isAuthModalOpen,
     setAuthModalOpen,
+    setFitModalOpen,
     showToast,
   } = useStore();
 
@@ -107,17 +108,41 @@ export function AuthModal() {
       </div>
 
       {!authConfigured ? (
-        <div className="mt-5 rounded-xl border border-[#FFD1DC] bg-[#FFF5F7] p-4 text-xs text-[#282C3F] space-y-2">
-          <div className="flex items-center gap-2 font-extrabold text-[#FF3F6C]">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>Supabase Auth Not Configured</span>
+        <div className="mt-5 space-y-4">
+          <div className="rounded-xl border border-[#03A685]/30 bg-[#F4FBF9] p-4 text-xs text-[#282C3F] space-y-2">
+            <div className="flex items-center gap-2 font-extrabold text-[#03A685]">
+              <User className="h-4 w-4 shrink-0" />
+              <span>Guest Demo Mode Active</span>
+            </div>
+            <p className="text-[#535766] leading-relaxed">
+              No sign-in is required for this hackathon demonstration. Your Fit
+              Profile, Lookbook outfits, Shopping Bag, Mock Orders, Fit Feedback,
+              and Store Insights are saved locally in this browser.
+            </p>
+            <p className="text-[11px] text-[#686B78]">
+              Cloud account sync requires Supabase credentials in{" "}
+              <code className="font-mono">.env.local</code>, which are optional.
+            </p>
           </div>
-          <p className="text-[#535766] leading-relaxed">
-            Set <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-            <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in{" "}
-            <code className="font-mono">.env.local</code> to enable real account
-            sign-in and persistent user profiles.
-          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthModalOpen(false);
+                setFitModalOpen(true);
+              }}
+              className="flex-1 rounded-lg bg-[#03A685] py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#028D71]"
+            >
+              Open Fit Profile
+            </button>
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(false)}
+              className="flex-1 rounded-lg border border-[#D4D5D9] py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:bg-[#F5F5F6]"
+            >
+              Continue Browsing
+            </button>
+          </div>
         </div>
       ) : user ? (
         <div className="mt-5 space-y-4">

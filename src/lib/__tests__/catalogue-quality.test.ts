@@ -12,8 +12,9 @@ describe("Catalogue Quality Validator & Bundled Demo Catalogue", () => {
     expect(report.verifiedCount).toBe(0);
     expect(report.demoCount).toBe(24);
     expect(report.purchasableCount).toBe(24);
-    expect(report.departmentCoverage.Men).toBeGreaterThanOrEqual(8);
-    expect(report.departmentCoverage.Women).toBeGreaterThanOrEqual(8);
+    expect(report.departmentCoverage.Men).toBe(12);
+    expect(report.departmentCoverage.Women).toBe(10);
+    expect(report.departmentCoverage.Unisex).toBe(2);
     expect(report.categoryCoverage.Tops).toBeGreaterThanOrEqual(6);
     expect(report.categoryCoverage.Bottoms).toBeGreaterThanOrEqual(6);
     expect(report.categoryCoverage.Footwear).toBeGreaterThanOrEqual(4);

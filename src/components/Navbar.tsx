@@ -28,6 +28,7 @@ export function Navbar() {
   const router = useRouter();
   const {
     user,
+    authConfigured,
     setAuthModalOpen,
     cart,
     setCartOpen,
@@ -168,12 +169,22 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setAuthModalOpen(true)}
-            aria-label={user ? "Account profile" : "Sign in"}
+            aria-label={
+              user
+                ? "Account profile"
+                : authConfigured
+                ? "Sign in"
+                : "Guest demo mode info"
+            }
             className="inline-flex items-center gap-1 rounded-full border border-[#EAEAEC] p-2 sm:px-2.5 sm:py-1.5 text-xs font-bold text-[#282C3F] hover:bg-[#F5F5F6] whitespace-nowrap"
           >
             <User className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden 2xl:inline">
-              {user ? user.displayName || "Account" : "Sign In"}
+              {user
+                ? user.displayName || "Account"
+                : authConfigured
+                ? "Sign In"
+                : "Guest Demo"}
             </span>
           </button>
 

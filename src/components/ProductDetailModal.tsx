@@ -249,9 +249,14 @@ export function ProductDetailModal({
               <p>
                 <strong>Source:</strong>{" "}
                 {product.isDemo
-                  ? `Demo (${product.sourceProvider ?? "unsourced"})`
+                  ? "Demo Fixture — Editorial Unsplash Photography"
                   : product.sourceProvider ?? "Verified Feed"}
               </p>
+              {product.isDemo && (
+                <p>
+                  <strong>Snapshot:</strong> 2026-12-22 (not live Myntra SKU stock)
+                </p>
+              )}
               {!product.isDemo && product.sourceUrl && (
                 <a
                   href={product.sourceUrl}

@@ -15,6 +15,7 @@ import {
   type DemoSavedOutfit,
   type DemoStoreState,
 } from "@/lib/demo-store";
+import { DEV_PREVIEW_CATALOGUE } from "@/lib/dev-preview-catalogue";
 import type { FeedbackSkew } from "@/lib/size-advisor";
 import type {
   CartItem,
@@ -52,6 +53,14 @@ interface StoreContextValue {
     product: Product,
     selectedSize: SizeCode,
     meta?: { recommendedSize?: FitProfile["recommendedSize"]; fitConfidence?: number }
+  ) => void;
+  addOutfitToCart: (
+    items: Array<{
+      product: Product;
+      selectedSize: SizeCode;
+      recommendedSize?: FitProfile["recommendedSize"];
+      fitConfidence?: number;
+    }>
   ) => void;
   updateCartQty: (productId: string, selectedSize: SizeCode, delta: number) => void;
   removeFromCart: (productId: string, selectedSize: SizeCode) => void;
@@ -124,11 +133,18 @@ interface StoreContextValue {
   showToast: (msg: string) => void;
 }
 
+const SUPABASE_CONFIGURED_AT_BUILD = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+);
+
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [authConfigured, setAuthConfigured] = useState(true);
+  const [authConfigured, setAuthConfigured] = useState(
+    SUPABASE_CONFIGURED_AT_BUILD
+  );
   const [isAuthModalOpen, setAuthModalOpen] = useState(false);
 
   const [storeState, setStoreState] = useState<DemoStoreState>(() =>
@@ -145,11 +161,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isWishlistOpen, setWishlistOpen] = useState(false);
   const [isFitModalOpen, setFitModalOpen] = useState(false);
   const [isStylistOpen, setStylistOpen] = useState(false);
-  const [devPreviewEnabled, setDevPreviewEnabled] = useState(false);
+  const [devPreviewEnabled, setDevPreviewEnabled] = useState(
+    !SUPABASE_CONFIGURED_AT_BUILD
+  );
   const [toast, setToast] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   const refreshSession = useCallback(async () => {
+    if (!SUPABASE_CONFIGURED_AT_BUILD) {
+      setAuthConfigured(false);
+      setDevPreviewEnabled(true);
+      setUser(null);
+      return;
+    }
     try {
       const res = await fetch("/api/auth/session");
       if (res.status === 503) {
@@ -178,6 +202,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     queueMicrotask(() => {
       const loaded = readDemoStore();
       setStoreState(loaded);
+      const byId = new Map(DEV_PREVIEW_CATALOGUE.map((p) => [p.id, p]));
+      setOutfitDraft({
+        top: loaded.outfitDraftIds.topId
+          ? byId.get(loaded.outfitDraftIds.topId) ?? null
+          : null,
+        bottom: loaded.outfitDraftIds.bottomId
+          ? byId.get(loaded.outfitDraftIds.bottomId) ?? null
+          : null,
+        footwear: loaded.outfitDraftIds.footwearId
+          ? byId.get(loaded.outfitDraftIds.footwearId) ?? null
+          : null,
+        accessory: loaded.outfitDraftIds.accessoryId
+          ? byId.get(loaded.outfitDraftIds.accessoryId) ?? null
+          : null,
+      });
       setHydrated(true);
       void refreshSession();
     });
@@ -233,6 +272,45 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return { ...prev, cart: nextCart };
     });
     showToast(`Added ${product.brand} (${selectedSize}) to bag`);
+  };
+
+  const addOutfitToCart: StoreContextValue["addOutfitToCart"] = (items) => {
+    if (items.length === 0) return;
+    setStoreState((prev) => {
+      let nextCart = [...prev.cart];
+      for (const item of items) {
+        const variant = item.product.variants?.find(
+          (v) => v.sizeCode === item.selectedSize
+        );
+        const existing = nextCart.find(
+          (c) =>
+            c.product.id === item.product.id &&
+            c.selectedSize === item.selectedSize
+        );
+        nextCart = existing
+          ? nextCart.map((c) =>
+              c.product.id === item.product.id &&
+              c.selectedSize === item.selectedSize
+                ? { ...c, quantity: c.quantity + 1 }
+                : c
+            )
+          : [
+              ...nextCart,
+              {
+                product: item.product,
+                variantId: variant?.id,
+                selectedSize: item.selectedSize,
+                quantity: 1,
+                recommendedSize: item.recommendedSize,
+                fitConfidence: item.fitConfidence,
+              },
+            ];
+      }
+      return { ...prev, cart: nextCart };
+    });
+    showToast(
+      `Added ${items.length} ${items.length === 1 ? "item" : "items"} from outfit to bag`
+    );
   };
 
   const updateCartQty = (
@@ -500,6 +578,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setAuthModalOpen,
         cart: storeState.cart,
         addToCart,
+        addOutfitToCart,
         updateCartQty,
         removeFromCart,
         clearCart,

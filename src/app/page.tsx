@@ -27,7 +27,12 @@ import type {
   Product,
 } from "@/lib/types";
 
-const DEPARTMENTS: Array<"All" | "Men" | "Women"> = ["All", "Men", "Women"];
+const DEPARTMENTS: Array<"All" | "Men" | "Women" | "Unisex"> = [
+  "All",
+  "Men",
+  "Women",
+  "Unisex",
+];
 const CATEGORIES: Array<"All" | Category> = [
   "All",
   "Tops",
@@ -72,7 +77,7 @@ function CatalogContent() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isMobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  const [department, setDepartment] = useState<"All" | "Men" | "Women">("All");
+  const [department, setDepartment] = useState<"All" | "Men" | "Women" | "Unisex">("All");
   const [category, setCategory] = useState<"All" | Category>(
     urlCategory && CATEGORIES.includes(urlCategory) ? urlCategory : "All"
   );
@@ -102,9 +107,7 @@ function CatalogContent() {
       queueMicrotask(() => {
         let items = [...DEV_PREVIEW_CATALOGUE];
         if (department !== "All") {
-          items = items.filter(
-            (p) => p.department === department || p.department === "Unisex"
-          );
+          items = items.filter((p) => p.department === department);
         }
         if (category !== "All") items = items.filter((p) => p.category === category);
         if (occasion !== "All") items = items.filter((p) => p.occasion === occasion);
@@ -486,10 +489,10 @@ function CatalogContent() {
         {/* Shop by Department & Category */}
         <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {[
-            { label: "Men's Edit", dept: "Men" as const, cat: "All" as const },
-            { label: "Women's Edit", dept: "Women" as const, cat: "All" as const },
-            { label: "Footwear", dept: "All" as const, cat: "Footwear" as const },
-            { label: "Accessories", dept: "All" as const, cat: "Accessories" as const },
+            { label: "Men's Edit (12)", dept: "Men" as const, cat: "All" as const },
+            { label: "Women's Edit (10)", dept: "Women" as const, cat: "All" as const },
+            { label: "Footwear (4)", dept: "All" as const, cat: "Footwear" as const },
+            { label: "Accessories (3)", dept: "All" as const, cat: "Accessories" as const },
           ].map((tile) => {
             const active = department === tile.dept && category === tile.cat;
             return (
@@ -521,8 +524,9 @@ function CatalogContent() {
             <strong className="text-[#282C3F]">
               Demonstration Catalogue (Independently Sourced):
             </strong>{" "}
-            {DEV_PREVIEW_CATALOGUE.length} curated Men/Women items with Unsplash
-            photography (verified 2026-12-22). Not live Myntra inventory.
+            {DEV_PREVIEW_CATALOGUE.length} curated Men, Women &amp; Unisex demo
+            items using editorial Unsplash fashion photography (snapshot
+            2026-12-22). Not live Myntra inventory or verified SKU stock.
           </span>
         </div>
       )}

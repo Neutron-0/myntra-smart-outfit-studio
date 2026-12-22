@@ -22,6 +22,7 @@ import {
   decodeOutfitShareParams,
   encodeOutfitShareParams,
 } from "@/lib/outfit-share";
+import { calculateSizeRecommendation } from "@/lib/size-advisor";
 import type { Occasion, Product } from "@/lib/types";
 
 const SLOTS: Array<{
@@ -46,8 +47,10 @@ function LookbookContent() {
     savedOutfits,
     saveLocalOutfit,
     deleteLocalOutfit,
-    addToCart,
+    addOutfitToCart,
+    setCartOpen,
     fitProfile,
+    getLocalFeedbackSkew,
     setStylistOpen,
     showToast,
   } = useStore();
@@ -174,17 +177,36 @@ function LookbookContent() {
       showToast("Select items in your outfit first.");
       return;
     }
-    for (const item of selectedItems) {
+    const itemsToAdd = selectedItems.map((item) => {
+      const advice =
+        fitProfile && item.category !== "Accessories"
+          ? calculateSizeRecommendation(
+              fitProfile,
+              item.garmentFit,
+              getLocalFeedbackSkew(item.id),
+              item.variants
+            )
+          : null;
+      const firstInStock =
+        item.variants.find((v) => v.availabilityStatus !== "out_of_stock")
+          ?.sizeCode ?? item.sizes[0] ?? "M";
       const size = item.sizes.includes("Free Size")
-        ? "Free Size"
+        ? ("Free Size" as const)
+        : advice && item.sizes.includes(advice.recommendedSize)
+        ? advice.recommendedSize
         : fitProfile?.recommendedSize &&
           item.sizes.includes(fitProfile.recommendedSize)
         ? fitProfile.recommendedSize
-        : item.sizes[0] ?? "M";
-      addToCart(item, size, {
-        recommendedSize: fitProfile?.recommendedSize,
-      });
-    }
+        : firstInStock;
+      return {
+        product: item,
+        selectedSize: size,
+        recommendedSize: advice?.recommendedSize ?? fitProfile?.recommendedSize,
+        fitConfidence: advice?.confidencePct,
+      };
+    });
+    addOutfitToCart(itemsToAdd);
+    setCartOpen(true);
   };
 
   const handleRestoreSaved = (savedId: string) => {
