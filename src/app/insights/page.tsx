@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import {
   AlertTriangle,
   BarChart3,
@@ -11,9 +12,12 @@ import {
   RotateCcw,
   ShieldCheck,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useStore } from "@/context/StoreContext";
 import { computeDemoInsights } from "@/lib/demo-store";
 import { DEV_PREVIEW_CATALOGUE } from "@/lib/dev-preview-catalogue";
+import { fadeUpVariants } from "@/lib/motion/presets";
 import type { InsightsSummary } from "@/lib/types";
 
 export default function InsightsPage() {
@@ -83,39 +87,45 @@ export default function InsightsPage() {
           </p>
         </div>
         {isLocalDemoMode ? (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={resetDemoData}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D5D9] px-3.5 py-2 text-xs font-bold text-[#535766] hover:border-[#FF3F6C] hover:text-[#FF3F6C]"
+            className="border-[#D4D5D9] text-xs font-bold text-[#535766] hover:border-[#FF3F6C] hover:text-[#FF3F6C]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset Demo Data
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={loadRemote}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D5D9] px-3.5 py-2 text-xs font-bold text-[#282C3F] hover:bg-[#F5F5F6]"
+            className="border-[#D4D5D9] text-xs font-bold text-[#282C3F]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh Live Data
-          </button>
+          </Button>
         )}
       </div>
 
       {loading ? (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="h-28 animate-pulse rounded-xl bg-[#F5F5F6]"
-            />
+            <Skeleton key={i} className="h-28 rounded-2xl" />
           ))}
         </div>
       ) : (
         <>
           {/* KPI Cards */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 tabular-nums">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={fadeUpVariants}
+            className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 tabular-nums"
+          >
             <div className="rounded-2xl border border-[#EAEAEC] bg-white p-4 sm:p-5">
               <div className="flex items-center justify-between text-[11px] font-bold uppercase text-[#686B78]">
                 <span>Avg Fit Confidence</span>
@@ -177,7 +187,7 @@ export default function InsightsPage() {
                   : "Awaiting feedback"}
               </p>
             </div>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Most Saved Outfits */}

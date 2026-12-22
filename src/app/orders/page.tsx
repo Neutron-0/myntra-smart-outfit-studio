@@ -7,7 +7,16 @@ import {
   MessageSquarePlus,
   PackageCheck,
 } from "lucide-react";
-import { NativeDialog } from "@/components/NativeDialog";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useStore } from "@/context/StoreContext";
 import type {
   FeedbackOutcome,
@@ -25,7 +34,6 @@ export default function OrdersPage() {
     showToast,
   } = useStore();
 
-  const feedbackTitleId = useId();
   const ratingSelectId = useId();
   const reasonSelectId = useId();
   const commentId = useId();
@@ -272,138 +280,140 @@ export default function OrdersPage() {
         </div>
       )}
 
-      {/* Native <dialog> Fit Feedback Modal */}
-      <NativeDialog
+      {/* Fit Feedback Modal */}
+      <Dialog
         open={Boolean(activeItem)}
-        onClose={() => setActiveItem(null)}
-        ariaLabelledBy={feedbackTitleId}
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+        onOpenChange={(open) => {
+          if (!open) setActiveItem(null);
+        }}
       >
-        {activeItem && (
-          <form onSubmit={handleSubmitFeedback} className="space-y-4">
-            <h1
-              id={feedbackTitleId}
-              className="text-lg font-extrabold text-[#282C3F]"
-            >
-              How did {activeItem.item.productName} fit?
-            </h1>
-            <p className="text-xs text-[#686B78]">
-              Ordered Size: <strong>{activeItem.item.selectedSize}</strong>
-            </p>
+        <DialogContent className="w-full max-w-md sm:max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+          {activeItem && (
+            <form onSubmit={handleSubmitFeedback} className="space-y-4">
+              <DialogHeader className="text-left space-y-1">
+                <DialogTitle className="text-lg font-extrabold text-[#282C3F]">
+                  How did {activeItem.item.productName} fit?
+                </DialogTitle>
+                <DialogDescription className="text-xs text-[#686B78]">
+                  Ordered Size: <strong>{activeItem.item.selectedSize}</strong>
+                </DialogDescription>
+              </DialogHeader>
 
-            <div>
-              <label
-                htmlFor={ratingSelectId}
-                className="block text-xs font-extrabold uppercase text-[#535766]"
-              >
-                Fit Rating
-              </label>
-              <select
-                id={ratingSelectId}
-                value={fitRating}
-                onChange={(e) => setFitRating(e.target.value as FitRating)}
-                className="mt-1.5 w-full rounded-lg border border-[#D4D5D9] px-3 py-2 text-sm font-semibold"
-              >
-                <option value="Perfect Fit">Perfect Fit</option>
-                <option value="Runs Small">Runs Small</option>
-                <option value="Runs Large">Runs Large</option>
-                <option value="Too Short">Too Short</option>
-                <option value="Too Long">Too Long</option>
-              </select>
-            </div>
-
-            <fieldset>
-              <legend className="block text-xs font-extrabold uppercase text-[#535766]">
-                Action
-              </legend>
-              <div className="mt-1.5 grid grid-cols-3 gap-2">
-                {(["Keep", "Exchange", "Return"] as FeedbackOutcome[]).map(
-                  (opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      aria-pressed={outcome === opt}
-                      onClick={() => {
-                        setOutcome(opt);
-                        if (opt === "Keep") {
-                          setReturnReason("None - Keeping It");
-                        } else if (returnReason === "None - Keeping It") {
-                          setReturnReason("Size Too Tight");
-                        }
-                      }}
-                      className={`rounded-lg border py-2 text-xs font-bold ${
-                        outcome === opt
-                          ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
-                          : "border-[#D4D5D9] text-[#282C3F]"
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  )
-                )}
-              </div>
-            </fieldset>
-
-            {outcome !== "Keep" && (
               <div>
-                <label
-                  htmlFor={reasonSelectId}
-                  className="block text-xs font-extrabold uppercase text-[#535766]"
+                <Label
+                  htmlFor={ratingSelectId}
+                  className="text-xs font-extrabold uppercase text-[#535766]"
                 >
-                  Return / Exchange Reason
-                </label>
+                  Fit Rating
+                </Label>
                 <select
-                  id={reasonSelectId}
-                  value={returnReason}
-                  onChange={(e) => setReturnReason(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#D4D5D9] px-3 py-2 text-sm font-semibold"
+                  id={ratingSelectId}
+                  value={fitRating}
+                  onChange={(e) => setFitRating(e.target.value as FitRating)}
+                  className="mt-1.5 h-9 w-full rounded-lg border border-[#D4D5D9] bg-white px-3 text-sm font-semibold"
                 >
-                  <option value="Size Too Tight">Size Too Tight</option>
-                  <option value="Size Too Loose">Size Too Loose</option>
-                  <option value="Length Issue">Length Issue</option>
-                  <option value="Fabric/Color Mismatch">
-                    Fabric/Color Mismatch
-                  </option>
+                  <option value="Perfect Fit">Perfect Fit</option>
+                  <option value="Runs Small">Runs Small</option>
+                  <option value="Runs Large">Runs Large</option>
+                  <option value="Too Short">Too Short</option>
+                  <option value="Too Long">Too Long</option>
                 </select>
               </div>
-            )}
 
-            <div>
-              <label
-                htmlFor={commentId}
-                className="block text-xs font-extrabold uppercase text-[#535766]"
-              >
-                Quick Note (Optional)
-              </label>
-              <textarea
-                id={commentId}
-                rows={2}
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                placeholder="e.g. Shoulders felt slightly snug..."
-                className="mt-1.5 w-full rounded-lg border border-[#D4D5D9] px-3 py-2 text-sm"
-              />
-            </div>
+              <fieldset>
+                <legend className="block text-xs font-extrabold uppercase text-[#535766]">
+                  Action
+                </legend>
+                <div className="mt-1.5 grid grid-cols-3 gap-2">
+                  {(["Keep", "Exchange", "Return"] as FeedbackOutcome[]).map(
+                    (opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        aria-pressed={outcome === opt}
+                        onClick={() => {
+                          setOutcome(opt);
+                          if (opt === "Keep") {
+                            setReturnReason("None - Keeping It");
+                          } else if (returnReason === "None - Keeping It") {
+                            setReturnReason("Size Too Tight");
+                          }
+                        }}
+                        className={`rounded-lg border py-2 text-xs font-bold transition ${
+                          outcome === opt
+                            ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
+                            : "border-[#D4D5D9] text-[#282C3F]"
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    )
+                  )}
+                </div>
+              </fieldset>
 
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setActiveItem(null)}
-                className="flex-1 rounded-lg border border-[#D4D5D9] py-2.5 text-xs font-bold text-[#535766]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="flex-1 rounded-lg bg-[#FF3F6C] py-2.5 text-xs font-extrabold uppercase text-white hover:bg-[#E62E5A]"
-              >
-                {submitting ? "Saving..." : "Submit Feedback"}
-              </button>
-            </div>
-          </form>
-        )}
-      </NativeDialog>
+              {outcome !== "Keep" && (
+                <div>
+                  <Label
+                    htmlFor={reasonSelectId}
+                    className="text-xs font-extrabold uppercase text-[#535766]"
+                  >
+                    Return / Exchange Reason
+                  </Label>
+                  <select
+                    id={reasonSelectId}
+                    value={returnReason}
+                    onChange={(e) => setReturnReason(e.target.value)}
+                    className="mt-1.5 h-9 w-full rounded-lg border border-[#D4D5D9] bg-white px-3 text-sm font-semibold"
+                  >
+                    <option value="Size Too Tight">Size Too Tight</option>
+                    <option value="Size Too Loose">Size Too Loose</option>
+                    <option value="Length Issue">Length Issue</option>
+                    <option value="Fabric/Color Mismatch">
+                      Fabric/Color Mismatch
+                    </option>
+                  </select>
+                </div>
+              )}
+
+              <div>
+                <Label
+                  htmlFor={commentId}
+                  className="text-xs font-extrabold uppercase text-[#535766]"
+                >
+                  Quick Note (Optional)
+                </Label>
+                <Textarea
+                  id={commentId}
+                  rows={2}
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="e.g. Shoulders felt slightly snug..."
+                  className="mt-1.5 text-sm"
+                />
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setActiveItem(null)}
+                  className="flex-1 border-[#D4D5D9] text-xs font-bold text-[#535766]"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex-1 bg-[#FF3F6C] text-xs font-extrabold uppercase text-white hover:bg-[#E62E5A]"
+                >
+                  {submitting ? "Saving..." : "Submit Feedback"}
+                </Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

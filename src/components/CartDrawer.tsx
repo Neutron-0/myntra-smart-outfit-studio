@@ -2,6 +2,7 @@
 
 import React, { useId, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -10,10 +11,21 @@ import {
   ShoppingBag,
   Tag,
   Trash2,
-  X,
 } from "lucide-react";
-import { NativeDialog } from "./NativeDialog";
+import { AnimatedValue } from "@/components/motion/MotionPrimitives";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Textarea } from "@/components/ui/textarea";
 import { useStore } from "@/context/StoreContext";
+import { listItemVariants } from "@/lib/motion/presets";
 import { calculateSizeRecommendation } from "@/lib/size-advisor";
 
 export function CartDrawer() {
@@ -33,7 +45,6 @@ export function CartDrawer() {
     showToast,
   } = useStore();
 
-  const titleId = useId();
   const couponId = useId();
   const nameId = useId();
   const emailId = useId();
@@ -62,7 +73,8 @@ export function CartDrawer() {
       : 0;
   const total = Math.max(0, subtotal - discount);
 
-  const isLocalDemoMode = !authConfigured || !user || cart.some((c) => c.product.isDemo);
+  const isLocalDemoMode =
+    !authConfigured || !user || cart.some((c) => c.product.isDemo);
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -132,40 +144,30 @@ export function CartDrawer() {
   };
 
   return (
-    <NativeDialog
+    <Sheet
       open={isCartOpen}
-      onClose={() => {
-        setPlacedOrderNumber(null);
-        setCartOpen(false);
+      onOpenChange={(open) => {
+        if (!open) setPlacedOrderNumber(null);
+        setCartOpen(open);
       }}
-      ariaLabelledBy={titleId}
-      variant="drawer-right"
-      className="h-full w-full max-w-md"
     >
-      <div className="flex h-full w-full flex-col bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#EAEAEC] px-5 py-4">
-          <div className="flex items-center gap-2">
+      <SheetContent side="right" className="w-full max-w-md bg-white p-0">
+        <SheetHeader className="border-b border-[#EAEAEC] px-5 py-4 text-left">
+          <SheetTitle className="flex items-center gap-2 text-base font-extrabold text-[#282C3F]">
             <ShoppingBag className="h-5 w-5 text-[#FF3F6C]" />
-            <h1 id={titleId} className="text-base font-extrabold text-[#282C3F]">
+            <span>
               Shopping Bag ({cart.reduce((s, i) => s + i.quantity, 0)})
-            </h1>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setPlacedOrderNumber(null);
-              setCartOpen(false);
-            }}
-            aria-label="Close shopping bag"
-            className="rounded-lg p-1.5 text-[#535766] hover:bg-[#F5F5F6]"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+            </span>
+          </SheetTitle>
+        </SheetHeader>
 
         <div className="flex-1 overflow-y-auto p-5">
           {placedOrderNumber ? (
-            <div className="rounded-2xl border border-[#03A685]/30 bg-[#E6F7F3] p-6 text-center">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="rounded-2xl border border-[#03A685]/30 bg-[#E6F7F3] p-6 text-center"
+            >
               <CheckCircle2 className="mx-auto h-12 w-12 text-[#03A685]" />
               <h2 className="mt-3 text-lg font-extrabold text-[#282C3F]">
                 Mock Order Confirmed
@@ -174,21 +176,21 @@ export function CartDrawer() {
                 Order ID: <span className="font-mono">{placedOrderNumber}</span>
               </p>
               <p className="mt-2 text-xs text-[#535766]">
-                Local demo simulation — stored in this browser. Submit fit
+                Demo Checkout — No real payment is processed. Submit fit
                 feedback in Orders to update Store Insights.
               </p>
-              <button
+              <Button
                 type="button"
                 onClick={() => {
                   setPlacedOrderNumber(null);
                   setCartOpen(false);
                   router.push("/orders");
                 }}
-                className="mt-4 w-full rounded-lg bg-[#FF3F6C] py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
+                className="mt-4 w-full bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
               >
                 Go to Orders &amp; Fit Feedback
-              </button>
-            </div>
+              </Button>
+            </motion.div>
           ) : cart.length === 0 ? (
             <div className="py-16 text-center">
               <ShoppingBag className="mx-auto h-12 w-12 text-[#D4D5D9]" />
@@ -201,103 +203,117 @@ export function CartDrawer() {
             </div>
           ) : (
             <div className="space-y-4">
-              {cart.map((item) => {
-                const liveAdvice =
-                  fitProfile && item.product.category !== "Accessories"
-                    ? calculateSizeRecommendation(
-                        fitProfile,
-                        item.product.garmentFit,
-                        getLocalFeedbackSkew(item.product.id),
-                        item.product.variants
-                      )
-                    : null;
-                const displayConfidence =
-                  liveAdvice?.confidencePct ?? item.fitConfidence;
+              <AnimatePresence initial={false}>
+                {cart.map((item) => {
+                  const liveAdvice =
+                    fitProfile && item.product.category !== "Accessories"
+                      ? calculateSizeRecommendation(
+                          fitProfile,
+                          item.product.garmentFit,
+                          getLocalFeedbackSkew(item.product.id),
+                          item.product.variants
+                        )
+                      : null;
+                  const displayConfidence =
+                    liveAdvice?.confidencePct ?? item.fitConfidence;
 
-                return (
-                  <div
-                    key={`${item.product.id}-${item.selectedSize}`}
-                    className="flex gap-3 rounded-xl border border-[#EAEAEC] p-3"
-                  >
-                    <img
-                      src={item.product.imageUrl}
-                      alt={item.product.name}
-                      className="h-20 w-16 rounded-lg bg-[#F5F5F6] object-cover"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-[11px] font-extrabold uppercase text-[#686B78]">
-                            {item.product.brand}
-                          </p>
-                          <p className="truncate text-sm font-bold text-[#282C3F]">
-                            {item.product.name}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            removeFromCart(item.product.id, item.selectedSize)
-                          }
-                          aria-label={`Remove ${item.product.name}`}
-                          className="text-[#686B78] hover:text-[#FF3F6C]"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded bg-[#F5F5F6] px-2 py-0.5 font-bold text-[#282C3F]">
-                          Size: {item.selectedSize}
-                        </span>
-                        {displayConfidence && (
-                          <span className="rounded bg-[#E6F7F3] px-2 py-0.5 text-[11px] font-bold text-[#03A685]">
-                            {displayConfidence}% Fit Match
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mt-2 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
+                  return (
+                    <motion.div
+                      key={`${item.product.id}-${item.selectedSize}`}
+                      layout="position"
+                      variants={listItemVariants}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      className="flex gap-3 rounded-xl border border-[#EAEAEC] bg-white p-3"
+                    >
+                      <img
+                        src={item.product.imageUrl}
+                        alt={item.product.name}
+                        className="h-20 w-16 rounded-lg bg-[#F5F5F6] object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-extrabold uppercase text-[#686B78]">
+                              {item.product.brand}
+                            </p>
+                            <p className="truncate text-sm font-bold text-[#282C3F]">
+                              {item.product.name}
+                            </p>
+                          </div>
                           <button
                             type="button"
                             onClick={() =>
-                              updateCartQty(
-                                item.product.id,
-                                item.selectedSize,
-                                -1
-                              )
+                              removeFromCart(item.product.id, item.selectedSize)
                             }
-                            aria-label={`Decrease quantity of ${item.product.name}`}
-                            className="rounded border border-[#D4D5D9] p-1 hover:bg-[#F5F5F6]"
+                            aria-label={`Remove ${item.product.name}`}
+                            className="text-[#686B78] hover:text-[#FF3F6C]"
                           >
-                            <Minus className="h-3 w-3" />
-                          </button>
-                          <span className="text-xs font-bold tabular-nums">
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateCartQty(item.product.id, item.selectedSize, 1)
-                            }
-                            aria-label={`Increase quantity of ${item.product.name}`}
-                            className="rounded border border-[#D4D5D9] p-1 hover:bg-[#F5F5F6]"
-                          >
-                            <Plus className="h-3 w-3" />
+                            <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
-                        <span className="text-sm font-extrabold tabular-nums text-[#282C3F]">
-                          ₹
-                          {(item.product.price * item.quantity).toLocaleString(
-                            "en-IN"
+
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                          <Badge variant="secondary" className="text-[11px]">
+                            Size: {item.selectedSize}
+                          </Badge>
+                          {displayConfidence && (
+                            <Badge className="bg-[#E6F7F3] text-[11px] font-bold text-[#03A685]">
+                              {displayConfidence}% Fit Match
+                            </Badge>
                           )}
-                        </span>
+                        </div>
+
+                        <div className="mt-2 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateCartQty(
+                                  item.product.id,
+                                  item.selectedSize,
+                                  -1
+                                )
+                              }
+                              aria-label={`Decrease quantity of ${item.product.name}`}
+                              className="rounded border border-[#D4D5D9] p-1 hover:bg-[#F5F5F6]"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="text-xs font-bold tabular-nums">
+                              {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateCartQty(
+                                  item.product.id,
+                                  item.selectedSize,
+                                  1
+                                )
+                              }
+                              aria-label={`Increase quantity of ${item.product.name}`}
+                              className="rounded border border-[#D4D5D9] p-1 hover:bg-[#F5F5F6]"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
+                          <AnimatedValue
+                            valueKey={item.product.price * item.quantity}
+                            className="text-sm font-extrabold tabular-nums text-[#282C3F]"
+                          >
+                            ₹
+                            {(item.product.price * item.quantity).toLocaleString(
+                              "en-IN"
+                            )}
+                          </AnimatedValue>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
 
               <form
                 onSubmit={handleCheckout}
@@ -305,11 +321,11 @@ export function CartDrawer() {
               >
                 <div className="flex items-center justify-between">
                   <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#535766]">
-                    Mock Checkout (Simulation)
+                    Demo Checkout — No real payment is processed
                   </h2>
-                  <span className="rounded bg-[#F5F5F6] px-2 py-0.5 text-[10px] font-bold text-[#686B78]">
+                  <Badge variant="secondary" className="text-[10px]">
                     {isLocalDemoMode ? "Browser Demo" : "Connected"}
-                  </span>
+                  </Badge>
                 </div>
 
                 {checkoutError && (
@@ -323,12 +339,12 @@ export function CartDrawer() {
                 )}
 
                 <div>
-                  <label
+                  <Label
                     htmlFor={couponId}
-                    className="block text-[11px] font-bold uppercase text-[#535766]"
+                    className="text-[11px] font-bold uppercase text-[#535766]"
                   >
                     Promo Code (OUTFIT15 or MYNTRA10)
-                  </label>
+                  </Label>
                   <div className="mt-1 flex items-center gap-2 rounded-lg border border-dashed border-[#FF3F6C]/50 bg-[#FFF5F7] px-3 py-2">
                     <Tag className="h-4 w-4 text-[#FF3F6C]" aria-hidden="true" />
                     <input
@@ -348,13 +364,13 @@ export function CartDrawer() {
                 </div>
 
                 <div>
-                  <label
+                  <Label
                     htmlFor={nameId}
-                    className="block text-[11px] font-bold uppercase text-[#535766]"
+                    className="text-[11px] font-bold uppercase text-[#535766]"
                   >
                     Recipient Name
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     id={nameId}
                     type="text"
                     autoComplete="name"
@@ -362,36 +378,36 @@ export function CartDrawer() {
                     onChange={(e) => setCustomerName(e.target.value)}
                     required
                     minLength={2}
-                    className="mt-1 w-full rounded-lg border border-[#D4D5D9] px-3 py-2 text-xs font-medium"
+                    className="mt-1 h-8 text-xs font-medium"
                   />
                 </div>
 
                 <div>
-                  <label
+                  <Label
                     htmlFor={emailId}
-                    className="block text-[11px] font-bold uppercase text-[#535766]"
+                    className="text-[11px] font-bold uppercase text-[#535766]"
                   >
                     Email Address
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     id={emailId}
                     type="email"
                     autoComplete="email"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     required
-                    className="mt-1 w-full rounded-lg border border-[#D4D5D9] px-3 py-2 text-xs font-medium"
+                    className="mt-1 h-8 text-xs font-medium"
                   />
                 </div>
 
                 <div>
-                  <label
+                  <Label
                     htmlFor={addrId}
-                    className="block text-[11px] font-bold uppercase text-[#535766]"
+                    className="text-[11px] font-bold uppercase text-[#535766]"
                   >
                     Delivery Address
-                  </label>
-                  <textarea
+                  </Label>
+                  <Textarea
                     id={addrId}
                     rows={2}
                     autoComplete="street-address"
@@ -399,7 +415,7 @@ export function CartDrawer() {
                     onChange={(e) => setAddressSummary(e.target.value)}
                     required
                     minLength={5}
-                    className="mt-1 w-full rounded-lg border border-[#D4D5D9] px-3 py-2 text-xs font-medium"
+                    className="mt-1 min-h-14 text-xs font-medium"
                   />
                 </div>
 
@@ -414,24 +430,27 @@ export function CartDrawer() {
                   </div>
                   <div className="flex justify-between border-t border-[#EAEAEC] pt-1.5 text-sm font-extrabold text-[#282C3F]">
                     <span>Simulation Total</span>
-                    <span>₹{total.toLocaleString("en-IN")}</span>
+                    <AnimatedValue valueKey={total}>
+                      ₹{total.toLocaleString("en-IN")}
+                    </AnimatedValue>
                   </div>
                 </div>
 
-                <button
+                <Button
                   type="submit"
                   disabled={placing}
-                  className="w-full rounded-lg bg-[#FF3F6C] py-3 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#E62E5A] disabled:opacity-60"
+                  size="lg"
+                  className="w-full bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
                 >
                   {placing
                     ? "Placing Order..."
                     : `Place Simulation Order · ₹${total.toLocaleString("en-IN")}`}
-                </button>
+                </Button>
               </form>
             </div>
           )}
         </div>
-      </div>
-    </NativeDialog>
+      </SheetContent>
+    </Sheet>
   );
 }

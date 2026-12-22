@@ -2,6 +2,7 @@
 
 import React, { Suspense, useEffect, useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import {
   AlertCircle,
   Bookmark,
@@ -15,8 +16,12 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { AnimatedValue } from "@/components/motion/MotionPrimitives";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { OutfitDraft, useStore } from "@/context/StoreContext";
 import { DEV_PREVIEW_CATALOGUE } from "@/lib/dev-preview-catalogue";
+import { MOTION_TRANSITIONS, slotPopVariants } from "@/lib/motion/presets";
 import { evaluateOutfitCompatibility } from "@/lib/outfit-compatibility";
 import {
   decodeOutfitShareParams,
@@ -302,24 +307,24 @@ function LookbookContent() {
               return (
                 <div
                   key={slot.key}
-                  onClick={() => setActiveSlot(slot.key)}
-                  className={`cursor-pointer rounded-xl border p-3 transition ${
+                  className={`rounded-xl border p-3 transition ${
                     isSelected
                       ? "border-[#FF3F6C] bg-white shadow-sm ring-1 ring-[#FF3F6C]/30"
                       : "border-[#EAEAEC] bg-white hover:border-[#282C3F]/40"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#686B78]">
+                    <button
+                      type="button"
+                      onClick={() => setActiveSlot(slot.key)}
+                      className="text-left text-[10px] font-extrabold uppercase tracking-wider text-[#686B78] hover:text-[#282C3F]"
+                    >
                       {slot.label}
-                    </span>
+                    </button>
                     {item && (
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOutfitSlot(slot.key, null);
-                        }}
+                        onClick={() => setOutfitSlot(slot.key, null)}
                         className="text-[10px] font-bold text-[#FF3F6C] hover:underline"
                       >
                         Remove
@@ -327,33 +332,54 @@ function LookbookContent() {
                     )}
                   </div>
 
-                  {item ? (
-                    <div className="mt-2">
-                      <img
-                        src={item.imageUrl}
-                        alt={item.name}
-                        className="aspect-[3/4] w-full rounded-lg bg-[#F5F5F6] object-cover"
-                      />
-                      <p className="mt-1.5 truncate text-xs font-extrabold text-[#282C3F]">
-                        {item.brand}
-                      </p>
-                      <p className="truncate text-[11px] text-[#535766]">
-                        {item.name}
-                      </p>
-                      <p className="mt-0.5 text-xs font-extrabold tabular-nums text-[#282C3F]">
-                        ₹{item.price.toLocaleString("en-IN")}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="mt-2 flex aspect-[3/4] flex-col items-center justify-center rounded-lg border border-dashed border-[#D4D5D9] bg-[#F5F5F6]/50 p-2 text-center">
-                      <span className="text-xs font-bold text-[#535766]">
-                        + Pick {slot.label}
-                      </span>
-                      <span className="text-[10px] text-[#686B78]">
-                        Tap to browse
-                      </span>
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setActiveSlot(slot.key)}
+                    className="mt-2 block w-full text-left"
+                  >
+                    <AnimatePresence mode="wait">
+                      {item ? (
+                        <motion.div
+                          key={item.id}
+                          variants={slotPopVariants}
+                          initial="initial"
+                          animate="animate"
+                          exit="exit"
+                        >
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            className="aspect-[3/4] w-full rounded-lg bg-[#F5F5F6] object-cover"
+                          />
+                          <p className="mt-1.5 truncate text-xs font-extrabold text-[#282C3F]">
+                            {item.brand}
+                          </p>
+                          <p className="truncate text-[11px] text-[#535766]">
+                            {item.name}
+                          </p>
+                          <p className="mt-0.5 text-xs font-extrabold tabular-nums text-[#282C3F]">
+                            ₹{item.price.toLocaleString("en-IN")}
+                          </p>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="empty"
+                          variants={slotPopVariants}
+                          initial="initial"
+                          animate="animate"
+                          exit="exit"
+                          className="flex aspect-[3/4] flex-col items-center justify-center rounded-lg border border-dashed border-[#D4D5D9] bg-[#F5F5F6]/50 p-2 text-center"
+                        >
+                          <span className="text-xs font-bold text-[#535766]">
+                            + Pick {slot.label}
+                          </span>
+                          <span className="text-[10px] text-[#686B78]">
+                            Tap to browse
+                          </span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </button>
                 </div>
               );
             })}
@@ -361,9 +387,22 @@ function LookbookContent() {
 
           {/* Explainable Compatibility Breakdown */}
           <div className="space-y-3 rounded-xl border border-[#EAEAEC] bg-white p-4">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#282C3F]">
-              Compatibility Breakdown
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#282C3F]">
+                Compatibility Breakdown
+              </p>
+              {!compatibility.insufficientData && compatibility.overallScore !== null && (
+                <span className="text-xs font-extrabold tabular-nums text-[#03A685]">
+                  {compatibility.overallScore}/100
+                </span>
+              )}
+            </div>
+            {!compatibility.insufficientData && compatibility.overallScore !== null && (
+              <Progress
+                value={compatibility.overallScore}
+                className="h-1.5 bg-[#E6F7F3] **:data-[slot=progress-indicator]:bg-[#03A685]"
+              />
+            )}
             <p className="text-xs text-[#535766] leading-relaxed">
               {compatibility.summaryExplanation}
             </p>
@@ -411,13 +450,16 @@ function LookbookContent() {
                   Combined Outfit Price
                 </p>
                 <div className="flex items-baseline gap-2 tabular-nums">
-                  <span className="text-xl font-extrabold text-[#282C3F]">
+                  <AnimatedValue
+                    valueKey={totalPrice}
+                    className="text-xl font-extrabold text-[#282C3F]"
+                  >
                     ₹{totalPrice.toLocaleString("en-IN")}
-                  </span>
+                  </AnimatedValue>
                   {savings > 0 && (
-                    <span className="text-xs font-bold text-[#03A685]">
+                    <Badge className="bg-[#E6F7F3] text-xs font-bold text-[#03A685]">
                       Save ₹{savings.toLocaleString("en-IN")}
-                    </span>
+                    </Badge>
                   )}
                 </div>
               </div>
@@ -603,9 +645,11 @@ function LookbookContent() {
               {slotProducts.map((item) => {
                 const isSelected = outfitDraft[activeSlot]?.id === item.id;
                 return (
-                  <button
+                  <motion.button
                     key={item.id}
                     type="button"
+                    whileHover={{ y: -2 }}
+                    transition={MOTION_TRANSITIONS.fast}
                     onClick={() => setOutfitSlot(activeSlot, item)}
                     className={`rounded-xl border p-3 text-left transition ${
                       isSelected
@@ -634,7 +678,7 @@ function LookbookContent() {
                         ₹{item.price.toLocaleString("en-IN")}
                       </p>
                     </div>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
