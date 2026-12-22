@@ -83,7 +83,7 @@ export function mapPgProduct(row: DbProductRow): Product {
 
   const primaryImg = images.find((i) => i.isPrimary) ?? images[0];
   const availableSizes = variants
-    .filter((v) => v.availabilityStatus !== "out_of_stock")
+    .filter((v) => v.availabilityStatus !== "out_of_stock" && v.stockQty !== 0)
     .map((v) => v.sizeCode);
 
   return {
@@ -320,6 +320,11 @@ export async function queryPgUserOrders(
       customerEmail: String(o.customer_email),
       addressSummary: String(o.address_summary),
       couponCode: o.coupon_code ? String(o.coupon_code) : null,
+      pincode: o.pincode ? String(o.pincode) : null,
+      deliveryMethod:
+        o.delivery_method === "express" ? "express" : "standard",
+      shippingPaise: Number(o.shipping_paise ?? 0),
+      shipping: Math.round(Number(o.shipping_paise ?? 0) / 100),
       subtotalPaise: Number(o.subtotal_paise),
       discountPaise: Number(o.discount_paise),
       totalPaise: Number(o.total_paise),

@@ -56,6 +56,7 @@ function LookbookContent() {
     setCartOpen,
     fitProfile,
     getLocalFeedbackSkew,
+    getProductWithLiveStock,
     setStylistOpen,
     showToast,
   } = useStore();
@@ -183,28 +184,32 @@ function LookbookContent() {
       return;
     }
     const itemsToAdd = selectedItems.map((item) => {
+      const liveItem = getProductWithLiveStock(item);
       const advice =
-        fitProfile && item.category !== "Accessories"
+        fitProfile && liveItem.category !== "Accessories"
           ? calculateSizeRecommendation(
               fitProfile,
-              item.garmentFit,
-              getLocalFeedbackSkew(item.id),
-              item.variants
+              liveItem.garmentFit,
+              getLocalFeedbackSkew(liveItem.id),
+              liveItem.variants
             )
           : null;
       const firstInStock =
-        item.variants.find((v) => v.availabilityStatus !== "out_of_stock")
-          ?.sizeCode ?? item.sizes[0] ?? "M";
-      const size = item.sizes.includes("Free Size")
+        liveItem.variants.find(
+          (v) => v.availabilityStatus !== "out_of_stock" && v.stockQty !== 0
+        )?.sizeCode ??
+        liveItem.sizes[0] ??
+        "M";
+      const size = liveItem.sizes.includes("Free Size")
         ? ("Free Size" as const)
-        : advice && item.sizes.includes(advice.recommendedSize)
+        : advice && liveItem.sizes.includes(advice.recommendedSize)
         ? advice.recommendedSize
         : fitProfile?.recommendedSize &&
-          item.sizes.includes(fitProfile.recommendedSize)
+          liveItem.sizes.includes(fitProfile.recommendedSize)
         ? fitProfile.recommendedSize
         : firstInStock;
       return {
-        product: item,
+        product: liveItem,
         selectedSize: size,
         recommendedSize: advice?.recommendedSize ?? fitProfile?.recommendedSize,
         fitConfidence: advice?.confidencePct,
@@ -262,6 +267,7 @@ function LookbookContent() {
               clearOutfitDraft();
               setEditingOutfitId(null);
               setShareUrl(null);
+              setMissingWarning(null);
             }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D5D9] px-3.5 py-2 text-xs font-bold text-[#535766] hover:bg-[#F5F5F6]"
           >

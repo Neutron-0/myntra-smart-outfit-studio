@@ -76,6 +76,8 @@ export async function POST(req: NextRequest) {
         p_address_summary: parsed.data.addressSummary,
         p_coupon_code: parsed.data.couponCode ?? null,
         p_items: parsed.data.items,
+        p_pincode: parsed.data.pincode ?? null,
+        p_delivery_method: parsed.data.deliveryMethod ?? "standard",
       }
     );
 

@@ -42,6 +42,7 @@ export function AiStylistModal() {
     addOutfitToCart,
     setCartOpen,
     getLocalFeedbackSkew,
+    getProductWithLiveStock,
     showToast,
   } = useStore();
 
@@ -96,25 +97,32 @@ export function AiStylistModal() {
     );
     addOutfitToCart(
       items.map((item) => {
+        const liveItem = getProductWithLiveStock(item);
         const advice =
-          fitProfile && item.category !== "Accessories"
+          fitProfile && liveItem.category !== "Accessories"
             ? calculateSizeRecommendation(
                 fitProfile,
-                item.garmentFit,
-                getLocalFeedbackSkew(item.id),
-                item.variants
+                liveItem.garmentFit,
+                getLocalFeedbackSkew(liveItem.id),
+                liveItem.variants
               )
             : null;
-        const sz = item.sizes.includes("Free Size")
+        const firstInStock =
+          liveItem.variants.find(
+            (v) => v.availabilityStatus !== "out_of_stock" && v.stockQty !== 0
+          )?.sizeCode ??
+          liveItem.sizes[0] ??
+          "M";
+        const sz = liveItem.sizes.includes("Free Size")
           ? ("Free Size" as const)
-          : advice && item.sizes.includes(advice.recommendedSize)
+          : advice && liveItem.sizes.includes(advice.recommendedSize)
           ? advice.recommendedSize
           : fitProfile?.recommendedSize &&
-            item.sizes.includes(fitProfile.recommendedSize)
+            liveItem.sizes.includes(fitProfile.recommendedSize)
           ? fitProfile.recommendedSize
-          : item.sizes[0] ?? "M";
+          : firstInStock;
         return {
-          product: item,
+          product: liveItem,
           selectedSize: sz,
           recommendedSize: advice?.recommendedSize ?? fitProfile?.recommendedSize,
           fitConfidence: advice?.confidencePct,

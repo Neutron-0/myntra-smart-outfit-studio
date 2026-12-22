@@ -1,4 +1,5 @@
 import type {
+  AvailabilityStatus,
   CartItem,
   Category,
   FeedbackOutcome,
@@ -45,6 +46,13 @@ export interface DemoFitFeedback {
   createdAt: string;
 }
 
+export interface VariantStockOverride {
+  stockQty: number;
+  availabilityStatus: AvailabilityStatus;
+}
+
+export type InventoryOverridesMap = Record<string, VariantStockOverride>;
+
 export interface DemoStoreState {
   version: number;
   cart: CartItem[];
@@ -60,6 +68,74 @@ export interface DemoStoreState {
   orders: OrderRecord[];
   feedback: DemoFitFeedback[];
   recentlyViewedIds: string[];
+  inventoryOverrides: InventoryOverridesMap;
+}
+
+export function makeVariantStockKey(productId: string, sizeCode: SizeCode): string {
+  return `${productId}::${sizeCode}`;
+}
+
+export function applyInventoryOverrides(
+  product: Product,
+  overrides: InventoryOverridesMap
+): Product {
+  if (!overrides || Object.keys(overrides).length === 0) return product;
+  let changed = false;
+  const variants = product.variants.map((v) => {
+    const ov = overrides[makeVariantStockKey(product.id, v.sizeCode)];
+    if (!ov) return v;
+    changed = true;
+    return {
+      ...v,
+      stockQty: ov.stockQty,
+      availabilityStatus: ov.availabilityStatus,
+    };
+  });
+  if (!changed) return product;
+  const sizes = variants
+    .filter((v) => v.availabilityStatus !== "out_of_stock" && v.stockQty !== 0)
+    .map((v) => v.sizeCode);
+  return { ...product, variants, sizes };
+}
+
+export function decrementInventoryForOrder(
+  overrides: InventoryOverridesMap,
+  items: CartItem[]
+):
+  | { ok: true; nextOverrides: InventoryOverridesMap }
+  | { ok: false; error: string } {
+  const next: InventoryOverridesMap = { ...overrides };
+
+  for (const item of items) {
+    const liveProduct = applyInventoryOverrides(item.product, next);
+    const variant = liveProduct.variants.find(
+      (v) => v.sizeCode === item.selectedSize
+    );
+    if (!variant) continue;
+
+    if (variant.availabilityStatus === "out_of_stock") {
+      return {
+        ok: false,
+        error: `${item.product.name} (${item.selectedSize}) is out of stock.`,
+      };
+    }
+
+    if (typeof variant.stockQty === "number") {
+      if (variant.stockQty < item.quantity) {
+        return {
+          ok: false,
+          error: `Only ${variant.stockQty} left for ${item.product.name} (${item.selectedSize}).`,
+        };
+      }
+      const remaining = Math.max(0, variant.stockQty - item.quantity);
+      next[makeVariantStockKey(item.product.id, item.selectedSize)] = {
+        stockQty: remaining,
+        availabilityStatus: remaining <= 0 ? "out_of_stock" : "in_stock",
+      };
+    }
+  }
+
+  return { ok: true, nextOverrides: next };
 }
 
 export function createEmptyDemoStore(): DemoStoreState {
@@ -78,6 +154,7 @@ export function createEmptyDemoStore(): DemoStoreState {
     orders: [],
     feedback: [],
     recentlyViewedIds: [],
+    inventoryOverrides: {},
   };
 }
 
@@ -110,6 +187,12 @@ export function readDemoStore(
       recentlyViewedIds: Array.isArray(parsed.recentlyViewedIds)
         ? parsed.recentlyViewedIds
         : base.recentlyViewedIds,
+      inventoryOverrides:
+        parsed.inventoryOverrides &&
+        typeof parsed.inventoryOverrides === "object" &&
+        !Array.isArray(parsed.inventoryOverrides)
+          ? parsed.inventoryOverrides
+          : base.inventoryOverrides,
     };
   } catch {
     return createEmptyDemoStore();

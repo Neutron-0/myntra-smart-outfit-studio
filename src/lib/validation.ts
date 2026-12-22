@@ -32,6 +32,13 @@ export const CheckoutOrderRequestSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
   customerEmail: z.string().trim().email(),
   addressSummary: z.string().trim().min(5).max(300),
+  pincode: z
+    .string()
+    .trim()
+    .regex(/^[1-9][0-9]{5}$/, "Enter a valid 6-digit Indian pincode")
+    .nullable()
+    .optional(),
+  deliveryMethod: z.enum(["standard", "express"]).optional().default("standard"),
   couponCode: z.string().trim().max(32).nullable().optional(),
   items: z
     .array(
@@ -75,4 +82,22 @@ export const StylistRequestSchema = z.object({
     })
     .nullable()
     .optional(),
+});
+
+export const ShippingQuoteRequestSchema = z.object({
+  pincode: z.string().trim().min(1).max(10),
+  subtotalPaise: z.number().int().min(0).max(100_000_000),
+  deliveryMethod: z.enum(["standard", "express"]).optional().default("standard"),
+});
+
+export const CartSyncRequestSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        productId: z.string().uuid(),
+        variantId: z.string().uuid(),
+        quantity: z.number().int().min(1).max(20),
+      })
+    )
+    .max(50),
 });

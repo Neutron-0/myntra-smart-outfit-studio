@@ -4,6 +4,7 @@ import React, { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
+  ExternalLink,
   MessageSquarePlus,
   PackageCheck,
 } from "lucide-react";
@@ -18,6 +19,8 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useStore } from "@/context/StoreContext";
+import { DEV_PREVIEW_CATALOGUE } from "@/lib/dev-preview-catalogue";
+import { getMyntraRedirectTarget } from "@/lib/myntra-redirect";
 import type {
   FeedbackOutcome,
   FitRating,
@@ -137,6 +140,20 @@ export default function OrdersPage() {
         showToast(data.error || "Failed to record feedback");
         return;
       }
+      setRemoteOrders((prev) =>
+        prev.map((o) =>
+          o.id === activeItem.orderId
+            ? {
+                ...o,
+                items: o.items.map((it) =>
+                  it.id === activeItem.item.id
+                    ? { ...it, feedbackSubmitted: true }
+                    : it
+                ),
+              }
+            : o
+        )
+      );
       showToast("Fit feedback recorded & synced to Store Insights!");
       setActiveItem(null);
     } finally {
@@ -207,6 +224,15 @@ export default function OrdersPage() {
                     </p>
                     <p className="text-xs text-[#686B78]">
                       {order.customerName} · {order.addressSummary}
+                      {order.pincode ? ` (${order.pincode})` : ""}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-semibold text-[#535766] tabular-nums">
+                      Delivery:{" "}
+                      {order.deliveryMethod === "express" ? "Express" : "Standard"}{" "}
+                      ·{" "}
+                      {(order.shipping ?? 0) === 0
+                        ? "FREE"
+                        : `₹${(order.shipping ?? 0).toLocaleString("en-IN")}`}
                     </p>
                   </div>
                 </div>
@@ -257,21 +283,46 @@ export default function OrdersPage() {
                       </div>
                     </div>
 
-                    {item.feedbackSubmitted ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F3] px-3 py-1.5 text-xs font-bold text-[#03A685]">
-                        <CheckCircle2 className="h-4 w-4" />
-                        Fit Feedback Submitted
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => openFeedback(order.id, item)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF3F6C] bg-[#FFF0F4] px-3.5 py-2 text-xs font-extrabold text-[#FF3F6C] hover:bg-[#FFE0E8]"
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={(() => {
+                          const catalogMatch = DEV_PREVIEW_CATALOGUE.find(
+                            (p) => p.id === item.productId
+                          );
+                          return getMyntraRedirectTarget({
+                            name: item.productName,
+                            brand: item.productBrand,
+                            color: catalogMatch?.color ?? "",
+                            productType: catalogMatch?.productType ?? item.productName,
+                            department: catalogMatch?.department,
+                            sourceUrl: catalogMatch?.sourceUrl ?? null,
+                            isDemo: catalogMatch
+                              ? catalogMatch.isDemo
+                              : order.isSimulation,
+                          }).url;
+                        })()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#D4D5D9] bg-white px-3 py-2 text-xs font-bold text-[#282C3F] hover:border-[#FF3F6C] hover:text-[#FF3F6C]"
                       >
-                        <MessageSquarePlus className="h-4 w-4" />
-                        Rate Fit / Return
-                      </button>
-                    )}
+                        Pay on Myntra <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                      {item.feedbackSubmitted ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F3] px-3 py-1.5 text-xs font-bold text-[#03A685]">
+                          <CheckCircle2 className="h-4 w-4" />
+                          Fit Feedback Submitted
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openFeedback(order.id, item)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF3F6C] bg-[#FFF0F4] px-3.5 py-2 text-xs font-extrabold text-[#FF3F6C] hover:bg-[#FFE0E8]"
+                        >
+                          <MessageSquarePlus className="h-4 w-4" />
+                          Rate Fit / Return
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

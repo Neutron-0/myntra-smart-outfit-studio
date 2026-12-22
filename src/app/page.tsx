@@ -95,6 +95,7 @@ function CatalogContent() {
     recordProductView,
     devPreviewEnabled,
     setDevPreviewEnabled,
+    getProductWithLiveStock,
   } = useStore();
 
   const searchInputId = useId();
@@ -164,7 +165,7 @@ function CatalogContent() {
         if (brand !== "All") items = items.filter((p) => p.brand === brand);
         if (size !== "All") {
           items = items.filter((p) =>
-            p.sizes.includes(size as Product["sizes"][number])
+            getProductWithLiveStock(p).sizes.includes(size as Product["sizes"][number])
           );
         }
         if (minPrice > 0) items = items.filter((p) => p.price >= minPrice);
@@ -238,6 +239,7 @@ function CatalogContent() {
     search,
     sort,
     devPreviewEnabled,
+    getProductWithLiveStock,
   ]);
 
   const availableBrands = useMemo(() => {
@@ -317,11 +319,10 @@ function CatalogContent() {
               key={dept}
               type="button"
               onClick={() => setDepartment(dept)}
-              className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition ${
-                department === dept
-                  ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
-                  : "border-[#EAEAEC] text-[#535766] hover:border-[#282C3F]"
-              }`}
+              className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition ${department === dept
+                ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
+                : "border-[#EAEAEC] text-[#535766] hover:border-[#282C3F]"
+                }`}
             >
               {dept}
             </button>
@@ -414,11 +415,10 @@ function CatalogContent() {
               key={s}
               type="button"
               onClick={() => setSize(s)}
-              className={`rounded-md border px-2.5 py-1 text-xs font-bold transition ${
-                size === s
-                  ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
-                  : "border-[#EAEAEC] text-[#535766] hover:border-[#282C3F]"
-              }`}
+              className={`rounded-md border px-2.5 py-1 text-xs font-bold transition ${size === s
+                ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
+                : "border-[#EAEAEC] text-[#535766] hover:border-[#282C3F]"
+                }`}
             >
               {s}
             </button>
@@ -485,9 +485,9 @@ function CatalogContent() {
               </Button>
 
               <Button
-                type="button"
                 size="lg"
                 variant="outline"
+                nativeButton={false}
                 render={<Link href="/lookbook" />}
                 className="border-[#282C3F] bg-white text-xs font-extrabold uppercase tracking-wider text-[#282C3F]"
               >
@@ -554,11 +554,10 @@ function CatalogContent() {
                     setDepartment(tile.dept);
                     setCategory(tile.cat);
                   }}
-                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-extrabold transition ${
-                    active
-                      ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
-                      : "border-[#EAEAEC] bg-white text-[#282C3F] hover:border-[#282C3F]/30"
-                  }`}
+                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-extrabold transition ${active
+                    ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
+                    : "border-[#EAEAEC] bg-white text-[#282C3F] hover:border-[#282C3F]/30"
+                    }`}
                 >
                   <span>{tile.label}</span>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -655,11 +654,10 @@ function CatalogContent() {
               key={occ}
               type="button"
               onClick={() => setOccasion(occ)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
-                occasion === occ
-                  ? "border-[#282C3F] bg-[#282C3F] text-white"
-                  : "border-[#D4D5D9] bg-white text-[#535766] hover:border-[#282C3F]"
-              }`}
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${occasion === occ
+                ? "border-[#282C3F] bg-[#282C3F] text-white"
+                : "border-[#D4D5D9] bg-white text-[#535766] hover:border-[#282C3F]"
+                }`}
             >
               {occ === "All" ? "All Occasions" : occ}
             </button>

@@ -21,6 +21,7 @@ export function WishlistDrawer() {
     setWishlistOpen,
     addToCart,
     fitProfile,
+    getProductWithLiveStock,
   } = useStore();
 
   return (
@@ -48,12 +49,14 @@ export function WishlistDrawer() {
             <div className="space-y-3">
               <AnimatePresence initial={false}>
                 {wishlist.map((item) => {
-                  const defaultSize = item.sizes.includes("Free Size")
+                  const liveItem = getProductWithLiveStock(item);
+                  const isAllOos = liveItem.sizes.length === 0;
+                  const defaultSize = liveItem.sizes.includes("Free Size")
                     ? "Free Size"
                     : fitProfile?.recommendedSize &&
-                      item.sizes.includes(fitProfile.recommendedSize)
+                      liveItem.sizes.includes(fitProfile.recommendedSize)
                     ? fitProfile.recommendedSize
-                    : item.sizes[0] ?? "M";
+                    : liveItem.sizes[0] ?? "M";
 
                   return (
                     <motion.div
@@ -96,11 +99,12 @@ export function WishlistDrawer() {
                           type="button"
                           size="xs"
                           variant="ghost"
-                          onClick={() => addToCart(item, defaultSize)}
-                          className="mt-2 bg-[#FFF0F4] text-xs font-extrabold text-[#FF3F6C] hover:bg-[#FFE0E8] hover:text-[#FF3F6C]"
+                          disabled={isAllOos}
+                          onClick={() => addToCart(liveItem, defaultSize)}
+                          className="mt-2 bg-[#FFF0F4] text-xs font-extrabold text-[#FF3F6C] hover:bg-[#FFE0E8] hover:text-[#FF3F6C] disabled:opacity-50"
                         >
                           <ShoppingBag className="h-3.5 w-3.5" />
-                          Move to Bag ({defaultSize})
+                          {isAllOos ? "Out of Stock" : `Move to Bag (${defaultSize})`}
                         </Button>
                       </div>
                     </motion.div>
