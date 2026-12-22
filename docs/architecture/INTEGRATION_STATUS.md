@@ -53,8 +53,10 @@ Zero UI files import `@supabase/*` or access `localStorage` directly (enforced b
 3. Apply migrations in order:
    1. `supabase/migrations/202612220001_initial_schema.sql`
    2. `supabase/migrations/202612220002_rls_and_checkout_rpc.sql`
-   3. `supabase/migrations/202612220003_architectural_overhaul.sql`
-   4. `supabase/migrations/202612220004_security_and_analytics_fixes.sql`
+   3. `supabase/migrations/202612220003_shipping_and_realtime.sql`
+   4. `supabase/migrations/202612220004_architectural_overhaul.sql`
+   5. `supabase/migrations/202612220005_security_and_analytics_fixes.sql`
+   6. `supabase/migrations/202612220006_reconcile_place_order_tx.sql`
 4. Import the catalogue:
    ```bash
    npx tsx src/scripts/import-catalogue.ts src/data/catalogue/products.json
