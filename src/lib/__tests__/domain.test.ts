@@ -34,15 +34,41 @@ const makeFixtureProduct = (overrides: Partial<Product>): Product => ({
 });
 
 describe("Smart Size & Fit Confidence Advisor", () => {
-  it("caps confidence at 78% (low evidence) when historical feedback is absent", () => {
+  it("marks height/weight-only recommendations as limited evidence (<= 76%)", () => {
     const res = calculateSizeRecommendation(
       { heightCm: 174, weightKg: 70, preferredFit: "Regular" },
       "Regular"
     );
     expect(res.recommendedSize).toBe("M");
-    expect(res.evidenceLevel).toBe("low");
-    expect(res.confidencePct).toBeLessThanOrEqual(78);
+    expect(res.evidenceLevel).toBe("limited");
+    expect(res.method).toBe("rule-based-estimate");
+    expect(res.confidencePct).toBeLessThanOrEqual(76);
+    expect(res.limitationNote).toContain("missing");
     expect(res.sizeBreakdown).toHaveLength(4);
+  });
+
+  it("uses garment size-chart measurements when variants provide chestCm", () => {
+    const res = calculateSizeRecommendation(
+      { heightCm: 176, weightKg: 72, preferredFit: "Regular" },
+      "Regular",
+      undefined,
+      [
+        { id: "1", sizeCode: "S", availabilityStatus: "in_stock", stockQty: 5, chestCm: 96, waistCm: null, lengthCm: 70, shoulderCm: 44, sizeChartSource: "Demo" },
+        { id: "2", sizeCode: "M", availabilityStatus: "in_stock", stockQty: 5, chestCm: 102, waistCm: null, lengthCm: 72, shoulderCm: 46, sizeChartSource: "Demo" },
+        { id: "3", sizeCode: "L", availabilityStatus: "in_stock", stockQty: 5, chestCm: 108, waistCm: null, lengthCm: 74, shoulderCm: 48, sizeChartSource: "Demo" },
+      ]
+    );
+    expect(res.method).toBe("measurement-matched");
+    expect(res.evidenceLevel).toBe("moderate");
+  });
+
+  it("returns insufficient-data for invalid measurements", () => {
+    const res = calculateSizeRecommendation(
+      { heightCm: 0, weightKg: 0, preferredFit: "Regular" },
+      "Regular"
+    );
+    expect(res.evidenceLevel).toBe("insufficient");
+    expect(res.method).toBe("insufficient-data");
   });
 
   it("raises confidence up to 95% when high feedback volume (>=5) exists", () => {
