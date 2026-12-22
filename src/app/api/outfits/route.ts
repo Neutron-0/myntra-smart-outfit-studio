@@ -1,10 +1,11 @@
 import crypto from "node:crypto";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, connection } from "next/server";
 import { getDb } from "@/lib/db";
 import { hydrateOutfit } from "@/lib/queries";
 import type { Occasion } from "@/lib/types";
 
 export async function GET() {
+  await connection();
   const db = getDb();
   const rows = db
     .prepare("SELECT * FROM outfits ORDER BY saves_count DESC, id DESC")

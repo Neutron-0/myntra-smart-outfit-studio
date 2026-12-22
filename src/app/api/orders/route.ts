@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, connection } from "next/server";
 import { getDb } from "@/lib/db";
 import { queryOrders } from "@/lib/queries";
 
 export async function GET() {
+  await connection();
   const db = getDb();
   const orders = queryOrders(db);
   return NextResponse.json({ orders });
