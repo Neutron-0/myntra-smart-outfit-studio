@@ -226,7 +226,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 rounded-lg bg-[#282C3F] px-4 py-3 text-sm font-medium text-white shadow-xl border border-white/10"
+          className="fixed bottom-5 left-5 z-50 rounded-lg bg-[#282C3F] px-4 py-3 text-sm font-medium text-white shadow-xl border border-white/10"
         >
           {toast}
         </div>

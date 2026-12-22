@@ -234,7 +234,7 @@ export function CartDrawer() {
                     className="w-full bg-transparent text-xs font-bold uppercase text-[#282C3F] focus:outline-none"
                   />
                   {discount > 0 && (
-                    <span className="text-[11px] font-extrabold text-[#03A685]">
+                    <span className="shrink-0 whitespace-nowrap text-[11px] font-extrabold text-[#03A685]">
                       -₹{discount.toLocaleString("en-IN")}
                     </span>
                   )}

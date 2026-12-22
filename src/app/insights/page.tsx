@@ -189,7 +189,7 @@ export default function InsightsPage() {
                     <div className="flex justify-between text-xs font-bold">
                       <span className="text-[#282C3F]">{issue.issue}</span>
                       <span className="text-[#535766]">
-                        {issue.count} reports ({issue.percentage}%)
+                        {issue.count} {issue.count === 1 ? "report" : "reports"} ({issue.percentage}%)
                       </span>
                     </div>
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F5F5F6]">
