@@ -8,7 +8,7 @@
 ## 1. Current Catalogue Status
 
 - **Verified Live Myntra Feed Records:** **0** (Admitad `myntra-content-10-cps-in` publisher approval & credentials are not provisioned in this environment).
-- **Bundled Demonstration Catalogue (`src/data/catalogue/products.json`):** **24** independently sourced demonstration records (`isDemo: true`, `sourceProvider: "demo-unsplash"`, `lastVerifiedAt: "2026-12-22T00:00:00Z"`), covering Men (11), Women (11), and Unisex (2) across Tops, Bottoms, Footwear, and Accessories.
+- **Bundled Demonstration Catalogue (`src/data/catalogue/products.json`):** **24** independently sourced demonstration records (`isDemo: true`, `sourceProvider: "demo-unsplash"`, snapshot `2026-12-22T00:00:00Z`), covering Men (12), Women (10), and Unisex (2) across Tops (11), Bottoms (6), Footwear (4), and Accessories (3).
 - **Image Licensing:** All 24 images use Unsplash fashion photography URLs under the **Unsplash License (Demo Fixture)**, explicitly marked `verified: false` (not verified Myntra SKU photography).
 - **Quality Gate:** `src/lib/catalogue-quality.ts` classifies all 24 items as `Partially verified` (purchasable in demo mode only) and blocks any record with invalid pricing or missing image provenance.
 - **Synthetic SQLite Seed Removed:** `src/lib/seed-data.ts`, `src/lib/product-art.ts`, and `src/lib/db.ts` remain removed.
