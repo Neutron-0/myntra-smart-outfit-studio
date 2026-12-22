@@ -48,6 +48,7 @@ export default function CatalogPage() {
   const [category, setCategory] = useState<"All" | Category>("All");
   const [occasion, setOccasion] = useState<"All" | Occasion>("All");
   const [size, setSize] = useState("All");
+  const [minPrice, setMinPrice] = useState(0);
   const [maxPrice, setMaxPrice] = useState(6000);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("recommended");
@@ -61,6 +62,7 @@ export default function CatalogPage() {
         if (category !== "All") params.set("category", category);
         if (occasion !== "All") params.set("occasion", occasion);
         if (size !== "All") params.set("size", size);
+        if (minPrice > 0) params.set("minPrice", String(minPrice));
         if (maxPrice < 6000) params.set("maxPrice", String(maxPrice));
         if (search.trim()) params.set("q", search.trim());
         if (sort) params.set("sort", sort);
@@ -81,7 +83,7 @@ export default function CatalogPage() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [category, occasion, size, maxPrice, search, sort]);
+  }, [category, occasion, size, minPrice, maxPrice, search, sort]);
 
   const outfitCount = Object.values(outfitDraft).filter(Boolean).length;
   const outfitTotal = Object.values(outfitDraft).reduce(
@@ -93,6 +95,7 @@ export default function CatalogPage() {
     setCategory("All");
     setOccasion("All");
     setSize("All");
+    setMinPrice(0);
     setMaxPrice(6000);
     setSearch("");
     setSort("recommended");
@@ -225,15 +228,44 @@ export default function CatalogPage() {
             </div>
           </div>
 
-          {/* Budget Slider */}
+          {/* Budget Range */}
           <div>
             <div className="flex items-center justify-between">
               <p className="text-xs font-extrabold uppercase tracking-wide text-[#535766]">
-                Max Budget
+                Budget Range
               </p>
               <span className="text-xs font-extrabold text-[#FF3F6C]">
-                {maxPrice >= 6000 ? "All Prices" : `Up to ₹${maxPrice.toLocaleString("en-IN")}`}
+                {minPrice === 0 && maxPrice >= 6000
+                  ? "All Prices"
+                  : `₹${minPrice.toLocaleString("en-IN")}–₹${maxPrice >= 6000 ? "6,000+" : maxPrice.toLocaleString("en-IN")}`}
               </span>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
+              {[
+                { label: "All", min: 0, max: 6000 },
+                { label: "Under ₹1,500", min: 0, max: 1500 },
+                { label: "₹1.5k–₹3k", min: 1500, max: 3000 },
+                { label: "₹3,000+", min: 3000, max: 6000 },
+              ].map((preset) => {
+                const active = minPrice === preset.min && maxPrice === preset.max;
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setMinPrice(preset.min);
+                      setMaxPrice(preset.max);
+                    }}
+                    className={`rounded-md border px-2 py-1 text-[11px] font-bold transition ${
+                      active
+                        ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
+                        : "border-[#D4D5D9] bg-white text-[#282C3F]"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
             </div>
             <input
               type="range"
