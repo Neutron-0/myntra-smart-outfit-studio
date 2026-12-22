@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { SEED_PRODUCTS } from "./seed-data";
@@ -13,10 +14,14 @@ export function getDb(customPath?: string): DatabaseSync {
     return globalForDb.__myntraDb;
   }
 
+  const defaultDbPath = process.env.VERCEL
+    ? path.join(os.tmpdir(), "myntra.db")
+    : path.join(process.cwd(), "data", "myntra.db");
+
   const dbPath =
     customPath ??
     process.env.MYNTRA_DB_PATH ??
-    path.join(process.cwd(), "data", "myntra.db");
+    defaultDbPath;
 
   if (dbPath !== ":memory:") {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
