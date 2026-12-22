@@ -113,6 +113,10 @@ interface StoreContextValue {
 
   demoStoreSnapshot: DemoStoreState;
 
+  recentlyViewedIds: string[];
+  recordProductView: (productId: string) => void;
+  resetDemoData: () => void;
+
   devPreviewEnabled: boolean;
   setDevPreviewEnabled: (enabled: boolean) => void;
 
@@ -150,6 +154,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch("/api/auth/session");
       if (res.status === 503) {
         setAuthConfigured(false);
+        setDevPreviewEnabled(true);
         setUser(null);
         return;
       }
@@ -467,6 +472,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return { runsSmallCount, runsLargeCount, totalCount: rows.length };
   };
 
+  const recordProductView = (productId: string) => {
+    setStoreState((prev) => {
+      const next = [
+        productId,
+        ...prev.recentlyViewedIds.filter((id) => id !== productId),
+      ].slice(0, 6);
+      return { ...prev, recentlyViewedIds: next };
+    });
+  };
+
+  const resetDemoData = () => {
+    const empty = createEmptyDemoStore();
+    setStoreState(empty);
+    clearOutfitDraft();
+    writeDemoStore(empty);
+    showToast("Demo data reset to clean empty state");
+  };
+
   return (
     <StoreContext.Provider
       value={{
@@ -506,6 +529,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         submitDemoFeedback,
         getLocalFeedbackSkew,
         demoStoreSnapshot: storeState,
+        recentlyViewedIds: storeState.recentlyViewedIds,
+        recordProductView,
+        resetDemoData,
         devPreviewEnabled,
         setDevPreviewEnabled,
         toast,

@@ -59,6 +59,7 @@ export interface DemoStoreState {
   savedOutfits: DemoSavedOutfit[];
   orders: OrderRecord[];
   feedback: DemoFitFeedback[];
+  recentlyViewedIds: string[];
 }
 
 export function createEmptyDemoStore(): DemoStoreState {
@@ -76,6 +77,7 @@ export function createEmptyDemoStore(): DemoStoreState {
     savedOutfits: [],
     orders: [],
     feedback: [],
+    recentlyViewedIds: [],
   };
 }
 
@@ -105,6 +107,9 @@ export function readDemoStore(
         : base.savedOutfits,
       orders: Array.isArray(parsed.orders) ? parsed.orders : base.orders,
       feedback: Array.isArray(parsed.feedback) ? parsed.feedback : base.feedback,
+      recentlyViewedIds: Array.isArray(parsed.recentlyViewedIds)
+        ? parsed.recentlyViewedIds
+        : base.recentlyViewedIds,
     };
   } catch {
     return createEmptyDemoStore();

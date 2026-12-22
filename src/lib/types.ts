@@ -1,4 +1,5 @@
 export type Category = "Tops" | "Bottoms" | "Footwear" | "Accessories";
+export type Department = "Men" | "Women" | "Unisex";
 export type Occasion = "Casual" | "Ethnic" | "Party" | "Office";
 export type GarmentFit = "Slim" | "Regular" | "Relaxed" | "Oversized";
 export type PreferredFit = "Slim" | "Regular" | "Relaxed";
@@ -44,6 +45,7 @@ export interface Product {
   externalId: string;
   name: string;
   brand: string;
+  department?: Department;
   category: Category;
   productType: string;
   occasion: Occasion;
@@ -63,6 +65,7 @@ export interface Product {
   tags: string[];
   description: string;
   isDemo: boolean;
+  sourceProvider?: string;
   sourceUrl: string | null;
   lastVerifiedAt: string | null;
 }
