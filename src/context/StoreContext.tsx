@@ -22,8 +22,8 @@ interface StoreContextValue {
     selectedSize: SizeCode,
     meta?: { recommendedSize?: FitProfile["recommendedSize"]; fitConfidence?: number }
   ) => void;
-  updateCartQty: (productId: number, selectedSize: SizeCode, delta: number) => void;
-  removeFromCart: (productId: number, selectedSize: SizeCode) => void;
+  updateCartQty: (productId: string, selectedSize: SizeCode, delta: number) => void;
+  removeFromCart: (productId: string, selectedSize: SizeCode) => void;
   clearCart: () => void;
   isCartOpen: boolean;
   setCartOpen: (open: boolean) => void;
@@ -137,10 +137,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             : c
         );
       }
+      const variant = product.variants?.find((v) => v.sizeCode === selectedSize);
       return [
         ...prev,
         {
           product,
+          variantId: variant?.id,
           selectedSize,
           quantity: 1,
           recommendedSize: meta?.recommendedSize,
@@ -152,7 +154,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateCartQty = (
-    productId: number,
+    productId: string,
     selectedSize: SizeCode,
     delta: number
   ) => {
@@ -167,7 +169,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const removeFromCart = (productId: number, selectedSize: SizeCode) => {
+  const removeFromCart = (productId: string, selectedSize: SizeCode) => {
     setCart((prev) =>
       prev.filter(
         (c) => !(c.product.id === productId && c.selectedSize === selectedSize)

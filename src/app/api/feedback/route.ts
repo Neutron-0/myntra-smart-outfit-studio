@@ -1,72 +1,89 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
+import {
+  createSupabaseServerClient,
+  isSupabaseConfigured,
+} from "@/lib/supabase/server";
+import { FitFeedbackRequestSchema } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const orderId = body.orderId ? Number(body.orderId) : null;
-    const productId = Number(body.productId);
-    const selectedSize = String(body.selectedSize || "M");
-    const fitRating = String(body.fitRating || "Perfect Fit");
-    const outcome = String(body.outcome || "Keep");
-    const returnReason = String(
-      body.returnReason || (outcome === "Keep" ? "None - Keeping It" : "Size Too Tight")
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "PostgreSQL is not configured." },
+      { status: 503 }
     );
-    const comment = body.comment ? String(body.comment).trim() : "";
+  }
 
-    if (!productId) {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
       return NextResponse.json(
-        { error: "productId is required." },
+        { error: "Authentication required to submit fit feedback." },
+        { status: 401 }
+      );
+    }
+
+    const body = await req.json();
+    const parsed = FitFeedbackRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid feedback payload.", details: parsed.error.issues },
         { status: 400 }
       );
     }
 
-    const db = getDb();
-    const prod = db
-      .prepare("SELECT id FROM products WHERE id = ?")
-      .get(productId) as { id: number } | undefined;
+    // Verify order item belongs to user's order
+    const { data: orderItem, error: itemErr } = await supabase
+      .from("order_items")
+      .select("id, order_id, orders!inner(user_id)")
+      .eq("id", parsed.data.orderItemId)
+      .eq("order_id", parsed.data.orderId)
+      .maybeSingle();
 
-    if (!prod) {
+    if (itemErr || !orderItem) {
       return NextResponse.json(
-        { error: "Product not found." },
+        { error: "Purchased order item not found." },
         { status: 404 }
       );
     }
 
-    const now = new Date().toISOString();
-    const res = db
-      .prepare(
-        `INSERT INTO fit_feedback (
-          order_id, product_id, selected_size, fit_rating, outcome, return_reason, comment, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
-        orderId,
-        productId,
-        selectedSize,
-        fitRating,
-        outcome,
-        returnReason,
-        comment,
-        now
-      );
+    const { data: inserted, error: insertErr } = await supabase
+      .from("fit_feedback")
+      .insert({
+        order_id: parsed.data.orderId,
+        order_item_id: parsed.data.orderItemId,
+        user_id: user.id,
+        product_id: parsed.data.productId,
+        variant_id: parsed.data.variantId,
+        selected_size: parsed.data.selectedSize,
+        fit_rating: parsed.data.fitRating,
+        outcome: parsed.data.outcome,
+        return_reason:
+          parsed.data.outcome === "Keep"
+            ? "None - Keeping It"
+            : parsed.data.returnReason,
+        comment: parsed.data.comment,
+      })
+      .select("*")
+      .single();
 
-    return NextResponse.json(
-      {
-        feedback: {
-          id: Number(res.lastInsertRowid),
-          orderId,
-          productId,
-          selectedSize,
-          fitRating,
-          outcome,
-          returnReason,
-          comment,
-          createdAt: now,
-        },
-      },
-      { status: 201 }
-    );
+    if (insertErr) {
+      if (insertErr.code === "23505") {
+        return NextResponse.json(
+          { error: "Fit feedback has already been submitted for this item." },
+          { status: 409 }
+        );
+      }
+      return NextResponse.json(
+        { error: "Failed to record fit feedback." },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({ feedback: inserted }, { status: 201 });
   } catch {
     return NextResponse.json(
       { error: "Failed to record fit feedback." },

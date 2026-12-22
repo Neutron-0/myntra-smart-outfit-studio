@@ -1,44 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
-import { hydrateOutfit } from "@/lib/queries";
+import { queryPgOutfits } from "@/lib/pg-queries";
+import {
+  createSupabaseServerClient,
+  isSupabaseConfigured,
+} from "@/lib/supabase/server";
 
 export async function GET(
   _req: NextRequest,
   context: { params: Promise<{ shareCode: string }> }
 ) {
-  const { shareCode } = await context.params;
-  const db = getDb();
-  const row = db
-    .prepare("SELECT * FROM outfits WHERE share_code = ?")
-    .get(shareCode) as Record<string, unknown> | undefined;
-
-  if (!row) {
-    return NextResponse.json({ error: "Outfit not found." }, { status: 404 });
-  }
-  return NextResponse.json({ outfit: hydrateOutfit(db, row) });
-}
-
-export async function POST(
-  _req: NextRequest,
-  context: { params: Promise<{ shareCode: string }> }
-) {
-  const { shareCode } = await context.params;
-  const db = getDb();
-  const row = db
-    .prepare("SELECT * FROM outfits WHERE share_code = ?")
-    .get(shareCode) as Record<string, unknown> | undefined;
-
-  if (!row) {
-    return NextResponse.json({ error: "Outfit not found." }, { status: 404 });
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "PostgreSQL is not configured." },
+      { status: 503 }
+    );
   }
 
-  db.prepare(
-    "UPDATE outfits SET saves_count = saves_count + 1 WHERE share_code = ?"
-  ).run(shareCode);
+  const { shareCode } = await context.params;
+  const supabase = await createSupabaseServerClient();
+  const [outfit] = await queryPgOutfits(supabase, shareCode);
 
-  const updated = db
-    .prepare("SELECT * FROM outfits WHERE share_code = ?")
-    .get(shareCode) as Record<string, unknown>;
-
-  return NextResponse.json({ outfit: hydrateOutfit(db, updated) });
+  if (!outfit) {
+    return NextResponse.json({ error: "Outfit not found." }, { status: 404 });
+  }
+  return NextResponse.json({ outfit });
 }

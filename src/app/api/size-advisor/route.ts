@@ -1,61 +1,78 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDb, mapProductRow } from "@/lib/db";
-import { getProductFeedbackSkew } from "@/lib/queries";
+import { getPgProductFeedbackSkew } from "@/lib/pg-queries";
 import { calculateSizeRecommendation } from "@/lib/size-advisor";
-import type { FitProfile, GarmentFit, PreferredFit } from "@/lib/types";
+import {
+  createSupabaseServerClient,
+  isSupabaseConfigured,
+} from "@/lib/supabase/server";
+import type { GarmentFit } from "@/lib/types";
+import { SizeAdvisorRequestSchema } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const heightCm = Number(body.heightCm);
-    const weightKg = Number(body.weightKg);
-    const preferredFit = (body.preferredFit ?? "Regular") as PreferredFit;
-    const productId = body.productId ? Number(body.productId) : null;
-    const sessionId = body.sessionId ? String(body.sessionId) : null;
-
-    if (!heightCm || !weightKg || heightCm < 100 || weightKg < 25) {
+    const parsed = SizeAdvisorRequestSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please provide valid height (cm) and weight (kg)." },
+        { error: "Invalid size advisor parameters.", details: parsed.error.issues },
         { status: 400 }
       );
     }
 
-    const db = getDb();
+    const { heightCm, weightKg, preferredFit, productId, saveProfile } =
+      parsed.data;
+
     let garmentFit: GarmentFit = "Regular";
     let feedbackSkew;
 
-    if (productId) {
-      const row = db
-        .prepare("SELECT * FROM products WHERE id = ?")
-        .get(productId) as Record<string, unknown> | undefined;
-      if (row) {
-        garmentFit = mapProductRow(row).garmentFit;
-        feedbackSkew = getProductFeedbackSkew(db, productId);
+    if (isSupabaseConfigured()) {
+      const supabase = await createSupabaseServerClient();
+
+      if (productId) {
+        const { data: prod } = await supabase
+          .from("products")
+          .select("garment_fit")
+          .eq("id", productId)
+          .maybeSingle();
+
+        if (!prod) {
+          return NextResponse.json(
+            { error: "Product not found." },
+            { status: 404 }
+          );
+        }
+        garmentFit = prod.garment_fit as GarmentFit;
+        feedbackSkew = await getPgProductFeedbackSkew(supabase, productId);
+      }
+
+      if (saveProfile) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) {
+          return NextResponse.json(
+            { error: "Authentication required to save fit profile." },
+            { status: 401 }
+          );
+        }
+        await supabase.from("fit_profiles").upsert(
+          {
+            user_id: user.id,
+            height_cm: Math.round(heightCm),
+            weight_kg: Math.round(weightKg),
+            preferred_fit: preferredFit,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id" }
+        );
       }
     }
 
-    const profile: FitProfile = { heightCm, weightKg, preferredFit };
-    const advice = calculateSizeRecommendation(profile, garmentFit, feedbackSkew);
-
-    if (sessionId) {
-      db.prepare(
-        `INSERT INTO fit_profiles (session_id, height_cm, weight_kg, preferred_fit, recommended_size, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT(session_id) DO UPDATE SET
-           height_cm = excluded.height_cm,
-           weight_kg = excluded.weight_kg,
-           preferred_fit = excluded.preferred_fit,
-           recommended_size = excluded.recommended_size,
-           updated_at = excluded.updated_at`
-      ).run(
-        sessionId,
-        heightCm,
-        weightKg,
-        preferredFit,
-        advice.recommendedSize,
-        new Date().toISOString()
-      );
-    }
+    const advice = calculateSizeRecommendation(
+      { heightCm, weightKg, preferredFit },
+      garmentFit,
+      feedbackSkew
+    );
 
     return NextResponse.json(advice);
   } catch {

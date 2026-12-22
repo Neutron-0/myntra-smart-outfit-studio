@@ -114,11 +114,12 @@ function LookbookContent() {
         body: JSON.stringify({
           title,
           occasion,
-          creatorName,
-          topId: outfitDraft.top?.id ?? null,
-          bottomId: outfitDraft.bottom?.id ?? null,
-          footwearId: outfitDraft.footwear?.id ?? null,
-          accessoryId: outfitDraft.accessory?.id ?? null,
+          items: {
+            topId: outfitDraft.top?.id ?? null,
+            bottomId: outfitDraft.bottom?.id ?? null,
+            footwearId: outfitDraft.footwear?.id ?? null,
+            accessoryId: outfitDraft.accessory?.id ?? null,
+          },
         }),
       });
       const data = await res.json();
@@ -484,7 +485,7 @@ function LookbookContent() {
                     {o.title}
                   </h3>
                   <p className="text-[11px] text-[#7E818C]">
-                    by {o.creatorName} · {o.savesCount} saves
+                    {o.occasion} · {o.savesCount} saves
                   </p>
                 </div>
                 <span className="text-sm font-extrabold text-[#282C3F]">

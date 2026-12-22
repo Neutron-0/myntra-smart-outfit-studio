@@ -1,0 +1,78 @@
+import { z } from "zod";
+
+export const SizeAdvisorRequestSchema = z.object({
+  heightCm: z.number().min(120).max(230),
+  weightKg: z.number().min(30).max(200),
+  preferredFit: z.enum(["Slim", "Regular", "Relaxed"]),
+  productId: z.string().uuid().optional().nullable(),
+  saveProfile: z.boolean().optional().default(false),
+});
+
+export const CreateOutfitRequestSchema = z.object({
+  title: z.string().trim().min(2).max(120),
+  occasion: z.enum(["Casual", "Ethnic", "Party", "Office"]),
+  isPublic: z.boolean().optional().default(true),
+  items: z
+    .object({
+      topId: z.string().uuid().nullable().optional(),
+      bottomId: z.string().uuid().nullable().optional(),
+      footwearId: z.string().uuid().nullable().optional(),
+      accessoryId: z.string().uuid().nullable().optional(),
+    })
+    .refine(
+      (obj) =>
+        [obj.topId, obj.bottomId, obj.footwearId, obj.accessoryId].filter(
+          Boolean
+        ).length >= 2,
+      { message: "Select at least 2 items to save an outfit." }
+    ),
+});
+
+export const CheckoutOrderRequestSchema = z.object({
+  customerName: z.string().trim().min(2).max(120),
+  customerEmail: z.string().trim().email(),
+  addressSummary: z.string().trim().min(5).max(300),
+  couponCode: z.string().trim().max(32).nullable().optional(),
+  items: z
+    .array(
+      z.object({
+        productId: z.string().uuid(),
+        variantId: z.string().uuid(),
+        quantity: z.number().int().min(1).max(20),
+        recommendedSize: z.string().max(16).nullable().optional(),
+        fitConfidence: z.number().int().min(0).max(100).nullable().optional(),
+      })
+    )
+    .min(1),
+});
+
+export const FitFeedbackRequestSchema = z.object({
+  orderId: z.string().uuid(),
+  orderItemId: z.string().uuid(),
+  productId: z.string().uuid(),
+  variantId: z.string().uuid(),
+  selectedSize: z.enum(["S", "M", "L", "XL", "Free Size"]),
+  fitRating: z.enum([
+    "Perfect Fit",
+    "Runs Small",
+    "Runs Large",
+    "Too Short",
+    "Too Long",
+  ]),
+  outcome: z.enum(["Keep", "Exchange", "Return"]),
+  returnReason: z.string().trim().min(2).max(120),
+  comment: z.string().trim().max(500).optional().default(""),
+});
+
+export const StylistRequestSchema = z.object({
+  query: z.string().trim().min(2).max(300),
+  fitProfile: z
+    .object({
+      heightCm: z.number().min(120).max(230),
+      weightKg: z.number().min(30).max(200),
+      preferredFit: z.enum(["Slim", "Regular", "Relaxed"]),
+      recommendedSize: z.enum(["S", "M", "L", "XL"]).optional(),
+    })
+    .nullable()
+    .optional(),
+});

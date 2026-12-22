@@ -1,27 +1,44 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
-import { queryProducts } from "@/lib/queries";
+import { NextRequest, NextResponse, connection } from "next/server";
+import { queryPgProducts } from "@/lib/pg-queries";
+import {
+  createSupabaseServerClient,
+  isSupabaseConfigured,
+} from "@/lib/supabase/server";
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const category = searchParams.get("category");
-  const occasion = searchParams.get("occasion");
-  const minPriceParam = searchParams.get("minPrice");
-  const maxPriceParam = searchParams.get("maxPrice");
-  const size = searchParams.get("size");
-  const q = searchParams.get("q");
-  const sort = searchParams.get("sort");
+  await connection();
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      {
+        error:
+          "PostgreSQL catalogue is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.",
+      },
+      { status: 503 }
+    );
+  }
 
-  const db = getDb();
-  const products = queryProducts(db, {
-    category,
-    occasion,
-    minPrice: minPriceParam ? Number(minPriceParam) : null,
-    maxPrice: maxPriceParam ? Number(maxPriceParam) : null,
-    size,
-    q,
-    sort,
-  });
+  try {
+    const { searchParams } = new URL(req.url);
+    const supabase = await createSupabaseServerClient();
+    const products = await queryPgProducts(supabase, {
+      category: searchParams.get("category"),
+      occasion: searchParams.get("occasion"),
+      minPrice: searchParams.get("minPrice")
+        ? Number(searchParams.get("minPrice"))
+        : null,
+      maxPrice: searchParams.get("maxPrice")
+        ? Number(searchParams.get("maxPrice"))
+        : null,
+      size: searchParams.get("size"),
+      q: searchParams.get("q"),
+      sort: searchParams.get("sort"),
+    });
 
-  return NextResponse.json({ products, count: products.length });
+    return NextResponse.json({ products, count: products.length });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to load products." },
+      { status: 500 }
+    );
+  }
 }

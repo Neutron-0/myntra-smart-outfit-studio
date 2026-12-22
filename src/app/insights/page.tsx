@@ -83,7 +83,7 @@ export default function InsightsPage() {
                 <ShieldCheck className="h-4 w-4 text-[#03A685]" />
               </div>
               <p className="mt-2 text-3xl font-extrabold text-[#03A685]">
-                {data.kpis.avgFitConfidence}%
+                {data.kpis.avgFitConfidence !== null ? `${data.kpis.avgFitConfidence}%` : "—"}
               </p>
               <p className="mt-1 text-xs text-[#535766]">
                 Across advised checkout items
@@ -122,7 +122,7 @@ export default function InsightsPage() {
                 <AlertTriangle className="h-4 w-4 text-[#FF905A]" />
               </div>
               <p className="mt-2 text-3xl font-extrabold text-[#FF905A]">
-                {data.kpis.returnExchangeRate}%
+                {data.kpis.returnExchangeRate !== null ? `${data.kpis.returnExchangeRate}%` : "—"}
               </p>
               <p className="mt-1 text-xs text-[#535766]">
                 Based on post-order feedback
@@ -159,7 +159,7 @@ export default function InsightsPage() {
                           {o.title}
                         </p>
                         <p className="text-xs text-[#7E818C]">
-                          {o.occasion} · by {o.creatorName} · ₹
+                          {o.occasion} · ₹
                           {o.totalPrice.toLocaleString("en-IN")}
                         </p>
                       </div>

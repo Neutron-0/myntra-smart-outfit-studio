@@ -16,7 +16,7 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeItem, setActiveItem] = useState<{
-    orderId: number;
+    orderId: string;
     item: OrderItemRecord;
   } | null>(null);
 
@@ -52,7 +52,7 @@ export default function OrdersPage() {
     };
   }, []);
 
-  const openFeedback = (orderId: number, item: OrderItemRecord) => {
+  const openFeedback = (orderId: string, item: OrderItemRecord) => {
     setActiveItem({ orderId, item });
     setFitRating("Perfect Fit");
     setOutcome("Keep");
@@ -70,7 +70,9 @@ export default function OrdersPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId: activeItem.orderId,
+          orderItemId: activeItem.item.id,
           productId: activeItem.item.productId,
+          variantId: activeItem.item.variantId,
           selectedSize: activeItem.item.selectedSize,
           fitRating,
           outcome,

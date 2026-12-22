@@ -1,86 +1,118 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse, connection } from "next/server";
-import { getDb } from "@/lib/db";
-import { hydrateOutfit } from "@/lib/queries";
-import type { Occasion } from "@/lib/types";
+import { queryPgOutfits } from "@/lib/pg-queries";
+import {
+  createSupabaseServerClient,
+  isSupabaseConfigured,
+} from "@/lib/supabase/server";
+import { CreateOutfitRequestSchema } from "@/lib/validation";
 
 export async function GET() {
   await connection();
-  const db = getDb();
-  const rows = db
-    .prepare("SELECT * FROM outfits ORDER BY saves_count DESC, id DESC")
-    .all() as Record<string, unknown>[];
-  const outfits = rows.map((r) => hydrateOutfit(db, r));
-  return NextResponse.json({ outfits });
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "PostgreSQL is not configured." },
+      { status: 503 }
+    );
+  }
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const outfits = await queryPgOutfits(supabase);
+    return NextResponse.json({ outfits });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to fetch outfits." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const title = String(body.title || "Custom Myntra Look").trim();
-    const occasion = (body.occasion || "Casual") as Occasion;
-    const creatorName = String(body.creatorName || "Style Insider").trim();
-    const topId = body.topId ? Number(body.topId) : null;
-    const bottomId = body.bottomId ? Number(body.bottomId) : null;
-    const footwearId = body.footwearId ? Number(body.footwearId) : null;
-    const accessoryId = body.accessoryId ? Number(body.accessoryId) : null;
-
-    const selectedIds = [topId, bottomId, footwearId, accessoryId].filter(
-      (id): id is number => id !== null && !Number.isNaN(id)
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "PostgreSQL is not configured." },
+      { status: 503 }
     );
+  }
 
-    if (selectedIds.length < 2) {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
       return NextResponse.json(
-        { error: "Select at least 2 items to save an outfit." },
+        { error: "Authentication required to save an outfit." },
+        { status: 401 }
+      );
+    }
+
+    const body = await req.json();
+    const parsed = CreateOutfitRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid outfit payload.", details: parsed.error.issues },
         { status: 400 }
       );
     }
 
-    const db = getDb();
-    let totalPrice = 0;
-    for (const id of selectedIds) {
-      const p = db
-        .prepare("SELECT price FROM products WHERE id = ?")
-        .get(id) as { price: number } | undefined;
-      if (!p) {
-        return NextResponse.json(
-          { error: `Product id ${id} not found.` },
-          { status: 404 }
-        );
-      }
-      totalPrice += p.price;
+    const shareCode = `MYN-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+    const { data: outfitRow, error: outfitErr } = await supabase
+      .from("outfits")
+      .insert({
+        share_code: shareCode,
+        owner_id: user.id,
+        title: parsed.data.title,
+        occasion: parsed.data.occasion,
+        is_public: parsed.data.isPublic,
+        saves_count: 1,
+      })
+      .select("id")
+      .single();
+
+    if (outfitErr || !outfitRow) {
+      return NextResponse.json(
+        { error: "Failed to save outfit." },
+        { status: 500 }
+      );
     }
 
-    const shareCode = `MYN-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
-    const now = new Date().toISOString();
+    const slots: Array<{
+      slot: "top" | "bottom" | "footwear" | "accessory";
+      productId: string | null | undefined;
+    }> = [
+      { slot: "top", productId: parsed.data.items.topId },
+      { slot: "bottom", productId: parsed.data.items.bottomId },
+      { slot: "footwear", productId: parsed.data.items.footwearId },
+      { slot: "accessory", productId: parsed.data.items.accessoryId },
+    ];
 
-    const res = db
-      .prepare(
-        `INSERT INTO outfits (
-          share_code, title, occasion, creator_name, top_id, bottom_id,
-          footwear_id, accessory_id, total_price, saves_count, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    const itemRows = slots
+      .filter((s): s is { slot: typeof s.slot; productId: string } =>
+        Boolean(s.productId)
       )
-      .run(
-        shareCode,
-        title,
-        occasion,
-        creatorName,
-        topId,
-        bottomId,
-        footwearId,
-        accessoryId,
-        totalPrice,
-        1,
-        now
+      .map((s) => ({
+        outfit_id: outfitRow.id,
+        product_id: s.productId,
+        slot: s.slot,
+      }));
+
+    const { error: itemsErr } = await supabase
+      .from("outfit_items")
+      .insert(itemRows);
+
+    if (itemsErr) {
+      await supabase.from("outfits").delete().eq("id", outfitRow.id);
+      return NextResponse.json(
+        { error: "One or more selected products do not exist." },
+        { status: 400 }
       );
+    }
 
-    const createdRow = db
-      .prepare("SELECT * FROM outfits WHERE id = ?")
-      .get(Number(res.lastInsertRowid)) as Record<string, unknown>;
-    const outfit = hydrateOutfit(db, createdRow);
-
-    return NextResponse.json({ outfit }, { status: 201 });
+    const [created] = await queryPgOutfits(supabase, shareCode);
+    return NextResponse.json({ outfit: created }, { status: 201 });
   } catch {
     return NextResponse.json(
       { error: "Failed to save outfit." },

@@ -24,23 +24,18 @@ export function calculateSizeRecommendation(
   const heightM = heightCm / 100;
   const bmi = weightKg / (heightM * heightM);
 
-  // Base continuous index: 0 = S, 1 = M, 2 = L, 3 = XL
-  // Height factor: 160cm -> ~0.3, 173cm -> ~1.15, 183cm -> ~1.85, 192cm -> ~2.45
   const heightScore = (heightCm - 156) / 14;
-  // Weight/BMI factor: 55kg -> ~0.3, 68kg -> ~1.1, 80kg -> ~1.9, 95kg -> ~2.8
   const weightScore = (weightKg - 50) / 15;
   const bmiNudge = bmi > 26 ? 0.25 : bmi < 19.5 ? -0.2 : 0;
 
   let continuousIndex = heightScore * 0.42 + weightScore * 0.58 + bmiNudge;
 
-  // User fit preference adjustment
   if (profile.preferredFit === "Slim") {
     continuousIndex -= 0.22;
   } else if (profile.preferredFit === "Relaxed") {
     continuousIndex += 0.28;
   }
 
-  // Garment cut adjustment
   if (garmentFit === "Slim") {
     continuousIndex += 0.25;
   } else if (garmentFit === "Relaxed") {
@@ -49,11 +44,11 @@ export function calculateSizeRecommendation(
     continuousIndex -= 0.35;
   }
 
-  // Historical feedback skew adjustment
+  const feedbackCount = feedbackSkew?.totalCount ?? 0;
   let feedbackAlert: string | null = null;
-  if (feedbackSkew && feedbackSkew.totalCount >= 2) {
-    const smallRatio = feedbackSkew.runsSmallCount / feedbackSkew.totalCount;
-    const largeRatio = feedbackSkew.runsLargeCount / feedbackSkew.totalCount;
+  if (feedbackSkew && feedbackCount >= 2) {
+    const smallRatio = feedbackSkew.runsSmallCount / feedbackCount;
+    const largeRatio = feedbackSkew.runsLargeCount / feedbackCount;
     if (smallRatio >= 0.4) {
       continuousIndex += 0.38;
       feedbackAlert = `${Math.round(smallRatio * 100)}% of recent buyers noted this item runs small — size adjusted up for comfort.`;
@@ -67,9 +62,17 @@ export function calculateSizeRecommendation(
   const bestIdx = Math.round(clampedIndex);
   const recommendedSize = SIZES[bestIdx];
 
+  const evidenceLevel: SizeAdviceResult["evidenceLevel"] =
+    feedbackCount >= 5 ? "high" : feedbackCount >= 2 ? "moderate" : "low";
+
   const distanceFromCenter = Math.abs(clampedIndex - bestIdx);
-  const baseConfidence = 96 - distanceFromCenter * 24 - (feedbackAlert ? 3 : 0);
-  const confidencePct = Math.round(Math.min(97, Math.max(64, baseConfidence)));
+  // Cap confidence when feedback evidence is low so estimates aren't overstated
+  const maxAllowedConfidence =
+    evidenceLevel === "high" ? 95 : evidenceLevel === "moderate" ? 86 : 78;
+  const rawConfidence = 94 - distanceFromCenter * 24 - (feedbackAlert ? 3 : 0);
+  const confidencePct = Math.round(
+    Math.min(maxAllowedConfidence, Math.max(58, rawConfidence))
+  );
 
   const sizeBreakdown: SizeScoreItem[] = SIZES.map((size, idx) => {
     const diff = idx - clampedIndex;
@@ -77,7 +80,7 @@ export function calculateSizeRecommendation(
     const score =
       idx === bestIdx
         ? confidencePct
-        : Math.round(Math.max(22, Math.min(84, 92 - absDiff * 30)));
+        : Math.round(Math.max(22, Math.min(maxAllowedConfidence - 6, 88 - absDiff * 28)));
 
     let label: SizeScoreItem["label"];
     if (idx === bestIdx) {
@@ -95,11 +98,17 @@ export function calculateSizeRecommendation(
     return { size, confidencePct: score, label };
   });
 
-  const rationale = `Based on ${heightCm}cm, ${weightKg}kg, your ${profile.preferredFit} preference, and this item's ${garmentFit} cut.`;
+  const basisLabel =
+    evidenceLevel === "low"
+      ? "Estimated from height/weight & garment cut (limited buyer feedback)."
+      : `Feedback-calibrated (${feedbackCount} buyer reports) + ${garmentFit} cut.`;
+
+  const rationale = `${basisLabel} Profile: ${heightCm}cm, ${weightKg}kg, ${profile.preferredFit} preference.`;
 
   return {
     recommendedSize,
     confidencePct,
+    evidenceLevel,
     rationale,
     feedbackAlert,
     sizeBreakdown,

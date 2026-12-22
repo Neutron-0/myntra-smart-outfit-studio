@@ -4,6 +4,7 @@ export type GarmentFit = "Slim" | "Regular" | "Relaxed" | "Oversized";
 export type PreferredFit = "Slim" | "Regular" | "Relaxed";
 export type SizeCode = "S" | "M" | "L" | "XL" | "Free Size";
 export type ApparelSize = "S" | "M" | "L" | "XL";
+export type AvailabilityStatus = "in_stock" | "out_of_stock" | "unknown";
 
 export type FitRating =
   | "Perfect Fit"
@@ -14,25 +15,56 @@ export type FitRating =
 
 export type FeedbackOutcome = "Keep" | "Exchange" | "Return";
 
+export interface ProductVariant {
+  id: string;
+  sizeCode: SizeCode;
+  availabilityStatus: AvailabilityStatus;
+  stockQty: number | null;
+  chestCm: number | null;
+  waistCm: number | null;
+  lengthCm: number | null;
+  shoulderCm: number | null;
+  sizeChartSource: string | null;
+}
+
+export interface ProductImage {
+  id: string;
+  imageUrl: string;
+  altText: string;
+  isPrimary: boolean;
+  sourceUrl: string | null;
+  licenceInfo: string;
+  attribution: string | null;
+  verified: boolean;
+}
+
 export interface Product {
-  id: number;
+  id: string;
   slug: string;
+  externalId: string;
   name: string;
   brand: string;
   category: Category;
+  productType: string;
   occasion: Occasion;
-  price: number;
-  mrp: number;
+  pricePaise: number;
+  mrpPaise: number;
+  price: number; // INR rupees derived from pricePaise for display compatibility
+  mrp: number; // INR rupees derived from mrpPaise for display compatibility
+  currency: "INR";
   color: string;
   colorHex: string;
   fabric: string;
   garmentFit: GarmentFit;
   sizes: SizeCode[];
-  rating: number;
-  ratingCount: number;
+  variants: ProductVariant[];
+  images: ProductImage[];
   imageUrl: string;
   tags: string[];
   description: string;
+  isDemo: boolean;
+  sourceUrl: string | null;
+  lastVerifiedAt: string | null;
 }
 
 export interface FitProfile {
@@ -51,24 +83,22 @@ export interface SizeScoreItem {
 export interface SizeAdviceResult {
   recommendedSize: ApparelSize;
   confidencePct: number;
+  evidenceLevel: "low" | "moderate" | "high";
   rationale: string;
   feedbackAlert: string | null;
   sizeBreakdown: SizeScoreItem[];
 }
 
 export interface OutfitRecord {
-  id: number;
+  id: string;
   shareCode: string;
   title: string;
   occasion: Occasion;
-  creatorName: string;
-  topId: number | null;
-  bottomId: number | null;
-  footwearId: number | null;
-  accessoryId: number | null;
-  totalPrice: number;
+  ownerId: string;
+  isPublic: boolean;
   savesCount: number;
   createdAt: string;
+  totalPrice: number;
   items?: {
     top: Product | null;
     bottom: Product | null;
@@ -79,6 +109,7 @@ export interface OutfitRecord {
 
 export interface CartItem {
   product: Product;
+  variantId?: string;
   selectedSize: SizeCode;
   quantity: number;
   recommendedSize?: ApparelSize;
@@ -86,9 +117,10 @@ export interface CartItem {
 }
 
 export interface OrderItemRecord {
-  id: number;
-  orderId: number;
-  productId: number;
+  id: string;
+  orderId: string;
+  productId: string;
+  variantId: string;
   productName: string;
   productBrand: string;
   productCategory: Category;
@@ -96,6 +128,7 @@ export interface OrderItemRecord {
   productImageUrl: string;
   selectedSize: SizeCode;
   quantity: number;
+  unitPricePaise: number;
   unitPrice: number;
   recommendedSize: string | null;
   fitConfidence: number | null;
@@ -103,26 +136,31 @@ export interface OrderItemRecord {
 }
 
 export interface OrderRecord {
-  id: number;
+  id: string;
   orderNumber: string;
   customerName: string;
   customerEmail: string;
   addressSummary: string;
   couponCode: string | null;
+  subtotalPaise: number;
+  discountPaise: number;
+  totalPaise: number;
   subtotal: number;
   discount: number;
   total: number;
   status: string;
+  isSimulation: boolean;
   createdAt: string;
   items: OrderItemRecord[];
 }
 
 export interface InsightsSummary {
+  hasData: boolean;
   kpis: {
     totalOrders: number;
     totalFeedback: number;
-    avgFitConfidence: number;
-    returnExchangeRate: number;
+    avgFitConfidence: number | null;
+    returnExchangeRate: number | null;
     totalSavedOutfits: number;
   };
   mostSavedOutfits: OutfitRecord[];
@@ -132,7 +170,7 @@ export interface InsightsSummary {
     percentage: number;
   }>;
   productFitHealth: Array<{
-    productId: number;
+    productId: string;
     productName: string;
     brand: string;
     category: Category;
@@ -145,4 +183,8 @@ export interface InsightsSummary {
     reason: string;
     count: number;
   }>;
+}
+
+export function formatInrFromPaise(paise: number): string {
+  return `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Layers, ShieldCheck, Star } from "lucide-react";
+import { Layers, ShieldCheck } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { calculateSizeRecommendation } from "@/lib/size-advisor";
 import type { Product } from "@/lib/types";
@@ -54,12 +54,11 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
           className="h-full w-full object-cover transition duration-300 group-hover:scale-103"
         />
 
-        {/* Rating pill */}
-        <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded bg-white/95 px-2 py-0.5 text-[11px] font-bold text-[#282C3F] shadow-xs">
-          <span>{product.rating}</span>
-          <Star className="h-3 w-3 fill-[#03A685] text-[#03A685]" />
-          <span className="text-[#7E818C]">| {product.ratingCount}</span>
-        </div>
+        {product.isDemo && (
+          <div className="absolute bottom-2.5 left-2.5 rounded bg-white/95 px-2 py-0.5 text-[10px] font-bold uppercase text-[#535766] shadow-xs">
+            Demo Item
+          </div>
+        )}
 
         {/* Personalized Size Confidence badge */}
         {fitAdvice && product.category !== "Accessories" && (

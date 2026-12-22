@@ -66,7 +66,10 @@ export function CartDrawer() {
           couponCode: normalizedCoupon || null,
           items: cart.map((c) => ({
             productId: c.product.id,
-            selectedSize: c.selectedSize,
+            variantId:
+              c.variantId ??
+              c.product.variants?.find((v) => v.sizeCode === c.selectedSize)?.id ??
+              "",
             quantity: c.quantity,
             recommendedSize: c.recommendedSize ?? null,
             fitConfidence: c.fitConfidence ?? null,

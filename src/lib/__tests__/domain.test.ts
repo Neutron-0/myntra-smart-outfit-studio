@@ -1,36 +1,59 @@
 import { describe, expect, it } from "vitest";
-import { getDb, mapProductRow } from "../db";
 import { calculateSizeRecommendation } from "../size-advisor";
 import { generateStylistRecommendations, scoreOutfitHarmony } from "../stylist";
+import type { Product } from "../types";
 
-describe("Database & Seeding", () => {
-  it("initializes schema and seeds 24 products and 4 outfits", () => {
-    const db = getDb(":memory:");
-    const productCount = (
-      db.prepare("SELECT COUNT(*) AS count FROM products").get() as { count: number }
-    ).count;
-    const outfitCount = (
-      db.prepare("SELECT COUNT(*) AS count FROM outfits").get() as { count: number }
-    ).count;
-    const feedbackCount = (
-      db.prepare("SELECT COUNT(*) AS count FROM fit_feedback").get() as { count: number }
-    ).count;
-
-    expect(productCount).toBe(24);
-    expect(outfitCount).toBe(4);
-    expect(feedbackCount).toBeGreaterThanOrEqual(8);
-  });
+const makeFixtureProduct = (overrides: Partial<Product>): Product => ({
+  id: "00000000-0000-0000-0000-000000000001",
+  slug: "fixture-item",
+  externalId: "FIX-1",
+  name: "Fixture Item",
+  brand: "Studio",
+  category: "Tops",
+  productType: "Shirt",
+  occasion: "Party",
+  pricePaise: 199900,
+  mrpPaise: 299900,
+  price: 1999,
+  mrp: 2999,
+  currency: "INR",
+  color: "Midnight Black",
+  colorHex: "#18181B",
+  fabric: "Cotton",
+  garmentFit: "Regular",
+  sizes: ["S", "M", "L", "XL"],
+  variants: [],
+  images: [],
+  imageUrl: "https://example.com/img.jpg",
+  tags: [],
+  description: "Fixture description",
+  isDemo: true,
+  sourceUrl: null,
+  lastVerifiedAt: null,
+  ...overrides,
 });
 
 describe("Smart Size & Fit Confidence Advisor", () => {
-  it("recommends M for average 174cm 70kg Regular fit", () => {
+  it("caps confidence at 78% (low evidence) when historical feedback is absent", () => {
     const res = calculateSizeRecommendation(
       { heightCm: 174, weightKg: 70, preferredFit: "Regular" },
       "Regular"
     );
     expect(res.recommendedSize).toBe("M");
-    expect(res.confidencePct).toBeGreaterThanOrEqual(80);
+    expect(res.evidenceLevel).toBe("low");
+    expect(res.confidencePct).toBeLessThanOrEqual(78);
     expect(res.sizeBreakdown).toHaveLength(4);
+  });
+
+  it("raises confidence up to 95% when high feedback volume (>=5) exists", () => {
+    const res = calculateSizeRecommendation(
+      { heightCm: 174, weightKg: 70, preferredFit: "Regular" },
+      "Regular",
+      { runsSmallCount: 0, runsLargeCount: 0, totalCount: 8 }
+    );
+    expect(res.evidenceLevel).toBe("high");
+    expect(res.confidencePct).toBeGreaterThanOrEqual(80);
+    expect(res.confidencePct).toBeLessThanOrEqual(95);
   });
 
   it("nudges size up when historical feedback reports Runs Small", () => {
@@ -58,22 +81,39 @@ describe("Smart Size & Fit Confidence Advisor", () => {
   });
 });
 
-describe("AI Stylist & Harmony Engine", () => {
-  it("scores cohesive occasion outfits higher than mismatched ones", () => {
-    const db = getDb(":memory:");
-    const rows = db.prepare("SELECT * FROM products").all() as Record<string, unknown>[];
-    const products = rows.map(mapProductRow);
+describe("Deterministic Compatibility & Outfit Recommender", () => {
+  const products: Product[] = [
+    makeFixtureProduct({
+      id: "00000000-0000-0000-0000-000000000011",
+      category: "Tops",
+      occasion: "Party",
+    }),
+    makeFixtureProduct({
+      id: "00000000-0000-0000-0000-000000000012",
+      category: "Bottoms",
+      occasion: "Party",
+      color: "Charcoal",
+    }),
+    makeFixtureProduct({
+      id: "00000000-0000-0000-0000-000000000013",
+      category: "Footwear",
+      occasion: "Party",
+      color: "Black",
+    }),
+    makeFixtureProduct({
+      id: "00000000-0000-0000-0000-000000000014",
+      category: "Accessories",
+      occasion: "Party",
+      sizes: ["Free Size"],
+    }),
+  ];
 
-    const ethnic = products.filter((p) => p.occasion === "Ethnic").slice(0, 3);
-    const harmony = scoreOutfitHarmony(ethnic);
+  it("scores cohesive occasion outfits >= 85", () => {
+    const harmony = scoreOutfitHarmony(products.slice(0, 3));
     expect(harmony.score).toBeGreaterThanOrEqual(85);
   });
 
   it("generates party outfit suggestions from natural language query", () => {
-    const db = getDb(":memory:");
-    const rows = db.prepare("SELECT * FROM products").all() as Record<string, unknown>[];
-    const products = rows.map(mapProductRow);
-
     const result = generateStylistRecommendations(
       "Need a party outfit for Saturday night",
       products,
