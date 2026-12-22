@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AiStylistModal } from "@/components/AiStylistModal";
+import { AuthModal } from "@/components/AuthModal";
 import { CartDrawer } from "@/components/CartDrawer";
 import { FitProfileModal } from "@/components/FitProfileModal";
 import { Navbar } from "@/components/Navbar";
+import { WishlistDrawer } from "@/components/WishlistDrawer";
 import { StoreProvider } from "@/context/StoreContext";
 import "./globals.css";
 
@@ -20,7 +22,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Myntra Studio — Smart Outfit Builder & Size-Confidence Storefront",
   description:
-    "Mix-and-match lookbook, smart size & fit confidence advisor, and closed-loop store insights.",
+    "Curated fashion lookbooks, evidence-weighted size confidence, and closed-loop store insights.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -33,6 +35,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <StoreProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
+          <AuthModal />
+          <WishlistDrawer />
           <CartDrawer />
           <FitProfileModal />
           <AiStylistModal />
