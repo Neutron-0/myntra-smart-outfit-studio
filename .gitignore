@@ -46,3 +46,6 @@ next-env.d.ts
 /data/*.db-wal
 
 .vercel
+
+test-results/
+playwright-report/
