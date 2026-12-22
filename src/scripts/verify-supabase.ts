@@ -1,4 +1,11 @@
+import fs from "node:fs";
+import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+
+const envLocalPath = path.resolve(process.cwd(), ".env.local");
+if (fs.existsSync(envLocalPath) && typeof process.loadEnvFile === "function") {
+  process.loadEnvFile(envLocalPath);
+}
 
 function requireEnv(name: string): string {
   const val = process.env[name]?.trim();

@@ -3,6 +3,11 @@ import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { importCatalogueToSupabase } from "../lib/catalogue/importer";
 
+const envLocalPath = path.resolve(process.cwd(), ".env.local");
+if (fs.existsSync(envLocalPath) && typeof process.loadEnvFile === "function") {
+  process.loadEnvFile(envLocalPath);
+}
+
 async function main() {
   const filePath = process.argv[2];
   if (!filePath) {
