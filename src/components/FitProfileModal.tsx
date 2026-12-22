@@ -4,6 +4,7 @@ import React, { useEffect, useId, useState } from "react";
 import { CheckCircle2, Ruler, X } from "lucide-react";
 import { NativeDialog } from "./NativeDialog";
 import { useStore } from "@/context/StoreContext";
+import { calculateSizeRecommendation } from "@/lib/size-advisor";
 import type { PreferredFit, SizeAdviceResult } from "@/lib/types";
 
 export function FitProfileModal() {
@@ -41,17 +42,25 @@ export function FitProfileModal() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch("/api/size-advisor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          heightCm,
-          weightKg,
-          preferredFit,
-          saveProfile: Boolean(user),
-        }),
-      });
-      const data = (await res.json()) as SizeAdviceResult;
+      let data: SizeAdviceResult;
+      if (user) {
+        const res = await fetch("/api/size-advisor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            heightCm,
+            weightKg,
+            preferredFit,
+            saveProfile: true,
+          }),
+        });
+        data = res.ok
+          ? ((await res.json()) as SizeAdviceResult)
+          : calculateSizeRecommendation({ heightCm, weightKg, preferredFit });
+      } else {
+        data = calculateSizeRecommendation({ heightCm, weightKg, preferredFit });
+      }
+
       setResult(data);
       setFitProfile({
         heightCm,
@@ -60,7 +69,7 @@ export function FitProfileModal() {
         recommendedSize: data.recommendedSize,
       });
       showToast(
-        `Fit Profile updated: ${data.recommendedSize} (${data.confidencePct}% ${data.evidenceLevel === "low" ? "estimate" : "confidence"})`
+        `Fit Profile saved locally: ${data.recommendedSize} (${data.evidenceLevel} evidence)`
       );
     } finally {
       setLoading(false);
@@ -187,11 +196,15 @@ export function FitProfileModal() {
               </span>
             </div>
             <span className="rounded-full bg-[#03A685] px-2.5 py-1 text-xs font-extrabold tabular-nums text-white">
-              {result.confidencePct}% ·{" "}
-              {result.evidenceLevel === "low" ? "Estimated" : "Calibrated"}
+              {result.confidencePct}% · {result.evidenceLevel} evidence
             </span>
           </div>
           <p className="mt-1.5 text-xs text-[#535766]">{result.rationale}</p>
+          {result.limitationNote && (
+            <p className="mt-1 text-[11px] text-[#686B78]">
+              {result.limitationNote}
+            </p>
+          )}
 
           <div className="mt-3 grid grid-cols-4 gap-2">
             {result.sizeBreakdown.map((item) => (

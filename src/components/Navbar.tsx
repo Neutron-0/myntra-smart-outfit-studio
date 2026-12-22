@@ -17,7 +17,6 @@ import {
 import { useStore } from "@/context/StoreContext";
 
 const CATEGORY_LINKS = [
-  { label: "All", href: "/" },
   { label: "Tops", href: "/?category=Tops" },
   { label: "Bottoms", href: "/?category=Bottoms" },
   { label: "Footwear", href: "/?category=Footwear" },
@@ -65,7 +64,7 @@ export function Navbar() {
 
           <nav
             aria-label="Primary categories and studio"
-            className="hidden xl:flex items-center gap-0.5"
+            className="hidden xl:flex shrink-0 items-center gap-0.5"
           >
             {CATEGORY_LINKS.map((item) => (
               <Link
@@ -119,7 +118,7 @@ export function Navbar() {
         </div>
 
         {/* Desktop Search */}
-        <search className="hidden xl:block w-40 shrink min-w-[140px]">
+        <search className="hidden xl:block w-44 shrink-0">
           <form onSubmit={handleSearch} className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#686B78]"

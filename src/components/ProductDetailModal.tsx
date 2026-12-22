@@ -36,6 +36,7 @@ export function ProductDetailModal({
     setOutfitSlot,
     toggleWishlist,
     isWishlisted,
+    getLocalFeedbackSkew,
     showToast,
   } = useStore();
 
@@ -79,7 +80,9 @@ export function ProductDetailModal({
             weightKg: fitProfile?.weightKg ?? weightKg,
             preferredFit: fitProfile?.preferredFit ?? preferredFit,
           },
-          product.garmentFit
+          product.garmentFit,
+          getLocalFeedbackSkew(product.id),
+          product.variants
         );
         setAdvice(localAdvice);
         setSelectedSize(
@@ -133,7 +136,9 @@ export function ProductDetailModal({
       if (product.isDemo) {
         const local = calculateSizeRecommendation(
           { heightCm, weightKg, preferredFit },
-          product.garmentFit
+          product.garmentFit,
+          getLocalFeedbackSkew(product.id),
+          product.variants
         );
         setAdvice(local);
         setFitProfile({
@@ -269,7 +274,7 @@ export function ProductDetailModal({
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#03A685] px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-white">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       {advice.recommendedSize} · {advice.confidencePct}% (
-                      {advice.evidenceLevel === "low" ? "Est." : "Calibrated"})
+                      {advice.evidenceLevel} evidence)
                     </span>
                   )}
                 </div>
@@ -338,6 +343,12 @@ export function ProductDetailModal({
 
                 {advice?.rationale && (
                   <p className="text-[11px] text-[#535766]">{advice.rationale}</p>
+                )}
+
+                {advice?.limitationNote && (
+                  <p className="text-[11px] text-[#686B78]">
+                    {advice.limitationNote}
+                  </p>
                 )}
 
                 {advice?.feedbackAlert && (

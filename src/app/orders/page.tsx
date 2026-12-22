@@ -3,7 +3,6 @@
 import React, { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import {
-  AlertCircle,
   CheckCircle2,
   MessageSquarePlus,
   PackageCheck,
@@ -18,16 +17,21 @@ import type {
 } from "@/lib/types";
 
 export default function OrdersPage() {
-  const { user, setAuthModalOpen, showToast } = useStore();
+  const {
+    user,
+    authConfigured,
+    demoOrders,
+    submitDemoFeedback,
+    showToast,
+  } = useStore();
+
   const feedbackTitleId = useId();
   const ratingSelectId = useId();
   const reasonSelectId = useId();
   const commentId = useId();
 
-  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [remoteOrders, setRemoteOrders] = useState<OrderRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [needsAuth, setNeedsAuth] = useState(false);
 
   const [activeItem, setActiveItem] = useState<{
     orderId: string;
@@ -40,57 +44,32 @@ export default function OrdersPage() {
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const loadOrders = async () => {
-    setLoading(true);
-    setErrorMsg(null);
-    setNeedsAuth(false);
-    try {
-      const res = await fetch("/api/orders");
-      const data = await res.json();
-      if (res.status === 401) {
-        setNeedsAuth(true);
-        setOrders([]);
-        return;
-      }
-      if (!res.ok) {
-        setErrorMsg(data.error || "Unable to load orders.");
-        setOrders([]);
-        return;
-      }
-      setOrders(data.orders ?? []);
-    } catch {
-      setErrorMsg("Network error loading orders.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const isLocalDemoMode = !authConfigured || !user;
 
   useEffect(() => {
+    if (isLocalDemoMode) {
+      queueMicrotask(() => setLoading(false));
+      return;
+    }
+
     let active = true;
     fetch("/api/orders")
       .then(async (res) => {
-        const data = await res.json();
-        if (!active) return;
-        if (res.status === 401) {
-          setNeedsAuth(true);
-          setOrders([]);
-        } else if (!res.ok) {
-          setErrorMsg(data.error || "Unable to load orders.");
-        } else {
-          setOrders(data.orders ?? []);
-        }
-        setLoading(false);
-      })
-      .catch(() => {
+        const data = res.ok ? await res.json() : { orders: [] };
         if (active) {
-          setErrorMsg("Network error loading orders.");
+          setRemoteOrders(data.orders ?? []);
           setLoading(false);
         }
+      })
+      .catch(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [isLocalDemoMode]);
+
+  const orders = isLocalDemoMode ? demoOrders : remoteOrders;
 
   const openFeedback = (orderId: string, item: OrderItemRecord) => {
     setActiveItem({ orderId, item });
@@ -105,6 +84,30 @@ export default function OrdersPage() {
     if (!activeItem) return;
     setSubmitting(true);
     try {
+      if (isLocalDemoMode) {
+        const res = submitDemoFeedback({
+          orderId: activeItem.orderId,
+          orderItemId: activeItem.item.id,
+          productId: activeItem.item.productId,
+          productName: activeItem.item.productName,
+          productBrand: activeItem.item.productBrand,
+          productCategory: activeItem.item.productCategory,
+          selectedSize: activeItem.item.selectedSize,
+          fitRating,
+          outcome,
+          returnReason:
+            outcome === "Keep" ? "None - Keeping It" : returnReason,
+          comment,
+        });
+        if (!res.ok) {
+          showToast(res.error || "Feedback already submitted.");
+          return;
+        }
+        showToast("Demo fit feedback recorded in this browser!");
+        setActiveItem(null);
+        return;
+      }
+
       const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -128,7 +131,6 @@ export default function OrdersPage() {
       }
       showToast("Fit feedback recorded & synced to Store Insights!");
       setActiveItem(null);
-      await loadOrders();
     } finally {
       setSubmitting(false);
     }
@@ -142,8 +144,9 @@ export default function OrdersPage() {
             Orders &amp; Fit-Feedback Loop
           </h1>
           <p className="mt-1 text-sm text-[#535766]">
-            Submit post-order fit ratings and return reasons to calibrate future
-            size recommendations.
+            {isLocalDemoMode
+              ? "Local demo orders — activity recorded in this browser."
+              : "Submit post-order fit ratings and return reasons to calibrate future size recommendations."}
           </p>
         </div>
         <Link
@@ -163,37 +166,15 @@ export default function OrdersPage() {
             />
           ))}
         </div>
-      ) : needsAuth ? (
-        <div className="rounded-2xl border border-[#EAEAEC] bg-[#FAFAFB] p-8 text-center space-y-3">
-          <PackageCheck className="mx-auto h-10 w-10 text-[#686B78]" />
-          <h2 className="text-base font-extrabold text-[#282C3F]">
-            Sign In to View Your Orders
-          </h2>
-          <p className="text-xs text-[#535766]">
-            Orders and fit feedback are private to your authenticated account.
-          </p>
-          <button
-            type="button"
-            onClick={() => setAuthModalOpen(true)}
-            className="rounded-lg bg-[#FF3F6C] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
-          >
-            Sign In / Create Account
-          </button>
-        </div>
-      ) : errorMsg ? (
-        <div className="rounded-2xl border border-[#EAEAEC] bg-[#FAFAFB] p-8 text-center space-y-2">
-          <AlertCircle className="mx-auto h-9 w-9 text-[#686B78]" />
-          <p className="text-sm font-bold text-[#282C3F]">{errorMsg}</p>
-        </div>
       ) : orders.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#D4D5D9] p-12 text-center space-y-3">
           <PackageCheck className="mx-auto h-10 w-10 text-[#686B78]" />
           <h2 className="text-base font-extrabold text-[#282C3F]">
-            No orders placed yet
+            No demo orders placed yet
           </h2>
           <p className="text-xs text-[#686B78]">
-            Place a mock order from your shopping bag to test the fit-feedback
-            loop.
+            Add items or a complete Lookbook outfit to your bag and place a mock
+            order to test the fit-feedback loop.
           </p>
           <Link
             href="/"

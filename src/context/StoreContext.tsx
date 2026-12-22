@@ -1,9 +1,28 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import {
+  createEmptyDemoStore,
+  readDemoStore,
+  writeDemoStore,
+  type DemoFitFeedback,
+  type DemoSavedOutfit,
+  type DemoStoreState,
+} from "@/lib/demo-store";
+import type { FeedbackSkew } from "@/lib/size-advisor";
 import type {
   CartItem,
+  FeedbackOutcome,
   FitProfile,
+  FitRating,
+  Occasion,
+  OrderRecord,
   Product,
   SizeCode,
 } from "@/lib/types";
@@ -59,6 +78,41 @@ interface StoreContextValue {
   setFullOutfitDraft: (draft: OutfitDraft) => void;
   clearOutfitDraft: () => void;
 
+  savedOutfits: DemoSavedOutfit[];
+  saveLocalOutfit: (input: {
+    id?: string;
+    title: string;
+    occasion: Occasion;
+    draft: OutfitDraft;
+  }) => DemoSavedOutfit;
+  deleteLocalOutfit: (id: string) => void;
+
+  demoOrders: OrderRecord[];
+  placeDemoOrder: (input: {
+    customerName: string;
+    customerEmail: string;
+    addressSummary: string;
+    couponCode: string | null;
+  }) => OrderRecord;
+
+  demoFeedback: DemoFitFeedback[];
+  submitDemoFeedback: (input: {
+    orderId: string;
+    orderItemId: string;
+    productId: string;
+    productName: string;
+    productBrand: string;
+    productCategory: Product["category"];
+    selectedSize: SizeCode;
+    fitRating: FitRating;
+    outcome: FeedbackOutcome;
+    returnReason: string;
+    comment: string;
+  }) => { ok: boolean; error?: string };
+  getLocalFeedbackSkew: (productId: string) => FeedbackSkew;
+
+  demoStoreSnapshot: DemoStoreState;
+
   devPreviewEnabled: boolean;
   setDevPreviewEnabled: (enabled: boolean) => void;
 
@@ -68,19 +122,14 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-const CART_KEY = "myntra_smart_cart_v2";
-const WISHLIST_KEY = "myntra_smart_wishlist_v1";
-const FIT_KEY = "myntra_fit_profile_v2";
-const OUTFIT_KEY = "myntra_outfit_draft_v2";
-
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authConfigured, setAuthConfigured] = useState(true);
   const [isAuthModalOpen, setAuthModalOpen] = useState(false);
 
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [wishlist, setWishlist] = useState<Product[]>([]);
-  const [fitProfile, setFitProfileState] = useState<FitProfile | null>(null);
+  const [storeState, setStoreState] = useState<DemoStoreState>(() =>
+    createEmptyDemoStore()
+  );
   const [outfitDraft, setOutfitDraft] = useState<OutfitDraft>({
     top: null,
     bottom: null,
@@ -112,35 +161,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           email: data.user.email,
           displayName: data.profile?.display_name ?? null,
         });
-        if (data.fitProfile) {
-          setFitProfileState({
-            heightCm: data.fitProfile.height_cm,
-            weightKg: data.fitProfile.weight_kg,
-            preferredFit: data.fitProfile.preferred_fit,
-          });
-        }
       } else {
         setUser(null);
       }
     } catch {
-      // ignore network errors during session check
+      // ignore
     }
   }, []);
 
   useEffect(() => {
     queueMicrotask(() => {
-      try {
-        const savedCart = localStorage.getItem(CART_KEY);
-        if (savedCart) setCart(JSON.parse(savedCart));
-        const savedWishlist = localStorage.getItem(WISHLIST_KEY);
-        if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
-        const savedFit = localStorage.getItem(FIT_KEY);
-        if (savedFit) setFitProfileState(JSON.parse(savedFit));
-        const savedOutfit = localStorage.getItem(OUTFIT_KEY);
-        if (savedOutfit) setOutfitDraft(JSON.parse(savedOutfit));
-      } catch {
-        // ignore storage errors
-      }
+      const loaded = readDemoStore();
+      setStoreState(loaded);
       setHydrated(true);
       void refreshSession();
     });
@@ -148,43 +180,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    try {
-      localStorage.setItem(CART_KEY, JSON.stringify(cart));
-    } catch {
-      // ignore
-    }
-  }, [cart, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
-    } catch {
-      // ignore
-    }
-  }, [wishlist, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      if (fitProfile) {
-        localStorage.setItem(FIT_KEY, JSON.stringify(fitProfile));
-      } else {
-        localStorage.removeItem(FIT_KEY);
-      }
-    } catch {
-      // ignore
-    }
-  }, [fitProfile, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(OUTFIT_KEY, JSON.stringify(outfitDraft));
-    } catch {
-      // ignore
-    }
-  }, [outfitDraft, hydrated]);
+    writeDemoStore({
+      ...storeState,
+      outfitDraftIds: {
+        topId: outfitDraft.top?.id ?? null,
+        bottomId: outfitDraft.bottom?.id ?? null,
+        footwearId: outfitDraft.footwear?.id ?? null,
+        accessoryId: outfitDraft.accessory?.id ?? null,
+      },
+    });
+  }, [storeState, outfitDraft, hydrated]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -199,28 +204,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     meta
   ) => {
     const variant = product.variants?.find((v) => v.sizeCode === selectedSize);
-    setCart((prev) => {
-      const existing = prev.find(
+    setStoreState((prev) => {
+      const existing = prev.cart.find(
         (c) => c.product.id === product.id && c.selectedSize === selectedSize
       );
-      if (existing) {
-        return prev.map((c) =>
-          c.product.id === product.id && c.selectedSize === selectedSize
-            ? { ...c, quantity: c.quantity + 1 }
-            : c
-        );
-      }
-      return [
-        ...prev,
-        {
-          product,
-          variantId: variant?.id,
-          selectedSize,
-          quantity: 1,
-          recommendedSize: meta?.recommendedSize,
-          fitConfidence: meta?.fitConfidence,
-        },
-      ];
+      const nextCart = existing
+        ? prev.cart.map((c) =>
+            c.product.id === product.id && c.selectedSize === selectedSize
+              ? { ...c, quantity: c.quantity + 1 }
+              : c
+          )
+        : [
+            ...prev.cart,
+            {
+              product,
+              variantId: variant?.id,
+              selectedSize,
+              quantity: 1,
+              recommendedSize: meta?.recommendedSize,
+              fitConfidence: meta?.fitConfidence,
+            },
+          ];
+      return { ...prev, cart: nextCart };
     });
     showToast(`Added ${product.brand} (${selectedSize}) to bag`);
   };
@@ -230,44 +235,51 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     selectedSize: SizeCode,
     delta: number
   ) => {
-    setCart((prev) =>
-      prev
+    setStoreState((prev) => ({
+      ...prev,
+      cart: prev.cart
         .map((c) =>
           c.product.id === productId && c.selectedSize === selectedSize
             ? { ...c, quantity: c.quantity + delta }
             : c
         )
-        .filter((c) => c.quantity > 0)
-    );
+        .filter((c) => c.quantity > 0),
+    }));
   };
 
   const removeFromCart = (productId: string, selectedSize: SizeCode) => {
-    setCart((prev) =>
-      prev.filter(
+    setStoreState((prev) => ({
+      ...prev,
+      cart: prev.cart.filter(
         (c) => !(c.product.id === productId && c.selectedSize === selectedSize)
-      )
-    );
+      ),
+    }));
   };
 
-  const clearCart = () => setCart([]);
+  const clearCart = () => {
+    setStoreState((prev) => ({ ...prev, cart: [] }));
+  };
 
   const toggleWishlist = (product: Product) => {
-    setWishlist((prev) => {
-      const exists = prev.some((p) => p.id === product.id);
-      if (exists) {
-        showToast(`Removed ${product.name} from wishlist`);
-        return prev.filter((p) => p.id !== product.id);
-      }
-      showToast(`Saved ${product.name} to wishlist`);
-      return [product, ...prev];
+    setStoreState((prev) => {
+      const exists = prev.wishlist.some((p) => p.id === product.id);
+      const nextWishlist = exists
+        ? prev.wishlist.filter((p) => p.id !== product.id)
+        : [product, ...prev.wishlist];
+      showToast(
+        exists
+          ? `Removed ${product.name} from wishlist`
+          : `Saved ${product.name} to wishlist`
+      );
+      return { ...prev, wishlist: nextWishlist };
     });
   };
 
   const isWishlisted = (productId: string) =>
-    wishlist.some((p) => p.id === productId);
+    storeState.wishlist.some((p) => p.id === productId);
 
   const setFitProfile = (profile: FitProfile | null) => {
-    setFitProfileState(profile);
+    setStoreState((prev) => ({ ...prev, fitProfile: profile }));
   };
 
   const setOutfitSlot = (slot: keyof OutfitDraft, product: Product | null) => {
@@ -287,6 +299,174 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const saveLocalOutfit: StoreContextValue["saveLocalOutfit"] = ({
+    id,
+    title,
+    occasion,
+    draft,
+  }) => {
+    const now = new Date().toISOString();
+    const existing = id
+      ? storeState.savedOutfits.find((o) => o.id === id)
+      : undefined;
+
+    const record: DemoSavedOutfit = existing
+      ? {
+          ...existing,
+          title,
+          occasion,
+          topId: draft.top?.id ?? null,
+          bottomId: draft.bottom?.id ?? null,
+          footwearId: draft.footwear?.id ?? null,
+          accessoryId: draft.accessory?.id ?? null,
+          savesCount: existing.savesCount + 1,
+          updatedAt: now,
+        }
+      : {
+          id: `demo-outfit-${Date.now()}`,
+          shareCode: `LOCAL-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+          title,
+          occasion,
+          topId: draft.top?.id ?? null,
+          bottomId: draft.bottom?.id ?? null,
+          footwearId: draft.footwear?.id ?? null,
+          accessoryId: draft.accessory?.id ?? null,
+          savesCount: 1,
+          createdAt: now,
+          updatedAt: now,
+        };
+
+    setStoreState((prev) => ({
+      ...prev,
+      savedOutfits: existing
+        ? prev.savedOutfits.map((o) => (o.id === record.id ? record : o))
+        : [record, ...prev.savedOutfits],
+    }));
+
+    return record;
+  };
+
+  const deleteLocalOutfit = (id: string) => {
+    setStoreState((prev) => ({
+      ...prev,
+      savedOutfits: prev.savedOutfits.filter((o) => o.id !== id),
+    }));
+    showToast("Removed saved look from local browser storage");
+  };
+
+  const placeDemoOrder: StoreContextValue["placeDemoOrder"] = ({
+    customerName,
+    customerEmail,
+    addressSummary,
+    couponCode,
+  }) => {
+    const subtotalPaise = storeState.cart.reduce(
+      (sum, item) => sum + item.product.pricePaise * item.quantity,
+      0
+    );
+    const normCoupon = couponCode ? couponCode.trim().toUpperCase() : null;
+    const discountPaise =
+      normCoupon === "OUTFIT15"
+        ? Math.round(subtotalPaise * 0.15)
+        : normCoupon === "MYNTRA10"
+        ? Math.round(subtotalPaise * 0.1)
+        : 0;
+    const totalPaise = Math.max(0, subtotalPaise - discountPaise);
+    const orderId = `demo-ord-${Date.now()}`;
+    const orderNumber = `DEMO-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const order: OrderRecord = {
+      id: orderId,
+      orderNumber,
+      customerName,
+      customerEmail,
+      addressSummary,
+      couponCode: discountPaise > 0 ? normCoupon : null,
+      subtotalPaise,
+      discountPaise,
+      totalPaise,
+      subtotal: Math.round(subtotalPaise / 100),
+      discount: Math.round(discountPaise / 100),
+      total: Math.round(totalPaise / 100),
+      status: "Confirmed (Local Demo)",
+      isSimulation: true,
+      createdAt: new Date().toISOString(),
+      items: storeState.cart.map((c, idx) => ({
+        id: `${orderId}-item-${idx}`,
+        orderId,
+        productId: c.product.id,
+        variantId: c.variantId ?? `${c.product.id}-${c.selectedSize}`,
+        productName: c.product.name,
+        productBrand: c.product.brand,
+        productCategory: c.product.category,
+        productColorHex: c.product.colorHex,
+        productImageUrl: c.product.imageUrl,
+        selectedSize: c.selectedSize,
+        quantity: c.quantity,
+        unitPricePaise: c.product.pricePaise,
+        unitPrice: c.product.price,
+        recommendedSize: c.recommendedSize ?? null,
+        fitConfidence: c.fitConfidence ?? null,
+        feedbackSubmitted: false,
+      })),
+    };
+
+    setStoreState((prev) => ({
+      ...prev,
+      orders: [order, ...prev.orders],
+      cart: [],
+    }));
+    return order;
+  };
+
+  const submitDemoFeedback: StoreContextValue["submitDemoFeedback"] = (input) => {
+    const duplicate = storeState.feedback.some(
+      (f) => f.orderItemId === input.orderItemId
+    );
+    if (duplicate) {
+      return { ok: false, error: "Feedback already submitted for this item." };
+    }
+
+    const fb: DemoFitFeedback = {
+      id: `demo-fb-${Date.now()}`,
+      ...input,
+      createdAt: new Date().toISOString(),
+    };
+
+    setStoreState((prev) => ({
+      ...prev,
+      feedback: [fb, ...prev.feedback],
+      orders: prev.orders.map((o) =>
+        o.id === input.orderId
+          ? {
+              ...o,
+              items: o.items.map((it) =>
+                it.id === input.orderItemId
+                  ? { ...it, feedbackSubmitted: true }
+                  : it
+              ),
+            }
+          : o
+      ),
+    }));
+
+    return { ok: true };
+  };
+
+  const getLocalFeedbackSkew = (productId: string): FeedbackSkew => {
+    const rows = storeState.feedback.filter((f) => f.productId === productId);
+    let runsSmallCount = 0;
+    let runsLargeCount = 0;
+    for (const r of rows) {
+      if (r.fitRating === "Runs Small" || r.fitRating === "Too Short") {
+        runsSmallCount++;
+      } else if (r.fitRating === "Runs Large" || r.fitRating === "Too Long") {
+        runsLargeCount++;
+      }
+    }
+    return { runsSmallCount, runsLargeCount, totalCount: rows.length };
+  };
+
   return (
     <StoreContext.Provider
       value={{
@@ -295,19 +475,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         refreshSession,
         isAuthModalOpen,
         setAuthModalOpen,
-        cart,
+        cart: storeState.cart,
         addToCart,
         updateCartQty,
         removeFromCart,
         clearCart,
         isCartOpen,
         setCartOpen,
-        wishlist,
+        wishlist: storeState.wishlist,
         toggleWishlist,
         isWishlisted,
         isWishlistOpen,
         setWishlistOpen,
-        fitProfile,
+        fitProfile: storeState.fitProfile,
         setFitProfile,
         isFitModalOpen,
         setFitModalOpen,
@@ -317,6 +497,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setOutfitSlot,
         setFullOutfitDraft,
         clearOutfitDraft,
+        savedOutfits: storeState.savedOutfits,
+        saveLocalOutfit,
+        deleteLocalOutfit,
+        demoOrders: storeState.orders,
+        placeDemoOrder,
+        demoFeedback: storeState.feedback,
+        submitDemoFeedback,
+        getLocalFeedbackSkew,
+        demoStoreSnapshot: storeState,
         devPreviewEnabled,
         setDevPreviewEnabled,
         toast,

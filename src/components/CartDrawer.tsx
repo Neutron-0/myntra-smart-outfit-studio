@@ -20,7 +20,7 @@ export function CartDrawer() {
   const router = useRouter();
   const {
     user,
-    setAuthModalOpen,
+    authConfigured,
     cart,
     isCartOpen,
     setCartOpen,
@@ -28,6 +28,8 @@ export function CartDrawer() {
     removeFromCart,
     clearCart,
     fitProfile,
+    getLocalFeedbackSkew,
+    placeDemoOrder,
     showToast,
   } = useStore();
 
@@ -60,12 +62,26 @@ export function CartDrawer() {
       : 0;
   const total = Math.max(0, subtotal - discount);
 
+  const isLocalDemoMode = !authConfigured || !user || cart.some((c) => c.product.isDemo);
+
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cart.length === 0) return;
     setCheckoutError(null);
     setPlacing(true);
     try {
+      if (isLocalDemoMode) {
+        const order = placeDemoOrder({
+          customerName,
+          customerEmail: customerEmail || "demo@myntra-studio.local",
+          addressSummary,
+          couponCode: normalizedCoupon || null,
+        });
+        setPlacedOrderNumber(order.orderNumber);
+        showToast(`Local demo order ${order.orderNumber} saved in browser`);
+        return;
+      }
+
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -77,7 +93,12 @@ export function CartDrawer() {
           items: cart.map((c) => {
             const liveAdvice =
               fitProfile && c.product.category !== "Accessories"
-                ? calculateSizeRecommendation(fitProfile, c.product.garmentFit)
+                ? calculateSizeRecommendation(
+                    fitProfile,
+                    c.product.garmentFit,
+                    getLocalFeedbackSkew(c.product.id),
+                    c.product.variants
+                  )
                 : null;
             return {
               productId: c.product.id,
@@ -96,10 +117,6 @@ export function CartDrawer() {
         }),
       });
       const data = await res.json();
-      if (res.status === 401) {
-        setCheckoutError("Please sign in to place a mock order.");
-        return;
-      }
       if (!res.ok) {
         setCheckoutError(data.error || "Unable to complete checkout.");
         return;
@@ -157,8 +174,8 @@ export function CartDrawer() {
                 Order ID: <span className="font-mono">{placedOrderNumber}</span>
               </p>
               <p className="mt-2 text-xs text-[#535766]">
-                Simulation only — no real payment was processed. Submit fit
-                feedback in Orders to calibrate Store Insights.
+                Local demo simulation — stored in this browser. Submit fit
+                feedback in Orders to update Store Insights.
               </p>
               <button
                 type="button"
@@ -185,12 +202,13 @@ export function CartDrawer() {
           ) : (
             <div className="space-y-4">
               {cart.map((item) => {
-                // Recompute live fit confidence if Fit Profile changed after add-to-cart
                 const liveAdvice =
                   fitProfile && item.product.category !== "Accessories"
                     ? calculateSizeRecommendation(
                         fitProfile,
-                        item.product.garmentFit
+                        item.product.garmentFit,
+                        getLocalFeedbackSkew(item.product.id),
+                        item.product.variants
                       )
                     : null;
                 const displayConfidence =
@@ -289,15 +307,9 @@ export function CartDrawer() {
                   <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#535766]">
                     Mock Checkout (Simulation)
                   </h2>
-                  {!user && (
-                    <button
-                      type="button"
-                      onClick={() => setAuthModalOpen(true)}
-                      className="text-xs font-bold text-[#FF3F6C] hover:underline"
-                    >
-                      Sign in required →
-                    </button>
-                  )}
+                  <span className="rounded bg-[#F5F5F6] px-2 py-0.5 text-[10px] font-bold text-[#686B78]">
+                    {isLocalDemoMode ? "Browser Demo" : "Connected"}
+                  </span>
                 </div>
 
                 {checkoutError && (

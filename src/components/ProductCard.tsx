@@ -18,6 +18,7 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
     outfitDraft,
     toggleWishlist,
     isWishlisted,
+    getLocalFeedbackSkew,
     showToast,
   } = useStore();
   const [imgError, setImgError] = useState(false);
@@ -29,7 +30,12 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
 
   const fitAdvice =
     fitProfile && product.category !== "Accessories"
-      ? calculateSizeRecommendation(fitProfile, product.garmentFit)
+      ? calculateSizeRecommendation(
+          fitProfile,
+          product.garmentFit,
+          getLocalFeedbackSkew(product.id),
+          product.variants
+        )
       : null;
 
   const slotMap: Record<Product["category"], keyof typeof outfitDraft> = {

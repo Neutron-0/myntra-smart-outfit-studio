@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useId, useState } from "react";
+import React, { Suspense, useEffect, useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -8,14 +8,21 @@ import {
   Check,
   Copy,
   Layers,
+  Pencil,
   RotateCcw,
+  Search,
   ShoppingBag,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import { OutfitDraft, useStore } from "@/context/StoreContext";
 import { DEV_PREVIEW_CATALOGUE } from "@/lib/dev-preview-catalogue";
-import { scoreOutfitHarmony } from "@/lib/stylist";
-import type { Occasion, OutfitRecord, Product } from "@/lib/types";
+import { evaluateOutfitCompatibility } from "@/lib/outfit-compatibility";
+import {
+  decodeOutfitShareParams,
+  encodeOutfitShareParams,
+} from "@/lib/outfit-share";
+import type { Occasion, Product } from "@/lib/types";
 
 const SLOTS: Array<{
   key: keyof OutfitDraft;
@@ -30,150 +37,135 @@ const SLOTS: Array<{
 
 function LookbookContent() {
   const searchParams = useSearchParams();
-  const outfitParam = searchParams.get("outfit");
 
   const {
-    user,
-    setAuthModalOpen,
     outfitDraft,
     setOutfitSlot,
     setFullOutfitDraft,
     clearOutfitDraft,
+    savedOutfits,
+    saveLocalOutfit,
+    deleteLocalOutfit,
     addToCart,
     fitProfile,
     setStylistOpen,
-    devPreviewEnabled,
     showToast,
   } = useStore();
 
   const titleInputId = useId();
   const occasionSelectId = useId();
+  const budgetInputId = useId();
+  const pickerSearchId = useId();
 
-  const [catalog, setCatalog] = useState<Product[]>([]);
-  const [savedOutfits, setSavedOutfits] = useState<OutfitRecord[]>([]);
+  const [catalog] = useState<Product[]>(DEV_PREVIEW_CATALOGUE);
   const [activeSlot, setActiveSlot] = useState<keyof OutfitDraft>("top");
+  const [pickerSearch, setPickerSearch] = useState("");
+  const [pickerOccasion, setPickerOccasion] = useState<Occasion | "All">("All");
+  const [editingOutfitId, setEditingOutfitId] = useState<string | null>(null);
   const [title, setTitle] = useState("My Custom Look");
   const [occasion, setOccasion] = useState<Occasion>("Casual");
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [lastShareCode, setLastShareCode] = useState<string | null>(null);
+  const [budgetInr, setBudgetInr] = useState<string>("");
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [missingWarning, setMissingWarning] = useState<string | null>(null);
 
+  // Reconstruct client-only shareable outfit URL in any fresh browser
   useEffect(() => {
-    if (devPreviewEnabled) {
-      queueMicrotask(() => {
-        setCatalog(DEV_PREVIEW_CATALOGUE);
-        setSavedOutfits([]);
-      });
-      return;
-    }
+    const decoded = decodeOutfitShareParams(searchParams, catalog);
+    if (!decoded.hasShareParams) return;
 
-    let active = true;
-    Promise.all([fetch("/api/products"), fetch("/api/outfits")])
-      .then(async ([prodRes, outRes]) => {
-        const prodData = prodRes.ok ? await prodRes.json() : { products: [] };
-        const outData = outRes.ok ? await outRes.json() : { outfits: [] };
-        if (active) {
-          setCatalog(prodData.products ?? []);
-          setSavedOutfits(outData.outfits ?? []);
-        }
-      })
-      .catch(() => {
-        // handled via empty states
-      });
-    return () => {
-      active = false;
-    };
-  }, [devPreviewEnabled]);
-
-  useEffect(() => {
-    if (!outfitParam || devPreviewEnabled) return;
-    fetch(`/api/outfits/${encodeURIComponent(outfitParam)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.outfit?.items) {
-          setFullOutfitDraft({
-            top: data.outfit.items.top,
-            bottom: data.outfit.items.bottom,
-            footwear: data.outfit.items.footwear,
-            accessory: data.outfit.items.accessory,
-          });
-          setTitle(data.outfit.title);
-          setOccasion(data.outfit.occasion);
-          setLastShareCode(data.outfit.shareCode);
-          showToast(`Loaded shared outfit "${data.outfit.title}"`);
-        }
-      });
+    queueMicrotask(() => {
+      setFullOutfitDraft(decoded.draft);
+      setOccasion(decoded.occasion);
+      if (decoded.title) setTitle(decoded.title);
+      if (decoded.missingRefs.length > 0) {
+        setMissingWarning(
+          `Some shared items were unavailable in the catalogue (${decoded.missingRefs.join(", ")}).`
+        );
+      } else {
+        setMissingWarning(null);
+      }
+      showToast("Reconstructed shared outfit from URL");
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [outfitParam, devPreviewEnabled]);
+  }, [searchParams]);
 
-  const selectedItems = Object.values(outfitDraft).filter(
-    (p): p is Product => p !== null
+  const selectedItems = useMemo(
+    () =>
+      Object.values(outfitDraft).filter((p): p is Product => p !== null),
+    [outfitDraft]
   );
-  const harmony = scoreOutfitHarmony(selectedItems);
+
+  const compatibility = useMemo(
+    () =>
+      evaluateOutfitCompatibility(selectedItems, {
+        targetOccasion: occasion,
+        budgetInr: budgetInr ? Number(budgetInr) : null,
+      }),
+    [selectedItems, occasion, budgetInr]
+  );
+
   const totalPrice = selectedItems.reduce((s, p) => s + p.price, 0);
   const totalMrp = selectedItems.reduce((s, p) => s + p.mrp, 0);
   const savings = totalMrp - totalPrice;
 
   const activeCategory =
     SLOTS.find((s) => s.key === activeSlot)?.category ?? "Tops";
-  const slotProducts = catalog.filter((p) => p.category === activeCategory);
 
-  const handleSaveOutfit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaveError(null);
-    if (selectedItems.length < 2) {
-      setSaveError("Select at least 2 items to save an outfit.");
-      return;
+  const slotProducts = useMemo(() => {
+    let list = catalog.filter((p) => p.category === activeCategory);
+    if (pickerOccasion !== "All") {
+      list = list.filter((p) => p.occasion === pickerOccasion);
     }
-    if (devPreviewEnabled) {
-      setSaveError(
-        "Dev Preview mode cannot persist outfits to PostgreSQL. Configure Supabase to save & share looks."
+    if (pickerSearch.trim()) {
+      const q = pickerSearch.trim().toLowerCase();
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.color.toLowerCase().includes(q)
       );
+    }
+    return list;
+  }, [catalog, activeCategory, pickerOccasion, pickerSearch]);
+
+  const handleSaveOutfit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedItems.length < 2) {
+      showToast("Select at least 2 items before saving an outfit.");
       return;
     }
-    setSaving(true);
-    try {
-      const res = await fetch("/api/outfits", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          occasion,
-          items: {
-            topId: outfitDraft.top?.id ?? null,
-            bottomId: outfitDraft.bottom?.id ?? null,
-            footwearId: outfitDraft.footwear?.id ?? null,
-            accessoryId: outfitDraft.accessory?.id ?? null,
-          },
-        }),
-      });
-      const data = await res.json();
-      if (res.status === 401) {
-        setSaveError("Please sign in to save outfits to your profile.");
-        return;
-      }
-      if (!res.ok) {
-        setSaveError(data.error || "Could not save outfit.");
-        return;
-      }
-      setLastShareCode(data.outfit.shareCode);
-      setSavedOutfits((prev) => [data.outfit, ...prev]);
-      showToast(`Outfit saved! Share code: ${data.outfit.shareCode}`);
-    } finally {
-      setSaving(false);
-    }
+    const saved = saveLocalOutfit({
+      id: editingOutfitId ?? undefined,
+      title: title.trim() || "Custom Look",
+      occasion,
+      draft: outfitDraft,
+    });
+    setEditingOutfitId(saved.id);
+    const queryStr = encodeOutfitShareParams(outfitDraft, occasion, title);
+    setShareUrl(`${window.location.origin}/lookbook?${queryStr}`);
+    showToast(
+      editingOutfitId
+        ? `Updated "${saved.title}" in browser storage`
+        : `Saved "${saved.title}" to local demo looks`
+    );
   };
 
-  const handleCopyShareLink = async (code: string) => {
-    const url = `${window.location.origin}/lookbook?outfit=${code}`;
+  const handleGenerateShareLink = async () => {
+    if (selectedItems.length === 0) {
+      showToast("Add at least one item to generate a share link.");
+      return;
+    }
+    const queryStr = encodeOutfitShareParams(outfitDraft, occasion, title);
+    const url = `${window.location.origin}/lookbook?${queryStr}`;
+    setShareUrl(url);
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       showToast("Shareable outfit link copied!");
     } catch {
-      showToast(`Share URL: ${url}`);
+      showToast("Share link generated below");
     }
   };
 
@@ -195,30 +187,37 @@ function LookbookContent() {
     }
   };
 
-  const handleLoadCommunityOutfit = (o: OutfitRecord) => {
-    if (!o.items) return;
+  const handleRestoreSaved = (savedId: string) => {
+    const found = savedOutfits.find((o) => o.id === savedId);
+    if (!found) return;
+    const byId = new Map(catalog.map((p) => [p.id, p]));
     setFullOutfitDraft({
-      top: o.items.top,
-      bottom: o.items.bottom,
-      footwear: o.items.footwear,
-      accessory: o.items.accessory,
+      top: found.topId ? byId.get(found.topId) ?? null : null,
+      bottom: found.bottomId ? byId.get(found.bottomId) ?? null : null,
+      footwear: found.footwearId ? byId.get(found.footwearId) ?? null : null,
+      accessory: found.accessoryId ? byId.get(found.accessoryId) ?? null : null,
     });
-    setTitle(o.title);
-    setOccasion(o.occasion);
-    setLastShareCode(o.shareCode);
-    showToast(`Loaded "${o.title}"`);
+    setTitle(found.title);
+    setOccasion(found.occasion);
+    setEditingOutfitId(found.id);
+    showToast(`Restored "${found.title}"`);
   };
+
+  const byId = useMemo(
+    () => new Map(catalog.map((p) => [p.id, p])),
+    [catalog]
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-[#282C3F]">
-            Mix-and-Match Outfit Builder
+            Interactive Outfit Studio
           </h1>
           <p className="mt-1 text-sm text-[#535766]">
-            Pair Top + Bottom + Footwear + Accessory, inspect compatibility, save
-            to your profile, and share via URL.
+            Compose Top + Bottom + Footwear + Accessory, inspect weighted
+            compatibility, and share client-side links.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -232,7 +231,11 @@ function LookbookContent() {
           </button>
           <button
             type="button"
-            onClick={clearOutfitDraft}
+            onClick={() => {
+              clearOutfitDraft();
+              setEditingOutfitId(null);
+              setShareUrl(null);
+            }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D5D9] px-3.5 py-2 text-xs font-bold text-[#535766] hover:bg-[#F5F5F6]"
           >
             <RotateCcw className="h-4 w-4" />
@@ -241,17 +244,33 @@ function LookbookContent() {
         </div>
       </div>
 
+      {missingWarning && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-[#FDBA74] bg-[#FFF7ED] px-4 py-3 text-xs font-semibold text-[#9A3412]"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{missingWarning}</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Interactive 4-Slot Outfit Canvas */}
+        {/* Left: Outfit Composition & Explainable Compatibility */}
         <section className="space-y-5 rounded-2xl border border-[#EAEAEC] bg-[#FAFAFB] p-5 lg:col-span-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#282C3F]">
               <Layers className="h-4 w-4 text-[#FF3F6C]" />
               Outfit Canvas ({selectedItems.length}/4)
             </span>
-            <span className="rounded-full bg-[#E6F7F3] px-3 py-1 text-xs font-extrabold tabular-nums text-[#03A685]">
-              {harmony.score}% · {harmony.verdict}
-            </span>
+            {compatibility.insufficientData ? (
+              <span className="rounded-full bg-[#F5F5F6] px-3 py-1 text-xs font-bold text-[#535766]">
+                {compatibility.verdict}
+              </span>
+            ) : (
+              <span className="rounded-full bg-[#E6F7F3] px-3 py-1 text-xs font-extrabold tabular-nums text-[#03A685]">
+                {compatibility.overallScore}% · {compatibility.verdict}
+              </span>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -318,20 +337,51 @@ function LookbookContent() {
             })}
           </div>
 
-          {harmony.notes.length > 0 && (
-            <div className="rounded-xl border border-[#EAEAEC] bg-white p-3.5 text-xs text-[#535766]">
-              <p className="mb-1 font-extrabold text-[#282C3F]">
-                Compatibility Breakdown
-              </p>
-              <ul className="list-disc pl-4 space-y-0.5">
-                {harmony.notes.map((n, i) => (
-                  <li key={i}>{n}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {/* Explainable Compatibility Breakdown */}
+          <div className="space-y-3 rounded-xl border border-[#EAEAEC] bg-white p-4">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#282C3F]">
+              Compatibility Breakdown
+            </p>
+            <p className="text-xs text-[#535766] leading-relaxed">
+              {compatibility.summaryExplanation}
+            </p>
 
-          {/* Price + Save & Share Form */}
+            <div className="space-y-2 text-xs">
+              {Object.values(compatibility.dimensions).map((dim) => (
+                <div
+                  key={dim.label}
+                  className="flex items-start justify-between gap-2 border-t border-[#F5F5F6] pt-2"
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-[#282C3F]">{dim.label}</p>
+                    <p className="text-[11px] text-[#686B78]">{dim.detail}</p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                      dim.status === "Strong" ||
+                      dim.status === "Complete" ||
+                      dim.status === "Within Budget"
+                        ? "bg-[#E6F7F3] text-[#03A685]"
+                        : dim.status === "Good" || dim.status === "Not Set"
+                        ? "bg-[#F5F5F6] text-[#282C3F]"
+                        : "bg-[#FFF4E5] text-[#EA580C]"
+                    }`}
+                  >
+                    {dim.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {compatibility.improvements.length > 0 && (
+              <div className="rounded-lg bg-[#FAFAFB] p-2.5 text-[11px] text-[#535766]">
+                <strong className="text-[#282C3F]">Suggested Polish:</strong>{" "}
+                {compatibility.improvements[0]}
+              </div>
+            )}
+          </div>
+
+          {/* Pricing + Save & Client-Only Share */}
           <div className="space-y-3 rounded-xl border border-[#EAEAEC] bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -363,34 +413,13 @@ function LookbookContent() {
               onSubmit={handleSaveOutfit}
               className="space-y-3 border-t border-[#EAEAEC] pt-3"
             >
-              {saveError && (
-                <div
-                  role="alert"
-                  className="flex items-start justify-between gap-2 rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] p-2.5 text-xs font-semibold text-[#991B1B]"
-                >
-                  <div className="flex items-start gap-2">
-                    <AlertCircle className="h-4 w-4 shrink-0" />
-                    <span>{saveError}</span>
-                  </div>
-                  {!user && !devPreviewEnabled && (
-                    <button
-                      type="button"
-                      onClick={() => setAuthModalOpen(true)}
-                      className="shrink-0 font-extrabold underline"
-                    >
-                      Sign In
-                    </button>
-                  )}
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="sm:col-span-1">
                   <label
                     htmlFor={titleInputId}
                     className="block text-[11px] font-bold uppercase text-[#535766]"
                   >
-                    Outfit Title
+                    Outfit Name
                   </label>
                   <input
                     id={titleInputId}
@@ -399,7 +428,7 @@ function LookbookContent() {
                     onChange={(e) => setTitle(e.target.value)}
                     required
                     minLength={2}
-                    className="mt-1 w-full rounded-lg border border-[#D4D5D9] px-3 py-2 text-xs font-semibold"
+                    className="mt-1 w-full rounded-lg border border-[#D4D5D9] px-2.5 py-2 text-xs font-semibold"
                   />
                 </div>
                 <div>
@@ -413,7 +442,7 @@ function LookbookContent() {
                     id={occasionSelectId}
                     value={occasion}
                     onChange={(e) => setOccasion(e.target.value as Occasion)}
-                    className="mt-1 w-full rounded-lg border border-[#D4D5D9] px-3 py-2 text-xs font-semibold"
+                    className="mt-1 w-full rounded-lg border border-[#D4D5D9] px-2.5 py-2 text-xs font-semibold"
                   >
                     <option value="Casual">Casual</option>
                     <option value="Ethnic">Ethnic</option>
@@ -421,49 +450,71 @@ function LookbookContent() {
                     <option value="Office">Office</option>
                   </select>
                 </div>
+                <div>
+                  <label
+                    htmlFor={budgetInputId}
+                    className="block text-[11px] font-bold uppercase text-[#535766]"
+                  >
+                    Budget (₹)
+                  </label>
+                  <input
+                    id={budgetInputId}
+                    type="number"
+                    min={1000}
+                    step={500}
+                    value={budgetInr}
+                    onChange={(e) => setBudgetInr(e.target.value)}
+                    placeholder="Optional"
+                    className="mt-1 w-full rounded-lg border border-[#D4D5D9] px-2.5 py-2 text-xs font-semibold tabular-nums"
+                  />
+                </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={saving}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#FF3F6C] py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A] disabled:opacity-60"
-              >
-                <Bookmark className="h-4 w-4" />
-                {saving ? "Saving..." : "Save Outfit to Profile"}
-              </button>
-            </form>
-
-            {lastShareCode && (
-              <div className="flex items-center justify-between rounded-lg border border-[#FFD1DC] bg-[#FFF5F7] px-3 py-2">
-                <span className="text-xs font-bold text-[#282C3F]">
-                  Share Code:{" "}
-                  <code className="font-mono text-[#FF3F6C]">{lastShareCode}</code>
-                </span>
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#FF3F6C] py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
+                >
+                  <Bookmark className="h-4 w-4" />
+                  {editingOutfitId ? "Update Saved Look" : "Save Locally"}
+                </button>
                 <button
                   type="button"
-                  onClick={() => handleCopyShareLink(lastShareCode)}
-                  className="inline-flex items-center gap-1 rounded bg-white px-2.5 py-1 text-xs font-extrabold text-[#FF3F6C] shadow-xs"
+                  onClick={handleGenerateShareLink}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#D4D5D9] px-3.5 py-2.5 text-xs font-extrabold text-[#282C3F] hover:bg-[#F5F5F6]"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3.5 w-3.5" /> Copied
+                      <Check className="h-3.5 w-3.5 text-[#03A685]" /> Copied
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" /> Copy Link
+                      <Copy className="h-3.5 w-3.5" /> Share URL
                     </>
                   )}
                 </button>
+              </div>
+              <p className="text-[10px] text-[#686B78]">
+                Saved outfits persist in this browser&apos;s localStorage. Share
+                URLs reconstruct the outfit from product identifiers without
+                exposing personal data.
+              </p>
+            </form>
+
+            {shareUrl && (
+              <div className="rounded-lg border border-[#FFD1DC] bg-[#FFF5F7] p-2.5 text-[11px] text-[#282C3F] break-all">
+                <span className="font-bold text-[#FF3F6C]">Share Link: </span>
+                <span className="font-mono">{shareUrl}</span>
               </div>
             )}
           </div>
         </section>
 
-        {/* Right: Slot Product Picker */}
+        {/* Right: Slot Product Picker with Filter & Search */}
         <section className="space-y-4 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAEAEC] pb-3">
             <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#282C3F]">
-              Choose {activeCategory}
+              Select {activeCategory}
             </h2>
             <div className="flex flex-wrap gap-1.5">
               {SLOTS.map((s) => (
@@ -483,10 +534,47 @@ function LookbookContent() {
             </div>
           </div>
 
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 max-w-xs">
+              <label htmlFor={pickerSearchId} className="sr-only">
+                Search slot products
+              </label>
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#686B78]"
+                aria-hidden="true"
+              />
+              <input
+                id={pickerSearchId}
+                type="search"
+                value={pickerSearch}
+                onChange={(e) => setPickerSearch(e.target.value)}
+                placeholder={`Filter ${activeCategory.toLowerCase()}...`}
+                className="w-full rounded-lg border border-[#D4D5D9] bg-[#F5F5F6] py-1.5 pl-8 pr-3 text-xs focus:bg-white"
+              />
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {(["All", "Casual", "Office", "Party", "Ethnic"] as const).map(
+                (occ) => (
+                  <button
+                    key={occ}
+                    type="button"
+                    onClick={() => setPickerOccasion(occ)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                      pickerOccasion === occ
+                        ? "bg-[#282C3F] text-white"
+                        : "border border-[#EAEAEC] text-[#535766]"
+                    }`}
+                  >
+                    {occ}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
           {slotProducts.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#D4D5D9] p-10 text-center text-xs text-[#686B78]">
-              No {activeCategory.toLowerCase()} loaded. Connect Supabase or enable
-              Dev Preview on the homepage to browse pieces.
+              No {activeCategory.toLowerCase()} matched those filters.
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -532,44 +620,57 @@ function LookbookContent() {
         </section>
       </div>
 
-      {/* Saved Lookbooks Gallery */}
-      {savedOutfits.length > 0 && (
-        <section className="space-y-4 border-t border-[#EAEAEC] pt-6">
+      {/* Locally Saved Outfits */}
+      <section className="space-y-4 border-t border-[#EAEAEC] pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-extrabold text-[#282C3F]">
-            Saved &amp; Public Lookbooks
+            Locally Saved Outfits ({savedOutfits.length})
           </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {savedOutfits.map((o) => (
-              <div
-                key={o.id}
-                className="space-y-3 rounded-xl border border-[#EAEAEC] bg-white p-4"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <span className="rounded bg-[#FFF0F4] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#FF3F6C]">
-                      {o.occasion}
-                    </span>
-                    <h3 className="mt-1 truncate text-sm font-extrabold text-[#282C3F]">
-                      {o.title}
-                    </h3>
-                    <p className="text-[11px] text-[#686B78]">
-                      {o.savesCount} {o.savesCount === 1 ? "save" : "saves"}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-sm font-extrabold tabular-nums text-[#282C3F]">
-                    ₹{o.totalPrice.toLocaleString("en-IN")}
-                  </span>
-                </div>
+          <span className="text-xs text-[#686B78]">
+            Demo persistence — stored in this browser
+          </span>
+        </div>
 
-                <div className="grid grid-cols-4 gap-1.5">
-                  {[
-                    o.items?.top,
-                    o.items?.bottom,
-                    o.items?.footwear,
-                    o.items?.accessory,
-                  ]
-                    .filter((x): x is Product => Boolean(x))
-                    .map((p) => (
+        {savedOutfits.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#D4D5D9] p-8 text-center text-xs text-[#686B78]">
+            No outfits saved yet. Build a look above and click{" "}
+            <strong>Save Locally</strong>.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {savedOutfits.map((o) => {
+              const items = [
+                o.topId ? byId.get(o.topId) : null,
+                o.bottomId ? byId.get(o.bottomId) : null,
+                o.footwearId ? byId.get(o.footwearId) : null,
+                o.accessoryId ? byId.get(o.accessoryId) : null,
+              ].filter((x): x is Product => Boolean(x));
+              const sum = items.reduce((acc, p) => acc + p.price, 0);
+
+              return (
+                <div
+                  key={o.id}
+                  className="space-y-3 rounded-xl border border-[#EAEAEC] bg-white p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="rounded bg-[#FFF0F4] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#FF3F6C]">
+                        {o.occasion}
+                      </span>
+                      <h3 className="mt-1 truncate text-sm font-extrabold text-[#282C3F]">
+                        {o.title}
+                      </h3>
+                      <p className="text-[11px] text-[#686B78]">
+                        {o.savesCount} {o.savesCount === 1 ? "save" : "saves"}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-sm font-extrabold tabular-nums text-[#282C3F]">
+                      ₹{sum.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {items.map((p) => (
                       <img
                         key={p.id}
                         src={p.imageUrl}
@@ -577,30 +678,32 @@ function LookbookContent() {
                         className="aspect-[3/4] w-full rounded bg-[#F5F5F6] object-cover"
                       />
                     ))}
-                </div>
+                  </div>
 
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleLoadCommunityOutfit(o)}
-                    className="flex-1 rounded-lg bg-[#282C3F] py-2 text-[11px] font-extrabold text-white hover:bg-[#3E4152]"
-                  >
-                    Load Look
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyShareLink(o.shareCode)}
-                    aria-label={`Copy share link for ${o.title}`}
-                    className="rounded-lg border border-[#D4D5D9] px-2.5 py-2 text-[#535766] hover:bg-[#F5F5F6]"
-                  >
-                    <Copy className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleRestoreSaved(o.id)}
+                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#282C3F] py-2 text-[11px] font-extrabold text-white hover:bg-[#3E4152]"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      Restore / Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteLocalOutfit(o.id)}
+                      aria-label={`Delete ${o.title}`}
+                      className="rounded-lg border border-[#D4D5D9] px-2.5 py-2 text-[#535766] hover:border-[#FF3F6C] hover:text-[#FF3F6C]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </section>
-      )}
+        )}
+      </section>
     </div>
   );
 }
@@ -610,7 +713,7 @@ export default function LookbookPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-7xl p-8 text-sm font-bold text-[#686B78]">
-          Loading Lookbook...
+          Loading Outfit Studio...
         </div>
       }
     >

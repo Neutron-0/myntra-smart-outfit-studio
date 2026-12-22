@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -10,55 +10,63 @@ import {
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
+import { useStore } from "@/context/StoreContext";
+import { computeDemoInsights } from "@/lib/demo-store";
+import { DEV_PREVIEW_CATALOGUE } from "@/lib/dev-preview-catalogue";
 import type { InsightsSummary } from "@/lib/types";
 
 export default function InsightsPage() {
-  const [data, setData] = useState<InsightsSummary | null>(null);
+  const { authConfigured, demoStoreSnapshot } = useStore();
+  const [remoteData, setRemoteData] = useState<InsightsSummary | null>(null);
   const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const loadInsights = async () => {
+  const isLocalDemoMode = !authConfigured;
+
+  const localInsights = useMemo(
+    () => computeDemoInsights(demoStoreSnapshot, DEV_PREVIEW_CATALOGUE),
+    [demoStoreSnapshot]
+  );
+
+  const loadRemote = async () => {
     setLoading(true);
-    setErrorMsg(null);
     try {
       const res = await fetch("/api/insights");
-      const json = await res.json();
-      if (!res.ok) {
-        setErrorMsg(json.error || "Insights service unavailable.");
-        setData(null);
-        return;
+      if (res.ok) {
+        const json = (await res.json()) as InsightsSummary;
+        setRemoteData(json);
+      } else {
+        setRemoteData(null);
       }
-      setData(json as InsightsSummary);
     } catch {
-      setErrorMsg("Unable to load Store Insights.");
+      setRemoteData(null);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    if (isLocalDemoMode) {
+      queueMicrotask(() => setLoading(false));
+      return;
+    }
     let active = true;
     fetch("/api/insights")
       .then(async (res) => {
-        const json = await res.json();
-        if (!active) return;
-        if (!res.ok) {
-          setErrorMsg(json.error || "Insights service unavailable.");
-        } else {
-          setData(json as InsightsSummary);
-        }
-        setLoading(false);
-      })
-      .catch(() => {
+        const json = res.ok ? ((await res.json()) as InsightsSummary) : null;
         if (active) {
-          setErrorMsg("Unable to load Store Insights.");
+          setRemoteData(json);
           setLoading(false);
         }
+      })
+      .catch(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [isLocalDemoMode]);
+
+  const data = isLocalDemoMode || !remoteData ? localInsights : remoteData;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
@@ -68,18 +76,21 @@ export default function InsightsPage() {
             Store Insights &amp; Fit-Feedback Loop
           </h1>
           <p className="mt-1 text-sm text-[#535766]">
-            Live PostgreSQL aggregations from Lookbook saves, Fit Confidence
-            advisor, and post-order return reasons.
+            {isLocalDemoMode || !remoteData
+              ? "Demo analytics — activity recorded in this browser."
+              : "Live PostgreSQL aggregations from Lookbook saves and post-order feedback."}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={loadInsights}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D5D9] px-3.5 py-2 text-xs font-bold text-[#282C3F] hover:bg-[#F5F5F6]"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          Refresh Live Data
-        </button>
+        {!isLocalDemoMode && (
+          <button
+            type="button"
+            onClick={loadRemote}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D5D9] px-3.5 py-2 text-xs font-bold text-[#282C3F] hover:bg-[#F5F5F6]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh Live Data
+          </button>
+        )}
       </div>
 
       {loading ? (
@@ -90,20 +101,6 @@ export default function InsightsPage() {
               className="h-28 animate-pulse rounded-xl bg-[#F5F5F6]"
             />
           ))}
-        </div>
-      ) : errorMsg || !data ? (
-        <div className="rounded-2xl border border-[#EAEAEC] bg-[#FAFAFB] p-8 text-center space-y-3">
-          <BarChart3 className="mx-auto h-10 w-10 text-[#686B78]" />
-          <p className="text-sm font-bold text-[#282C3F]">
-            {errorMsg ?? "No insights available"}
-          </p>
-          <button
-            type="button"
-            onClick={loadInsights}
-            className="rounded-lg bg-[#FF3F6C] px-4 py-2 text-xs font-bold text-white"
-          >
-            Retry
-          </button>
         </div>
       ) : (
         <>
@@ -121,8 +118,8 @@ export default function InsightsPage() {
               </p>
               <p className="mt-1 text-xs text-[#535766]">
                 {data.kpis.totalOrders > 0
-                  ? "Across advised checkout items"
-                  : "No order data yet"}
+                  ? "Across demo checkout items"
+                  : "No orders recorded yet"}
               </p>
             </div>
 
@@ -135,13 +132,14 @@ export default function InsightsPage() {
                 {data.kpis.totalSavedOutfits}
               </p>
               <p className="mt-1 text-xs text-[#535766]">
-                Public Lookbook saves
+                {data.mostSavedOutfits.length} saved{" "}
+                {data.mostSavedOutfits.length === 1 ? "look" : "looks"}
               </p>
             </div>
 
             <div className="rounded-2xl border border-[#EAEAEC] bg-white p-4 sm:p-5">
               <div className="flex items-center justify-between text-[11px] font-bold uppercase text-[#686B78]">
-                <span>Total Orders</span>
+                <span>Demo Orders</span>
                 <Package className="h-4 w-4 text-[#282C3F]" />
               </div>
               <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#282C3F]">
@@ -165,7 +163,7 @@ export default function InsightsPage() {
               </p>
               <p className="mt-1 text-xs text-[#535766]">
                 {data.kpis.totalFeedback > 0
-                  ? "From post-order feedback"
+                  ? "From recorded fit feedback"
                   : "Awaiting feedback"}
               </p>
             </div>
@@ -187,7 +185,7 @@ export default function InsightsPage() {
               </div>
               {data.mostSavedOutfits.length === 0 ? (
                 <p className="py-6 text-center text-xs text-[#686B78]">
-                  No public outfits saved yet.
+                  No outfits saved yet. Create and save a look in the Lookbook.
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -229,7 +227,8 @@ export default function InsightsPage() {
 
               {data.topSizingIssues.length === 0 ? (
                 <p className="py-4 text-center text-xs text-[#686B78]">
-                  No sizing issues reported yet.
+                  No sizing issues recorded yet. Submit feedback on a demo order
+                  in Orders.
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -274,25 +273,23 @@ export default function InsightsPage() {
             </section>
           </div>
 
-          {/* Product Fit Health: Mobile Cards (<640px) + Desktop Table (>=640px) */}
+          {/* Product Fit Health */}
           <section className="space-y-4 rounded-2xl border border-[#EAEAEC] bg-white p-5">
             <h2 className="text-base font-extrabold text-[#282C3F]">
-              Product Fit Health &amp; Size-Chart Alerts
+              Product Fit Health &amp; Size-Chart Signals
             </h2>
 
             {data.productFitHealth.length === 0 ? (
               <p className="py-6 text-center text-xs text-[#686B78]">
-                Product fit health metrics will appear once buyers submit
-                post-order feedback.
+                Product fit health metrics will appear once feedback is submitted.
               </p>
             ) : (
               <>
-                {/* Mobile Card List (zero horizontal overflow) */}
                 <div className="space-y-3 sm:hidden">
                   {data.productFitHealth.map((row) => (
                     <div
                       key={row.productId}
-                      className="rounded-xl border border-[#EAEAEC] bg-[#FAFAFB] p-3.5 space-y-2"
+                      className="space-y-2 rounded-xl border border-[#EAEAEC] bg-[#FAFAFB] p-3.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -325,8 +322,7 @@ export default function InsightsPage() {
                   ))}
                 </div>
 
-                {/* Desktop Table */}
-                <div className="hidden sm:block overflow-x-auto">
+                <div className="hidden overflow-x-auto sm:block">
                   <table className="w-full text-left text-xs tabular-nums">
                     <thead>
                       <tr className="border-b border-[#EAEAEC] text-[11px] font-extrabold uppercase text-[#686B78]">
