@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type {
   CartItem,
   FitProfile,
@@ -15,7 +15,19 @@ export interface OutfitDraft {
   accessory: Product | null;
 }
 
+export interface AuthUser {
+  id: string;
+  email?: string;
+  displayName?: string | null;
+}
+
 interface StoreContextValue {
+  user: AuthUser | null;
+  authConfigured: boolean;
+  refreshSession: () => Promise<void>;
+  isAuthModalOpen: boolean;
+  setAuthModalOpen: (open: boolean) => void;
+
   cart: CartItem[];
   addToCart: (
     product: Product,
@@ -27,6 +39,12 @@ interface StoreContextValue {
   clearCart: () => void;
   isCartOpen: boolean;
   setCartOpen: (open: boolean) => void;
+
+  wishlist: Product[];
+  toggleWishlist: (product: Product) => void;
+  isWishlisted: (productId: string) => boolean;
+  isWishlistOpen: boolean;
+  setWishlistOpen: (open: boolean) => void;
 
   fitProfile: FitProfile | null;
   setFitProfile: (profile: FitProfile | null) => void;
@@ -41,18 +59,27 @@ interface StoreContextValue {
   setFullOutfitDraft: (draft: OutfitDraft) => void;
   clearOutfitDraft: () => void;
 
+  devPreviewEnabled: boolean;
+  setDevPreviewEnabled: (enabled: boolean) => void;
+
   toast: string | null;
   showToast: (msg: string) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-const CART_KEY = "myntra_smart_cart_v1";
-const FIT_KEY = "myntra_fit_profile_v1";
-const OUTFIT_KEY = "myntra_outfit_draft_v1";
+const CART_KEY = "myntra_smart_cart_v2";
+const WISHLIST_KEY = "myntra_smart_wishlist_v1";
+const FIT_KEY = "myntra_fit_profile_v2";
+const OUTFIT_KEY = "myntra_outfit_draft_v2";
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authConfigured, setAuthConfigured] = useState(true);
+  const [isAuthModalOpen, setAuthModalOpen] = useState(false);
+
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [wishlist, setWishlist] = useState<Product[]>([]);
   const [fitProfile, setFitProfileState] = useState<FitProfile | null>(null);
   const [outfitDraft, setOutfitDraft] = useState<OutfitDraft>({
     top: null,
@@ -62,16 +89,51 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   });
 
   const [isCartOpen, setCartOpen] = useState(false);
+  const [isWishlistOpen, setWishlistOpen] = useState(false);
   const [isFitModalOpen, setFitModalOpen] = useState(false);
   const [isStylistOpen, setStylistOpen] = useState(false);
+  const [devPreviewEnabled, setDevPreviewEnabled] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+
+  const refreshSession = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/session");
+      if (res.status === 503) {
+        setAuthConfigured(false);
+        setUser(null);
+        return;
+      }
+      setAuthConfigured(true);
+      const data = await res.json();
+      if (data.user) {
+        setUser({
+          id: data.user.id,
+          email: data.user.email,
+          displayName: data.profile?.display_name ?? null,
+        });
+        if (data.fitProfile) {
+          setFitProfileState({
+            heightCm: data.fitProfile.height_cm,
+            weightKg: data.fitProfile.weight_kg,
+            preferredFit: data.fitProfile.preferred_fit,
+          });
+        }
+      } else {
+        setUser(null);
+      }
+    } catch {
+      // ignore network errors during session check
+    }
+  }, []);
 
   useEffect(() => {
     queueMicrotask(() => {
       try {
         const savedCart = localStorage.getItem(CART_KEY);
         if (savedCart) setCart(JSON.parse(savedCart));
+        const savedWishlist = localStorage.getItem(WISHLIST_KEY);
+        if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
         const savedFit = localStorage.getItem(FIT_KEY);
         if (savedFit) setFitProfileState(JSON.parse(savedFit));
         const savedOutfit = localStorage.getItem(OUTFIT_KEY);
@@ -80,8 +142,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         // ignore storage errors
       }
       setHydrated(true);
+      void refreshSession();
     });
-  }, []);
+  }, [refreshSession]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -91,6 +154,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       // ignore
     }
   }, [cart, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+    } catch {
+      // ignore
+    }
+  }, [wishlist, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -126,6 +198,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     selectedSize,
     meta
   ) => {
+    const variant = product.variants?.find((v) => v.sizeCode === selectedSize);
     setCart((prev) => {
       const existing = prev.find(
         (c) => c.product.id === product.id && c.selectedSize === selectedSize
@@ -137,7 +210,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             : c
         );
       }
-      const variant = product.variants?.find((v) => v.sizeCode === selectedSize);
       return [
         ...prev,
         {
@@ -179,6 +251,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = () => setCart([]);
 
+  const toggleWishlist = (product: Product) => {
+    setWishlist((prev) => {
+      const exists = prev.some((p) => p.id === product.id);
+      if (exists) {
+        showToast(`Removed ${product.name} from wishlist`);
+        return prev.filter((p) => p.id !== product.id);
+      }
+      showToast(`Saved ${product.name} to wishlist`);
+      return [product, ...prev];
+    });
+  };
+
+  const isWishlisted = (productId: string) =>
+    wishlist.some((p) => p.id === productId);
+
   const setFitProfile = (profile: FitProfile | null) => {
     setFitProfileState(profile);
   };
@@ -203,6 +290,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <StoreContext.Provider
       value={{
+        user,
+        authConfigured,
+        refreshSession,
+        isAuthModalOpen,
+        setAuthModalOpen,
         cart,
         addToCart,
         updateCartQty,
@@ -210,6 +302,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         isCartOpen,
         setCartOpen,
+        wishlist,
+        toggleWishlist,
+        isWishlisted,
+        isWishlistOpen,
+        setWishlistOpen,
         fitProfile,
         setFitProfile,
         isFitModalOpen,
@@ -220,15 +317,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setOutfitSlot,
         setFullOutfitDraft,
         clearOutfitDraft,
+        devPreviewEnabled,
+        setDevPreviewEnabled,
         toast,
         showToast,
       }}
     >
       {children}
+      <div aria-live="polite" className="sr-only">
+        {toast ?? ""}
+      </div>
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 left-5 z-50 rounded-lg bg-[#282C3F] px-4 py-3 text-sm font-medium text-white shadow-xl border border-white/10"
+          className="fixed bottom-5 left-5 z-50 rounded-lg bg-[#282C3F] px-4 py-3 text-sm font-medium text-white shadow-xl"
         >
           {toast}
         </div>
