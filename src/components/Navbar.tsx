@@ -51,8 +51,8 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#EAEAEC] bg-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex shrink-0 items-center gap-3">
           <Link href="/" className="flex items-center gap-2 shrink-0">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF3F6C] text-white font-extrabold text-base">
               M
@@ -118,7 +118,7 @@ export function Navbar() {
         </div>
 
         {/* Desktop Search */}
-        <search className="hidden xl:block w-44 shrink-0">
+        <search className="hidden xl:block flex-1 min-w-0 max-w-[180px]">
           <form onSubmit={handleSearch} className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#686B78]"

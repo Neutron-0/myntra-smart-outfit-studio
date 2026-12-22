@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useId, useState } from "react";
+import React, { Suspense, useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -20,8 +20,14 @@ import { ProductCard } from "@/components/ProductCard";
 import { ProductDetailModal } from "@/components/ProductDetailModal";
 import { useStore } from "@/context/StoreContext";
 import { DEV_PREVIEW_CATALOGUE } from "@/lib/dev-preview-catalogue";
-import type { Category, Occasion, Product } from "@/lib/types";
+import type {
+  Category,
+  GarmentFit,
+  Occasion,
+  Product,
+} from "@/lib/types";
 
+const DEPARTMENTS: Array<"All" | "Men" | "Women"> = ["All", "Men", "Women"];
 const CATEGORIES: Array<"All" | Category> = [
   "All",
   "Tops",
@@ -36,6 +42,7 @@ const OCCASIONS: Array<"All" | Occasion> = [
   "Party",
   "Office",
 ];
+const FITS: Array<"All" | GarmentFit> = ["All", "Slim", "Regular", "Relaxed"];
 const SIZES = ["All", "S", "M", "L", "XL", "Free Size"];
 
 function CatalogContent() {
@@ -48,12 +55,15 @@ function CatalogContent() {
     setFitModalOpen,
     setStylistOpen,
     outfitDraft,
+    recentlyViewedIds,
+    recordProductView,
     devPreviewEnabled,
     setDevPreviewEnabled,
   } = useStore();
 
   const searchInputId = useId();
   const sortSelectId = useId();
+  const brandSelectId = useId();
   const mobileFilterTitleId = useId();
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -62,10 +72,13 @@ function CatalogContent() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isMobileFilterOpen, setMobileFilterOpen] = useState(false);
 
+  const [department, setDepartment] = useState<"All" | "Men" | "Women">("All");
   const [category, setCategory] = useState<"All" | Category>(
     urlCategory && CATEGORIES.includes(urlCategory) ? urlCategory : "All"
   );
   const [occasion, setOccasion] = useState<"All" | Occasion>("All");
+  const [garmentFit, setGarmentFit] = useState<"All" | GarmentFit>("All");
+  const [brand, setBrand] = useState("All");
   const [size, setSize] = useState("All");
   const [minPrice, setMinPrice] = useState(0);
   const [maxPrice, setMaxPrice] = useState(6000);
@@ -88,9 +101,22 @@ function CatalogContent() {
     if (devPreviewEnabled) {
       queueMicrotask(() => {
         let items = [...DEV_PREVIEW_CATALOGUE];
+        if (department !== "All") {
+          items = items.filter(
+            (p) => p.department === department || p.department === "Unisex"
+          );
+        }
         if (category !== "All") items = items.filter((p) => p.category === category);
         if (occasion !== "All") items = items.filter((p) => p.occasion === occasion);
-        if (size !== "All") items = items.filter((p) => p.sizes.includes(size as Product["sizes"][number]));
+        if (garmentFit !== "All") {
+          items = items.filter((p) => p.garmentFit === garmentFit);
+        }
+        if (brand !== "All") items = items.filter((p) => p.brand === brand);
+        if (size !== "All") {
+          items = items.filter((p) =>
+            p.sizes.includes(size as Product["sizes"][number])
+          );
+        }
         if (minPrice > 0) items = items.filter((p) => p.price >= minPrice);
         if (maxPrice < 6000) items = items.filter((p) => p.price <= maxPrice);
         if (search.trim()) {
@@ -99,12 +125,15 @@ function CatalogContent() {
             (p) =>
               p.name.toLowerCase().includes(q) ||
               p.brand.toLowerCase().includes(q) ||
+              p.productType.toLowerCase().includes(q) ||
               p.color.toLowerCase().includes(q) ||
-              p.fabric.toLowerCase().includes(q)
+              p.fabric.toLowerCase().includes(q) ||
+              p.tags.some((t) => t.toLowerCase().includes(q))
           );
         }
         if (sort === "price_asc") items.sort((a, b) => a.price - b.price);
         if (sort === "price_desc") items.sort((a, b) => b.price - a.price);
+        if (sort === "name_asc") items.sort((a, b) => a.name.localeCompare(b.name));
         setProducts(items);
         setBackendError(null);
         setLoading(false);
@@ -147,7 +176,32 @@ function CatalogContent() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [category, occasion, size, minPrice, maxPrice, search, sort, devPreviewEnabled]);
+  }, [
+    department,
+    category,
+    occasion,
+    garmentFit,
+    brand,
+    size,
+    minPrice,
+    maxPrice,
+    search,
+    sort,
+    devPreviewEnabled,
+  ]);
+
+  const availableBrands = useMemo(() => {
+    const source = devPreviewEnabled ? DEV_PREVIEW_CATALOGUE : products;
+    return ["All", ...Array.from(new Set(source.map((p) => p.brand))).sort()];
+  }, [devPreviewEnabled, products]);
+
+  const recentlyViewedProducts = useMemo(() => {
+    const pool = devPreviewEnabled ? DEV_PREVIEW_CATALOGUE : products;
+    const byId = new Map(pool.map((p) => [p.id, p]));
+    return recentlyViewedIds
+      .map((id) => byId.get(id))
+      .filter((p): p is Product => Boolean(p));
+  }, [recentlyViewedIds, devPreviewEnabled, products]);
 
   const outfitCount = Object.values(outfitDraft).filter(Boolean).length;
   const outfitTotal = Object.values(outfitDraft).reduce(
@@ -156,13 +210,21 @@ function CatalogContent() {
   );
 
   const resetFilters = () => {
+    setDepartment("All");
     setCategory("All");
     setOccasion("All");
+    setGarmentFit("All");
+    setBrand("All");
     setSize("All");
     setMinPrice(0);
     setMaxPrice(6000);
     setSearch("");
     setSort("recommended");
+  };
+
+  const handleSelectProduct = (product: Product) => {
+    recordProductView(product.id);
+    setSelectedProduct(product);
   };
 
   const renderFilterControls = () => (
@@ -180,6 +242,29 @@ function CatalogContent() {
           Clear All
         </button>
       </div>
+
+      {/* Department */}
+      <fieldset>
+        <legend className="text-xs font-extrabold uppercase tracking-wide text-[#535766]">
+          Department
+        </legend>
+        <div className="mt-2 grid grid-cols-3 gap-1.5">
+          {DEPARTMENTS.map((dept) => (
+            <button
+              key={dept}
+              type="button"
+              onClick={() => setDepartment(dept)}
+              className={`rounded-md border py-1.5 text-xs font-bold transition ${
+                department === dept
+                  ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
+                  : "border-[#D4D5D9] bg-white text-[#282C3F]"
+              }`}
+            >
+              {dept}
+            </button>
+          ))}
+        </div>
+      </fieldset>
 
       {/* Category */}
       <fieldset>
@@ -199,6 +284,29 @@ function CatalogContent() {
               }`}
             >
               {cat}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      {/* Garment Fit */}
+      <fieldset>
+        <legend className="text-xs font-extrabold uppercase tracking-wide text-[#535766]">
+          Garment Cut
+        </legend>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {FITS.map((fit) => (
+            <button
+              key={fit}
+              type="button"
+              onClick={() => setGarmentFit(fit)}
+              className={`rounded-md border px-2.5 py-1 text-xs font-bold transition ${
+                garmentFit === fit
+                  ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
+                  : "border-[#D4D5D9] bg-white text-[#282C3F]"
+              }`}
+            >
+              {fit}
             </button>
           ))}
         </div>
@@ -283,6 +391,28 @@ function CatalogContent() {
         </div>
       </fieldset>
 
+      {/* Brand */}
+      <div>
+        <label
+          htmlFor={brandSelectId}
+          className="block text-xs font-extrabold uppercase tracking-wide text-[#535766]"
+        >
+          Brand
+        </label>
+        <select
+          id={brandSelectId}
+          value={brand}
+          onChange={(e) => setBrand(e.target.value)}
+          className="mt-2 w-full rounded-lg border border-[#D4D5D9] bg-white px-3 py-2 text-xs font-bold text-[#282C3F]"
+        >
+          {availableBrands.map((b) => (
+            <option key={b} value={b}>
+              {b}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {/* Sort */}
       <div>
         <label
@@ -300,6 +430,7 @@ function CatalogContent() {
           <option value="recommended">Featured</option>
           <option value="price_asc">Price: Low to High</option>
           <option value="price_desc">Price: High to Low</option>
+          <option value="name_asc">Name: A to Z</option>
         </select>
       </div>
     </div>
@@ -315,9 +446,9 @@ function CatalogContent() {
               Build Complete Looks. Buy Your Exact Fit First Time.
             </h1>
             <p className="text-sm text-[#535766] leading-relaxed">
-              Pair tops, bottoms, footwear, and accessories in the Lookbook,
-              check size recommendations backed by garment measurements, and
-              shop with clear availability.
+              Explore Men &amp; Women fashion across Casual, Ethnic, Party, and
+              Office occasions. Pair outfits with explainable compatibility and
+              evidence-weighted size guidance.
             </p>
           </div>
 
@@ -352,48 +483,53 @@ function CatalogContent() {
           </div>
         </div>
 
-        {/* Category Quick Discovery */}
+        {/* Shop by Department & Category */}
         <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          {(["Tops", "Bottoms", "Footwear", "Accessories"] as Category[]).map(
-            (cat) => (
+          {[
+            { label: "Men's Edit", dept: "Men" as const, cat: "All" as const },
+            { label: "Women's Edit", dept: "Women" as const, cat: "All" as const },
+            { label: "Footwear", dept: "All" as const, cat: "Footwear" as const },
+            { label: "Accessories", dept: "All" as const, cat: "Accessories" as const },
+          ].map((tile) => {
+            const active = department === tile.dept && category === tile.cat;
+            return (
               <button
-                key={cat}
+                key={tile.label}
                 type="button"
-                onClick={() => setCategory(cat)}
+                onClick={() => {
+                  setDepartment(tile.dept);
+                  setCategory(tile.cat);
+                }}
                 className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left text-xs font-extrabold transition ${
-                  category === cat
+                  active
                     ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
                     : "border-[#EAEAEC] bg-white text-[#282C3F] hover:border-[#282C3F]/30"
                 }`}
               >
-                <span>{cat}</span>
+                <span>{tile.label}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
-            )
-          )}
+            );
+          })}
         </div>
       </section>
 
-      {/* Dev Preview Banner when explicitly active */}
+      {/* Honest Catalogue Provenance Banner */}
       {devPreviewEnabled && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FFD1DC] bg-[#FFF5F7] px-4 py-3 text-xs">
-          <span className="font-semibold text-[#282C3F]">
-            <strong>Development Preview Mode:</strong> Showing isolated local
-            fixture items (not live Myntra inventory).
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EAEAEC] bg-[#FAFAFB] px-4 py-2.5 text-xs text-[#535766]">
+          <span>
+            <strong className="text-[#282C3F]">
+              Demonstration Catalogue (Independently Sourced):
+            </strong>{" "}
+            {DEV_PREVIEW_CATALOGUE.length} curated Men/Women items with Unsplash
+            photography (verified 2026-12-22). Not live Myntra inventory.
           </span>
-          <button
-            type="button"
-            onClick={() => setDevPreviewEnabled(false)}
-            className="font-extrabold text-[#FF3F6C] hover:underline"
-          >
-            Exit Preview
-          </button>
         </div>
       )}
 
-      {/* Mobile Search + Filter Trigger + Occasion Chips */}
+      {/* Search + Mobile Filter Trigger + Occasion Chips */}
       <section className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex gap-2 flex-1 max-w-xl">
+        <div className="flex flex-1 max-w-xl gap-2">
           <div className="relative flex-1">
             <label htmlFor={searchInputId} className="sr-only">
               Search products
@@ -404,10 +540,10 @@ function CatalogContent() {
             />
             <input
               id={searchInputId}
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search kurtas, linen shirts, sneakers..."
+              placeholder="Search kurtas, blazers, skirts, heels, sneakers..."
               className="w-full rounded-lg border border-[#D4D5D9] bg-[#F5F5F6] py-2 pl-9 pr-8 text-sm text-[#282C3F] focus:bg-white"
             />
             {search && (
@@ -425,7 +561,7 @@ function CatalogContent() {
           <button
             type="button"
             onClick={() => setMobileFilterOpen(true)}
-            className="inline-flex lg:hidden items-center gap-1.5 rounded-lg border border-[#D4D5D9] bg-white px-3 py-2 text-xs font-bold text-[#282C3F]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D5D9] bg-white px-3 py-2 text-xs font-bold text-[#282C3F] lg:hidden"
           >
             <Filter className="h-3.5 w-3.5 text-[#FF3F6C]" />
             Filters
@@ -455,14 +591,14 @@ function CatalogContent() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Desktop Sidebar Filters */}
-        <aside className="hidden lg:block lg:col-span-3 rounded-2xl border border-[#EAEAEC] bg-[#FAFAFB] p-5 h-fit">
+        <aside className="hidden h-fit rounded-2xl border border-[#EAEAEC] bg-[#FAFAFB] p-5 lg:col-span-3 lg:block">
           {renderFilterControls()}
         </aside>
 
         {/* Product Grid */}
-        <div className="lg:col-span-9 space-y-4">
+        <div className="space-y-4 lg:col-span-9">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold text-[#535766] tabular-nums">
+            <p className="text-xs font-bold tabular-nums text-[#535766]">
               {loading
                 ? "Loading catalogue..."
                 : `Showing ${products.length} ${
@@ -494,28 +630,26 @@ function CatalogContent() {
               ))}
             </div>
           ) : backendError ? (
-            <div className="rounded-2xl border border-[#EAEAEC] bg-[#FAFAFB] p-8 text-center space-y-4">
+            <div className="space-y-4 rounded-2xl border border-[#EAEAEC] bg-[#FAFAFB] p-8 text-center">
               <Database className="mx-auto h-10 w-10 text-[#686B78]" />
-              <div className="max-w-lg mx-auto space-y-1.5">
+              <div className="mx-auto max-w-lg space-y-1.5">
                 <h2 className="text-base font-extrabold text-[#282C3F]">
                   Live PostgreSQL Catalogue Not Connected
                 </h2>
-                <p className="text-xs text-[#535766] leading-relaxed">
+                <p className="text-xs leading-relaxed text-[#535766]">
                   {backendError}
                 </p>
               </div>
-              <div className="flex flex-wrap justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setDevPreviewEnabled(true)}
-                  className="rounded-lg bg-[#FF3F6C] px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
-                >
-                  Preview Local Dev Catalogue
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setDevPreviewEnabled(true)}
+                className="rounded-lg bg-[#FF3F6C] px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
+              >
+                Load Demonstration Catalogue
+              </button>
             </div>
           ) : products.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#D4D5D9] p-12 text-center space-y-3">
+            <div className="space-y-3 rounded-2xl border border-dashed border-[#D4D5D9] p-12 text-center">
               <AlertCircle className="mx-auto h-9 w-9 text-[#686B78]" />
               <h2 className="text-base font-extrabold text-[#282C3F]">
                 No matching products found
@@ -537,13 +671,48 @@ function CatalogContent() {
                 <ProductCard
                   key={product.id}
                   product={product}
-                  onSelect={setSelectedProduct}
+                  onSelect={handleSelectProduct}
                 />
               ))}
             </div>
           )}
         </div>
       </div>
+
+      {/* Recently Viewed Products */}
+      {recentlyViewedProducts.length > 0 && (
+        <section className="space-y-3 border-t border-[#EAEAEC] pt-6">
+          <h2 className="text-base font-extrabold text-[#282C3F]">
+            Recently Viewed
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
+            {recentlyViewedProducts.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectProduct(item)}
+                className="rounded-xl border border-[#EAEAEC] bg-white p-2 text-left transition hover:shadow-sm"
+              >
+                <img
+                  src={item.imageUrl}
+                  alt={item.name}
+                  loading="lazy"
+                  className="aspect-[3/4] w-full rounded-lg bg-[#F5F5F6] object-cover"
+                />
+                <p className="mt-1.5 truncate text-[10px] font-extrabold uppercase text-[#686B78]">
+                  {item.brand}
+                </p>
+                <p className="truncate text-xs font-bold text-[#282C3F]">
+                  {item.name}
+                </p>
+                <p className="text-xs font-extrabold tabular-nums text-[#282C3F]">
+                  ₹{item.price.toLocaleString("en-IN")}
+                </p>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Mobile Filter Drawer */}
       <NativeDialog

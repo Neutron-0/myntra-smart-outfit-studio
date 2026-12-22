@@ -8,6 +8,7 @@ import {
   Bookmark,
   Package,
   RefreshCw,
+  RotateCcw,
   ShieldCheck,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
@@ -16,7 +17,7 @@ import { DEV_PREVIEW_CATALOGUE } from "@/lib/dev-preview-catalogue";
 import type { InsightsSummary } from "@/lib/types";
 
 export default function InsightsPage() {
-  const { authConfigured, demoStoreSnapshot } = useStore();
+  const { authConfigured, demoStoreSnapshot, resetDemoData } = useStore();
   const [remoteData, setRemoteData] = useState<InsightsSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -81,7 +82,16 @@ export default function InsightsPage() {
               : "Live PostgreSQL aggregations from Lookbook saves and post-order feedback."}
           </p>
         </div>
-        {!isLocalDemoMode && (
+        {isLocalDemoMode ? (
+          <button
+            type="button"
+            onClick={resetDemoData}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D5D9] px-3.5 py-2 text-xs font-bold text-[#535766] hover:border-[#FF3F6C] hover:text-[#FF3F6C]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset Demo Data
+          </button>
+        ) : (
           <button
             type="button"
             onClick={loadRemote}

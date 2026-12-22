@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useId, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  ExternalLink,
   Heart,
   Layers,
   Ruler,
@@ -29,6 +31,7 @@ export function ProductDetailModal({
   product,
   onClose,
 }: ProductDetailModalProps) {
+  const router = useRouter();
   const {
     fitProfile,
     setFitProfile,
@@ -191,6 +194,12 @@ export function ProductDetailModal({
     showToast(`Added ${product.name} to Lookbook`);
   };
 
+  const handleBuildOutfitFromHere = () => {
+    handleAddToOutfit();
+    onClose();
+    router.push("/lookbook");
+  };
+
   const hasMeasurements = Boolean(
     product?.variants.some((v) => v.chestCm || v.waistCm || v.lengthCm)
   );
@@ -232,6 +241,27 @@ export function ProductDetailModal({
               <p>
                 <strong>Colour:</strong> {product.color}
               </p>
+              {product.department && (
+                <p>
+                  <strong>Department:</strong> {product.department}
+                </p>
+              )}
+              <p>
+                <strong>Source:</strong>{" "}
+                {product.isDemo
+                  ? `Demo (${product.sourceProvider ?? "unsourced"})`
+                  : product.sourceProvider ?? "Verified Feed"}
+              </p>
+              {!product.isDemo && product.sourceUrl && (
+                <a
+                  href={product.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1 font-bold text-[#FF3F6C] hover:underline"
+                >
+                  View on Myntra <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
             </div>
           </div>
 
@@ -469,11 +499,11 @@ export function ProductDetailModal({
 
               <button
                 type="button"
-                onClick={handleAddToOutfit}
+                onClick={handleBuildOutfitFromHere}
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#282C3F] px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:bg-[#F5F5F6]"
               >
                 <Layers className="h-4 w-4" />
-                Add to Look
+                Build Outfit
               </button>
             </div>
           </div>
