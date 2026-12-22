@@ -4,6 +4,7 @@ import { AiStylistModal } from "@/components/AiStylistModal";
 import { AuthModal } from "@/components/AuthModal";
 import { CartDrawer } from "@/components/CartDrawer";
 import { FitProfileModal } from "@/components/FitProfileModal";
+import { MotionProvider } from "@/components/motion/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
 import { WishlistDrawer } from "@/components/WishlistDrawer";
 import { StoreProvider } from "@/context/StoreContext";
@@ -32,15 +33,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-[#282C3F]">
-        <StoreProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <AuthModal />
-          <WishlistDrawer />
-          <CartDrawer />
-          <FitProfileModal />
-          <AiStylistModal />
-        </StoreProvider>
+        <MotionProvider>
+          <StoreProvider>
+            <Navbar />
+            <main className="flex-1 pb-16 xl:pb-0">{children}</main>
+            <AuthModal />
+            <WishlistDrawer />
+            <CartDrawer />
+            <FitProfileModal />
+            <AiStylistModal />
+          </StoreProvider>
+        </MotionProvider>
       </body>
     </html>
   );
