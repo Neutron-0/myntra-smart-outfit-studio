@@ -1,0 +1,46 @@
+[
+  {
+    "slug": "demo-olive-linen-overshirt",
+    "externalId": "DEMO-TOP-001",
+    "name": "Demo Olive Linen Overshirt",
+    "brand": "Demo Studio",
+    "category": "Tops",
+    "productType": "Overshirt",
+    "occasion": "Casual",
+    "description": "Development fixture item demonstrating validated schema import with explicit provenance.",
+    "color": "Olive Green",
+    "colorHex": "#556B2F",
+    "fabric": "100% Linen",
+    "garmentFit": "Relaxed",
+    "pricePaise": 129900,
+    "mrpPaise": 219900,
+    "currency": "INR",
+    "sourceUrl": "https://example.com/demo/olive-linen-overshirt",
+    "tags": ["demo-fixture", "linen", "casual"],
+    "isDemo": true,
+    "source": {
+      "provider": "demo-fixture",
+      "providerProductId": "DEMO-TOP-001",
+      "sourceUrl": "https://example.com/demo/olive-linen-overshirt",
+      "licenceTerms": "Internal development fixture only - not live Myntra inventory",
+      "verificationStatus": "demo_only"
+    },
+    "images": [
+      {
+        "imageUrl": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80",
+        "altText": "Olive linen shirt on hanger",
+        "isPrimary": true,
+        "sourceUrl": "https://unsplash.com/photos/photo-1596755094514-f87e34085b2c",
+        "licenceInfo": "Unsplash License (Demo Placeholder)",
+        "attribution": "Unsplash",
+        "verified": false
+      }
+    ],
+    "variants": [
+      { "sizeCode": "S", "availabilityStatus": "unknown", "stockQty": null, "chestCm": 96, "lengthCm": 70 },
+      { "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 12, "chestCm": 102, "lengthCm": 72 },
+      { "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 8, "chestCm": 108, "lengthCm": 74 },
+      { "sizeCode": "XL", "availabilityStatus": "out_of_stock", "stockQty": 0, "chestCm": 114, "lengthCm": 76 }
+    ]
+  }
+]
