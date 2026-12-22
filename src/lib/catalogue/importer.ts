@@ -148,6 +148,7 @@ export async function importCatalogueToSupabase(
           source_id: sourceRow.id,
           name: item.name,
           brand: item.brand,
+          department: item.department,
           category: item.category,
           product_type: item.productType,
           occasion: item.occasion,
@@ -178,43 +179,74 @@ export async function importCatalogueToSupabase(
       continue;
     }
 
-    // 3. Replace images idempotently
-    await supabaseAdmin
+    // 3. Replace images idempotently (fail explicitly if DB error occurs)
+    const { error: deleteImgErr } = await supabaseAdmin
       .from("product_images")
       .delete()
       .eq("product_id", productRow.id);
+    if (deleteImgErr) {
+      rejected.push({
+        index: -1,
+        externalId: item.externalId,
+        reasons: [`Image cleanup failed: ${deleteImgErr.message}`],
+      });
+      continue;
+    }
 
-    await supabaseAdmin.from("product_images").insert(
-      item.images.map((img, idx) => ({
-        product_id: productRow.id,
-        image_url: img.imageUrl,
-        alt_text: img.altText,
-        is_primary: idx === 0 ? true : img.isPrimary,
-        source_url: img.sourceUrl ?? null,
-        licence_info: img.licenceInfo,
-        attribution: img.attribution ?? null,
-        verified: img.verified,
-      }))
-    );
+    const { error: insertImgErr } = await supabaseAdmin
+      .from("product_images")
+      .insert(
+        item.images.map((img, idx) => ({
+          product_id: productRow.id,
+          image_url: img.imageUrl,
+          alt_text: img.altText,
+          is_primary: idx === 0 ? true : img.isPrimary,
+          source_url: img.sourceUrl ?? null,
+          licence_info: img.licenceInfo,
+          attribution: img.attribution ?? null,
+          verified: img.verified,
+        }))
+      );
+    if (insertImgErr) {
+      rejected.push({
+        index: -1,
+        externalId: item.externalId,
+        reasons: [`Image insert failed: ${insertImgErr.message}`],
+      });
+      continue;
+    }
 
     // 4. Upsert variants idempotently
+    let variantFailed = false;
     for (const v of item.variants) {
-      await supabaseAdmin.from("product_variants").upsert(
-        {
-          product_id: productRow.id,
-          size_code: v.sizeCode,
-          availability_status: v.availabilityStatus,
-          stock_qty: v.stockQty ?? null,
-          chest_cm: v.chestCm ?? null,
-          waist_cm: v.waistCm ?? null,
-          length_cm: v.lengthCm ?? null,
-          shoulder_cm: v.shoulderCm ?? null,
-          size_chart_source: v.sizeChartSource ?? null,
-          last_verified_at: now,
-        },
-        { onConflict: "product_id,size_code" }
-      );
+      const { error: varErr } = await supabaseAdmin
+        .from("product_variants")
+        .upsert(
+          {
+            product_id: productRow.id,
+            size_code: v.sizeCode,
+            availability_status: v.availabilityStatus,
+            stock_qty: v.stockQty ?? null,
+            chest_cm: v.chestCm ?? null,
+            waist_cm: v.waistCm ?? null,
+            length_cm: v.lengthCm ?? null,
+            shoulder_cm: v.shoulderCm ?? null,
+            size_chart_source: v.sizeChartSource ?? null,
+            last_verified_at: now,
+          },
+          { onConflict: "product_id,size_code" }
+        );
+      if (varErr) {
+        rejected.push({
+          index: -1,
+          externalId: item.externalId,
+          reasons: [`Variant upsert failed (${v.sizeCode}): ${varErr.message}`],
+        });
+        variantFailed = true;
+        break;
+      }
     }
+    if (variantFailed) continue;
 
     importedCount++;
   }

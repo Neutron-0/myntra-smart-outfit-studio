@@ -40,6 +40,7 @@ export const CheckoutOrderRequestSchema = z.object({
     .optional(),
   deliveryMethod: z.enum(["standard", "express"]).optional().default("standard"),
   couponCode: z.string().trim().max(32).nullable().optional(),
+  idempotencyKey: z.string().trim().min(8).max(128).nullable().optional(),
   items: z
     .array(
       z.object({
@@ -88,6 +89,32 @@ export const ShippingQuoteRequestSchema = z.object({
   pincode: z.string().trim().min(1).max(10),
   subtotalPaise: z.number().int().min(0).max(100_000_000),
   deliveryMethod: z.enum(["standard", "express"]).optional().default("standard"),
+});
+
+export const LoginSchema = z.object({
+  email: z.string().trim().email(),
+  password: z.string().min(1).max(128),
+});
+
+export const SignupSchema = z.object({
+  email: z.string().trim().email(),
+  password: z.string().min(8).max(128),
+  displayName: z.string().trim().min(2).max(80).optional(),
+});
+
+export const ProductQuerySchema = z.object({
+  department: z.enum(["All", "Men", "Women", "Unisex"]).optional(),
+  category: z.enum(["All", "Tops", "Bottoms", "Footwear", "Accessories"]).optional(),
+  occasion: z.enum(["All", "Casual", "Ethnic", "Party", "Office"]).optional(),
+  brand: z.string().trim().max(80).optional(),
+  garmentFit: z.enum(["All", "Slim", "Regular", "Relaxed", "Oversized"]).optional(),
+  size: z.enum(["All", "S", "M", "L", "XL", "Free Size"]).optional(),
+  minPrice: z.coerce.number().finite().min(0).max(1000000).optional(),
+  maxPrice: z.coerce.number().finite().min(0).max(1000000).optional(),
+  q: z.string().trim().max(120).optional(),
+  sort: z.enum(["default", "price_asc", "price_desc"]).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  offset: z.coerce.number().int().min(0).max(10000).optional(),
 });
 
 export const CartSyncRequestSchema = z.object({

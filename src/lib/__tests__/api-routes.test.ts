@@ -23,7 +23,15 @@ function createMockSupabase() {
       chain.maybeSingle = vi.fn(async () => {
         if (table === "order_items") {
           return mockState.orderItemExists
-            ? { data: { id: "item-1", order_id: "ord-1" }, error: null }
+            ? {
+                data: {
+                  id: "item-1",
+                  order_id: "ord-1",
+                  product_id: "11111111-1111-4111-8111-111111111111",
+                  variant_id: "22222222-2222-4222-8222-222222222222",
+                },
+                error: null,
+              }
             : { data: null, error: { message: "not found" } };
         }
         return { data: null, error: null };
@@ -80,6 +88,10 @@ describe("API Routes (Mocked Supabase Integration)", () => {
     mockState.configured = false;
     const res = await getProducts(new NextRequest("http://localhost/api/products"));
     expect(res.status).toBe(503);
+    const json = await res.json();
+    expect(json.success).toBe(false);
+    expect(json.error.code).toBe("SERVICE_UNAVAILABLE");
+    expect(res.headers.get("x-request-id")).toBeTruthy();
   });
 
   it("blocks unauthenticated requests with 401 on protected endpoints", async () => {
@@ -167,7 +179,9 @@ describe("API Routes (Mocked Supabase Integration)", () => {
     );
     expect(res.status).toBe(400);
     const json = await res.json();
-    expect(json.error).toContain("out of stock");
+    expect(json.success).toBe(false);
+    expect(json.error.code).toBe("BAD_REQUEST");
+    expect(json.error.message).toContain("out of stock");
   });
 
   it("returns 409 Conflict on duplicate fit feedback for same order item", async () => {
@@ -190,5 +204,31 @@ describe("API Routes (Mocked Supabase Integration)", () => {
       })
     );
     expect(res.status).toBe(409);
+    const json = await res.json();
+    expect(json.success).toBe(false);
+    expect(json.error.code).toBe("CONFLICT");
+  });
+
+  it("rejects feedback with mismatched productId/variantId with 403 Forbidden", async () => {
+    mockState.user = { id: "user-1", email: "test@example.com" };
+    const res = await postFeedback(
+      new NextRequest("http://localhost/api/feedback", {
+        method: "POST",
+        body: JSON.stringify({
+          orderId: "33333333-3333-4333-8333-333333333333",
+          orderItemId: "44444444-4444-4444-8444-444444444444",
+          productId: "99999999-9999-4999-8999-999999999999",
+          variantId: "22222222-2222-4222-8222-222222222222",
+          selectedSize: "M",
+          fitRating: "Perfect Fit",
+          outcome: "Keep",
+          returnReason: "None - Keeping It",
+        }),
+      })
+    );
+    expect(res.status).toBe(403);
+    const json = await res.json();
+    expect(json.success).toBe(false);
+    expect(json.error.code).toBe("FORBIDDEN");
   });
 });

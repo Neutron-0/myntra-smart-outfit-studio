@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { apiError, apiSuccess, getRequestId } from "@/lib/api/response";
+import { logger } from "@/lib/observability/logger";
 import {
   createSupabaseServerClient,
   isSupabaseConfigured,
@@ -6,11 +8,12 @@ import {
 import { FitFeedbackRequestSchema } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
+  const requestId = getRequestId(req);
+
   if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { error: "PostgreSQL is not configured." },
-      { status: 503 }
-    );
+    return apiError("SERVICE_UNAVAILABLE", "PostgreSQL is not configured.", {
+      requestId,
+    });
   }
 
   try {
@@ -20,33 +23,61 @@ export async function POST(req: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json(
-        { error: "Authentication required to submit fit feedback." },
-        { status: 401 }
+      return apiError(
+        "UNAUTHORIZED",
+        "Authentication required to submit fit feedback.",
+        { requestId }
       );
     }
 
     const body = await req.json();
     const parsed = FitFeedbackRequestSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid feedback payload.", details: parsed.error.issues },
-        { status: 400 }
-      );
+      return apiError("VALIDATION_ERROR", "Invalid feedback payload.", {
+        details: parsed.error.issues,
+        requestId,
+      });
     }
 
-    // Verify order item belongs to user's order
+    // Verify order item belongs to user's order and matches product/variant
     const { data: orderItem, error: itemErr } = await supabase
       .from("order_items")
-      .select("id, order_id, orders!inner(user_id)")
+      .select("id, order_id, product_id, variant_id, orders!inner(user_id)")
       .eq("id", parsed.data.orderItemId)
       .eq("order_id", parsed.data.orderId)
       .maybeSingle();
 
     if (itemErr || !orderItem) {
-      return NextResponse.json(
-        { error: "Purchased order item not found." },
-        { status: 404 }
+      return apiError("NOT_FOUND", "Purchased order item not found.", {
+        requestId,
+      });
+    }
+
+    const oi = orderItem as {
+      product_id?: string;
+      variant_id?: string;
+      orders?: { user_id?: string } | Array<{ user_id?: string }>;
+    };
+    const orderOwnerId = Array.isArray(oi.orders)
+      ? oi.orders[0]?.user_id
+      : oi.orders?.user_id;
+
+    if (orderOwnerId && orderOwnerId !== user.id) {
+      return apiError(
+        "FORBIDDEN",
+        "You cannot submit fit feedback for another user's order.",
+        { requestId }
+      );
+    }
+
+    if (
+      (oi.product_id && oi.product_id !== parsed.data.productId) ||
+      (oi.variant_id && oi.variant_id !== parsed.data.variantId)
+    ) {
+      return apiError(
+        "FORBIDDEN",
+        "Feedback product or variant does not match the purchased order item.",
+        { requestId }
       );
     }
 
@@ -72,22 +103,34 @@ export async function POST(req: NextRequest) {
 
     if (insertErr) {
       if (insertErr.code === "23505") {
-        return NextResponse.json(
-          { error: "Fit feedback has already been submitted for this item." },
-          { status: 409 }
+        return apiError(
+          "CONFLICT",
+          "Fit feedback has already been submitted for this item.",
+          { requestId }
         );
       }
-      return NextResponse.json(
-        { error: "Failed to record fit feedback." },
-        { status: 400 }
+      logger.warn(
+        "api.feedback.insert_failed",
+        { code: insertErr.code, userId: user.id },
+        requestId
       );
+      return apiError("BAD_REQUEST", "Failed to record fit feedback.", {
+        requestId,
+      });
     }
 
-    return NextResponse.json({ feedback: inserted }, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      { error: "Failed to record fit feedback." },
-      { status: 400 }
+    return apiSuccess(
+      { feedback: inserted },
+      { status: 201, requestId, source: "supabase" }
     );
+  } catch (err) {
+    logger.error(
+      "api.feedback.post_failed",
+      { error: err instanceof Error ? err.message : "unknown" },
+      requestId
+    );
+    return apiError("BAD_REQUEST", "Failed to record fit feedback.", {
+      requestId,
+    });
   }
 }

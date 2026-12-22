@@ -1,7 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  buildInsightsSummary,
+  computeFeedbackSkew,
+  type FeedbackAggregateRecord,
+} from "@/modules/analytics/domain/aggregation";
 import type { FeedbackSkew } from "./size-advisor";
 import type {
   Category,
+  Department,
   InsightsSummary,
   Occasion,
   OrderItemRecord,
@@ -13,12 +19,13 @@ import type {
   SizeCode,
 } from "./types";
 
-interface DbProductRow {
+export interface DbProductRow {
   id: string;
   slug: string;
   external_id: string;
   name: string;
   brand: string;
+  department?: Department | null;
   category: Category;
   product_type: string;
   occasion: Occasion;
@@ -92,6 +99,7 @@ export function mapPgProduct(row: DbProductRow): Product {
     externalId: row.external_id,
     name: row.name,
     brand: row.brand,
+    department: row.department ?? undefined,
     category: row.category,
     productType: row.product_type,
     occasion: row.occasion,
@@ -190,24 +198,48 @@ export async function queryPgProducts(
 
 export async function getPgProductFeedbackSkew(
   supabase: SupabaseClient,
-  productId: string
+  productId: string,
+  selectedSize?: string
 ): Promise<FeedbackSkew> {
-  const { data } = await supabase
+  const { data: rpcData, error: rpcError } = await supabase.rpc(
+    "get_product_feedback_skew",
+    {
+      p_product_id: productId,
+      p_selected_size: selectedSize ?? null,
+    }
+  );
+
+  if (!rpcError && rpcData && typeof rpcData === "object") {
+    const row = rpcData as {
+      runsSmallCount?: number;
+      runsLargeCount?: number;
+      totalCount?: number;
+    };
+    return {
+      runsSmallCount: Number(row.runsSmallCount ?? 0),
+      runsLargeCount: Number(row.runsLargeCount ?? 0),
+      totalCount: Number(row.totalCount ?? 0),
+    };
+  }
+
+  let query = supabase
     .from("fit_feedback")
-    .select("fit_rating")
+    .select("fit_rating, selected_size")
     .eq("product_id", productId);
 
-  const rows = (data ?? []) as Array<{ fit_rating: string }>;
-  let runsSmallCount = 0;
-  let runsLargeCount = 0;
-  for (const r of rows) {
-    if (r.fit_rating === "Runs Small" || r.fit_rating === "Too Short") {
-      runsSmallCount++;
-    } else if (r.fit_rating === "Runs Large" || r.fit_rating === "Too Long") {
-      runsLargeCount++;
-    }
+  if (selectedSize) {
+    query = query.eq("selected_size", selectedSize);
   }
-  return { runsSmallCount, runsLargeCount, totalCount: rows.length };
+
+  const { data, error } = await query;
+  if (error) {
+    throw new Error(`Failed to fetch product feedback skew: ${error.message}`);
+  }
+
+  const rows = ((data ?? []) as Array<{ fit_rating: string; selected_size?: string }>).map(
+    (r) => ({ fitRating: r.fit_rating, selectedSize: r.selected_size })
+  );
+  return computeFeedbackSkew(rows, { selectedSize });
 }
 
 export async function queryPgOutfits(
@@ -342,6 +374,41 @@ export async function queryPgUserOrders(
 export async function queryPgInsights(
   supabase: SupabaseClient
 ): Promise<InsightsSummary> {
+  const mostSavedOutfits = (await queryPgOutfits(supabase)).slice(0, 6);
+
+  const { data: detailed, error: detailedErr } = await supabase.rpc(
+    "get_store_insights_detailed"
+  );
+
+  if (!detailedErr && detailed && typeof detailed === "object") {
+    const payload = detailed as {
+      kpis?: {
+        totalOrders?: number;
+        totalFeedback?: number;
+        avgFitConfidence?: number;
+        returnExchangeRate?: number;
+        totalSavedOutfits?: number;
+      };
+      feedbackRows?: FeedbackAggregateRecord[];
+    };
+    const k = payload.kpis ?? {};
+    return buildInsightsSummary({
+      totalOrders: Number(k.totalOrders ?? 0),
+      totalFeedback: Number(k.totalFeedback ?? 0),
+      avgFitConfidence:
+        k.avgFitConfidence !== undefined ? Number(k.avgFitConfidence) : null,
+      returnExchangeRate:
+        k.returnExchangeRate !== undefined
+          ? Number(k.returnExchangeRate)
+          : null,
+      totalSavedOutfits: Number(k.totalSavedOutfits ?? 0),
+      mostSavedOutfits,
+      feedbackRows: Array.isArray(payload.feedbackRows)
+        ? payload.feedbackRows
+        : [],
+    });
+  }
+
   const { data: rpcStats, error: rpcErr } = await supabase.rpc(
     "get_store_insights"
   );
@@ -357,116 +424,43 @@ export async function queryPgInsights(
     totalSavedOutfits?: number;
   };
 
-  const mostSavedOutfits = (await queryPgOutfits(supabase)).slice(0, 6);
-
-  const { data: fbRows } = await supabase
+  const { data: fbRows, error: fbError } = await supabase
     .from("fit_feedback")
     .select(
-      "product_id, fit_rating, outcome, return_reason, product:products(name, brand, category)"
+      "product_id, selected_size, fit_rating, outcome, return_reason, product:products(name, brand, category)"
     );
+
+  if (fbError) {
+    throw new Error(`Failed to load feedback breakdown: ${fbError.message}`);
+  }
 
   const feedback = (fbRows ?? []) as unknown as Array<{
     product_id: string;
+    selected_size?: string;
     fit_rating: string;
     outcome: string;
     return_reason: string;
     product: { name: string; brand: string; category: Category } | null;
   }>;
 
-  const issueMap = new Map<string, number>();
-  const reasonMap = new Map<string, number>();
-  const prodMap = new Map<
-    string,
-    {
-      productId: string;
-      productName: string;
-      brand: string;
-      category: Category;
-      totalFeedback: number;
-      issueCount: number;
-      nonKeepCount: number;
-      issues: Map<string, number>;
-    }
-  >();
+  const feedbackRows: FeedbackAggregateRecord[] = feedback.map((f) => ({
+    productId: f.product_id,
+    productName: f.product?.name ?? "Unknown",
+    productBrand: f.product?.brand ?? "",
+    productCategory: f.product?.category ?? "Tops",
+    selectedSize: f.selected_size,
+    fitRating: f.fit_rating,
+    outcome: f.outcome,
+    returnReason: f.return_reason,
+  }));
 
-  for (const f of feedback) {
-    if (f.fit_rating !== "Perfect Fit") {
-      issueMap.set(f.fit_rating, (issueMap.get(f.fit_rating) ?? 0) + 1);
-    }
-    if (f.outcome !== "Keep") {
-      reasonMap.set(f.return_reason, (reasonMap.get(f.return_reason) ?? 0) + 1);
-    }
-    let entry = prodMap.get(f.product_id);
-    if (!entry) {
-      entry = {
-        productId: f.product_id,
-        productName: f.product?.name ?? "Unknown",
-        brand: f.product?.brand ?? "",
-        category: f.product?.category ?? "Tops",
-        totalFeedback: 0,
-        issueCount: 0,
-        nonKeepCount: 0,
-        issues: new Map(),
-      };
-      prodMap.set(f.product_id, entry);
-    }
-    entry.totalFeedback++;
-    if (f.fit_rating !== "Perfect Fit") {
-      entry.issueCount++;
-      entry.issues.set(f.fit_rating, (entry.issues.get(f.fit_rating) ?? 0) + 1);
-    }
-    if (f.outcome !== "Keep") {
-      entry.nonKeepCount++;
-    }
-  }
-
-  const totalIssues = Array.from(issueMap.values()).reduce((a, b) => a + b, 0);
-  const topSizingIssues = Array.from(issueMap.entries())
-    .map(([issue, count]) => ({
-      issue,
-      count,
-      percentage: totalIssues > 0 ? Math.round((count / totalIssues) * 100) : 0,
-    }))
-    .sort((a, b) => b.count - a.count);
-
-  const returnReasons = Array.from(reasonMap.entries())
-    .map(([reason, count]) => ({ reason, count }))
-    .sort((a, b) => b.count - a.count);
-
-  const productFitHealth = Array.from(prodMap.values())
-    .map((p) => {
-      const topIssueEntry = Array.from(p.issues.entries()).sort(
-        (a, b) => b[1] - a[1]
-      )[0];
-      return {
-        productId: p.productId,
-        productName: p.productName,
-        brand: p.brand,
-        category: p.category,
-        totalFeedback: p.totalFeedback,
-        issueCount: p.issueCount,
-        topIssue: topIssueEntry ? topIssueEntry[0] : "None (True to Size)",
-        returnRate: Math.round((p.nonKeepCount / p.totalFeedback) * 100),
-      };
-    })
-    .sort((a, b) => b.returnRate - a.returnRate || b.issueCount - a.issueCount);
-
-  const totalOrders = stats.totalOrders ?? 0;
-  const totalFeedback = stats.totalFeedback ?? 0;
-
-  return {
-    hasData: totalOrders > 0 || totalFeedback > 0 || mostSavedOutfits.length > 0,
-    kpis: {
-      totalOrders,
-      totalFeedback,
-      avgFitConfidence: totalOrders > 0 ? (stats.avgFitConfidence ?? null) : null,
-      returnExchangeRate:
-        totalFeedback > 0 ? (stats.returnExchangeRate ?? null) : null,
-      totalSavedOutfits: stats.totalSavedOutfits ?? 0,
-    },
+  return buildInsightsSummary({
+    totalOrders: stats.totalOrders ?? 0,
+    totalFeedback: stats.totalFeedback ?? 0,
+    avgFitConfidence: stats.avgFitConfidence ?? null,
+    returnExchangeRate: stats.returnExchangeRate ?? null,
+    totalSavedOutfits: stats.totalSavedOutfits ?? 0,
     mostSavedOutfits,
-    topSizingIssues,
-    productFitHealth,
-    returnReasons,
-  };
+    feedbackRows,
+  });
 }

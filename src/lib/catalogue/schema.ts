@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const CategoryEnum = z.enum(["Tops", "Bottoms", "Footwear", "Accessories"]);
+export const DepartmentEnum = z.enum(["Men", "Women", "Unisex"]);
 export const OccasionEnum = z.enum(["Casual", "Ethnic", "Party", "Office"]);
 export const GarmentFitEnum = z.enum(["Slim", "Regular", "Relaxed", "Oversized"]);
 export const SizeCodeEnum = z.enum(["S", "M", "L", "XL", "Free Size"]);
@@ -49,6 +50,7 @@ export const RawCatalogueProductSchema = z
     externalId: z.string().min(1).max(120),
     name: z.string().min(2).max(180),
     brand: z.string().min(1).max(80),
+    department: DepartmentEnum.optional().default("Unisex"),
     category: z.string().min(2),
     productType: z.string().min(2).max(80),
     occasion: z.string().min(2),

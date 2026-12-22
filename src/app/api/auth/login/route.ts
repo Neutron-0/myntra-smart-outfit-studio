@@ -1,20 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
+import { NextRequest } from "next/server";
+import { apiError, apiSuccess, getRequestId } from "@/lib/api/response";
+import { logger } from "@/lib/observability/logger";
 import {
   createSupabaseServerClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
-
-const LoginSchema = z.object({
-  email: z.string().trim().email(),
-  password: z.string().min(1).max(128),
-});
+import { LoginSchema } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
+  const requestId = getRequestId(req);
+
   if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Supabase Auth is not configured." },
-      { status: 503 }
+    return apiError(
+      "SERVICE_UNAVAILABLE",
+      "Supabase Auth is not configured.",
+      { requestId }
     );
   }
 
@@ -22,9 +22,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const parsed = LoginSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Valid email and password are required." },
-        { status: 400 }
+      return apiError(
+        "VALIDATION_ERROR",
+        "Valid email and password are required.",
+        { details: parsed.error.issues, requestId }
       );
     }
 
@@ -35,16 +36,23 @@ export async function POST(req: NextRequest) {
     });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 401 });
+      logger.warn("api.auth.login_failed", { reason: "invalid_credentials" }, requestId);
+      return apiError("UNAUTHORIZED", "Invalid email or password.", {
+        requestId,
+      });
     }
 
-    return NextResponse.json({
-      user: { id: data.user.id, email: data.user.email },
-    });
-  } catch {
-    return NextResponse.json(
-      { error: "Unable to sign in." },
-      { status: 400 }
+    logger.info("api.auth.login_succeeded", { userId: data.user.id }, requestId);
+    return apiSuccess(
+      { user: { id: data.user.id, email: data.user.email } },
+      { requestId, source: "supabase" }
     );
+  } catch (err) {
+    logger.error(
+      "api.auth.login_error",
+      { error: err instanceof Error ? err.message : "unknown" },
+      requestId
+    );
+    return apiError("BAD_REQUEST", "Unable to sign in.", { requestId });
   }
 }

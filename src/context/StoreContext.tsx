@@ -196,12 +196,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       setAuthConfigured(true);
-      const data = await res.json();
-      if (data.user) {
+      const json = await res.json();
+      const payload = json?.success ? json.data : json;
+      if (payload?.user) {
         setUser({
-          id: data.user.id,
-          email: data.user.email,
-          displayName: data.profile?.display_name ?? null,
+          id: payload.user.id,
+          email: payload.user.email,
+          displayName: payload.profile?.display_name ?? null,
         });
       } else {
         setUser(null);

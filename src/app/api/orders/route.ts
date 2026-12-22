@@ -1,18 +1,21 @@
-import { NextRequest, NextResponse, connection } from "next/server";
-import { queryPgUserOrders } from "@/lib/pg-queries";
+import { NextRequest, connection } from "next/server";
+import { apiError, apiSuccess, getRequestId } from "@/lib/api/response";
+import { logger } from "@/lib/observability/logger";
 import {
   createSupabaseServerClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { CheckoutOrderRequestSchema } from "@/lib/validation";
+import { SupabaseOrderRepository } from "@/modules/commerce/repositories/supabase-order-repository";
 
-export async function GET() {
+export async function GET(req?: NextRequest) {
   await connection();
+  const requestId = getRequestId(req);
+
   if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { error: "PostgreSQL is not configured." },
-      { status: 503 }
-    );
+    return apiError("SERVICE_UNAVAILABLE", "PostgreSQL is not configured.", {
+      requestId,
+    });
   }
 
   try {
@@ -22,28 +25,33 @@ export async function GET() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json(
-        { error: "Authentication required to view orders." },
-        { status: 401 }
+      return apiError(
+        "UNAUTHORIZED",
+        "Authentication required to view orders.",
+        { requestId }
       );
     }
 
-    const orders = await queryPgUserOrders(supabase);
-    return NextResponse.json({ orders });
+    const repo = new SupabaseOrderRepository(supabase);
+    const orders = await repo.listUserOrders();
+    return apiSuccess({ orders }, { requestId, source: "supabase" });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load orders." },
-      { status: 500 }
+    logger.error(
+      "api.orders.get_failed",
+      { error: err instanceof Error ? err.message : "unknown" },
+      requestId
     );
+    return apiError("INTERNAL_ERROR", "Failed to load orders.", { requestId });
   }
 }
 
 export async function POST(req: NextRequest) {
+  const requestId = getRequestId(req);
+
   if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { error: "PostgreSQL is not configured." },
-      { status: 503 }
-    );
+    return apiError("SERVICE_UNAVAILABLE", "PostgreSQL is not configured.", {
+      requestId,
+    });
   }
 
   try {
@@ -53,49 +61,47 @@ export async function POST(req: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json(
-        { error: "Authentication required to place an order." },
-        { status: 401 }
+      return apiError(
+        "UNAUTHORIZED",
+        "Authentication required to place an order.",
+        { requestId }
       );
     }
 
     const body = await req.json();
     const parsed = CheckoutOrderRequestSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid checkout payload.", details: parsed.error.issues },
-        { status: 400 }
-      );
+      return apiError("VALIDATION_ERROR", "Invalid checkout payload.", {
+        details: parsed.error.issues,
+        requestId,
+      });
     }
 
-    const { data: orderId, error: rpcError } = await supabase.rpc(
-      "place_order_tx",
-      {
-        p_customer_name: parsed.data.customerName,
-        p_customer_email: parsed.data.customerEmail,
-        p_address_summary: parsed.data.addressSummary,
-        p_coupon_code: parsed.data.couponCode ?? null,
-        p_items: parsed.data.items,
-        p_pincode: parsed.data.pincode ?? null,
-        p_delivery_method: parsed.data.deliveryMethod ?? "standard",
-      }
+    const repo = new SupabaseOrderRepository(supabase);
+    const createdOrder = await repo.placeOrder({
+      customerName: parsed.data.customerName,
+      customerEmail: parsed.data.customerEmail,
+      addressSummary: parsed.data.addressSummary,
+      pincode: parsed.data.pincode ?? null,
+      deliveryMethod: parsed.data.deliveryMethod ?? "standard",
+      couponCode: parsed.data.couponCode ?? null,
+      idempotencyKey: parsed.data.idempotencyKey ?? null,
+      items: parsed.data.items,
+    });
+
+    logger.info(
+      "api.orders.created",
+      { orderId: createdOrder.id, userId: user.id },
+      requestId
     );
 
-    if (rpcError || !orderId) {
-      return NextResponse.json(
-        { error: rpcError?.message ?? "Order transaction failed." },
-        { status: 400 }
-      );
-    }
-
-    const orders = await queryPgUserOrders(supabase);
-    const createdOrder = orders.find((o) => o.id === String(orderId));
-
-    return NextResponse.json({ order: createdOrder }, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      { error: "Unable to place order." },
-      { status: 400 }
+    return apiSuccess(
+      { order: createdOrder },
+      { status: 201, requestId, source: "supabase" }
     );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unable to place order.";
+    logger.warn("api.orders.checkout_rejected", { reason: message }, requestId);
+    return apiError("BAD_REQUEST", message, { requestId });
   }
 }

@@ -1,21 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
+import { NextRequest } from "next/server";
+import { apiError, apiSuccess, getRequestId } from "@/lib/api/response";
+import { logger } from "@/lib/observability/logger";
 import {
   createSupabaseServerClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
-
-const SignupSchema = z.object({
-  email: z.string().trim().email(),
-  password: z.string().min(8).max(128),
-  displayName: z.string().trim().min(2).max(80).optional(),
-});
+import { SignupSchema } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
+  const requestId = getRequestId(req);
+
   if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { error: "Supabase Auth is not configured." },
-      { status: 503 }
+    return apiError(
+      "SERVICE_UNAVAILABLE",
+      "Supabase Auth is not configured.",
+      { requestId }
     );
   }
 
@@ -23,10 +22,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const parsed = SignupSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid signup payload.", details: parsed.error.issues },
-        { status: 400 }
-      );
+      return apiError("VALIDATION_ERROR", "Invalid signup payload.", {
+        details: parsed.error.issues,
+        requestId,
+      });
     }
 
     const supabase = await createSupabaseServerClient();
@@ -39,27 +38,39 @@ export async function POST(req: NextRequest) {
     });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      logger.warn("api.auth.signup_failed", { reason: error.message }, requestId);
+      return apiError("BAD_REQUEST", error.message, { requestId });
     }
 
     if (data.user) {
-      await supabase.from("profiles").upsert({
+      const { error: profileErr } = await supabase.from("profiles").upsert({
         id: data.user.id,
         display_name: parsed.data.displayName ?? null,
       });
+      if (profileErr) {
+        logger.warn(
+          "api.auth.profile_upsert_failed",
+          { userId: data.user.id, error: profileErr.message },
+          requestId
+        );
+      }
     }
 
-    return NextResponse.json(
+    return apiSuccess(
       {
         user: data.user ? { id: data.user.id, email: data.user.email } : null,
         sessionActive: Boolean(data.session),
       },
-      { status: 201 }
+      { status: 201, requestId, source: "supabase" }
     );
-  } catch {
-    return NextResponse.json(
-      { error: "Unable to process signup request." },
-      { status: 400 }
+  } catch (err) {
+    logger.error(
+      "api.auth.signup_error",
+      { error: err instanceof Error ? err.message : "unknown" },
+      requestId
     );
+    return apiError("BAD_REQUEST", "Unable to process signup request.", {
+      requestId,
+    });
   }
 }

@@ -69,7 +69,12 @@ export function CartDrawer() {
     key: string;
     quote: ShippingQuote;
   } | null>(null);
+  const [shippingNow, setShippingNow] = useState<Date>(() => new Date(0));
   const [checkingPincode, setCheckingPincode] = useState(false);
+
+  useEffect(() => {
+    queueMicrotask(() => setShippingNow(new Date()));
+  }, []);
 
   const [couponCode, setCouponCode] = useState("");
   const [placing, setPlacing] = useState(false);
@@ -147,6 +152,7 @@ export function CartDrawer() {
           pincode: cleanPincode,
           subtotalPaise,
           deliveryMethod,
+          now: shippingNow,
         });
   const shipping = effectiveShippingQuote.serviceable
     ? effectiveShippingQuote.shipping
@@ -238,12 +244,17 @@ export function CartDrawer() {
           })),
         }),
       });
-      const data = await res.json();
+      const json = await res.json();
       if (!res.ok) {
-        setCheckoutError(data.error || "Unable to complete checkout.");
+        const message =
+          typeof json?.error === "string"
+            ? json.error
+            : json?.error?.message ?? "Unable to complete checkout.";
+        setCheckoutError(message);
         return;
       }
-      setPlacedOrder(data.order ?? null);
+      const order = json?.success ? json.data?.order : json?.order;
+      setPlacedOrder(order ?? null);
       setCouponCode("");
       setCheckoutError(null);
       clearCart();

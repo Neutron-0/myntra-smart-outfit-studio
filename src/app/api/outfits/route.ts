@@ -1,39 +1,47 @@
-import crypto from "node:crypto";
-import { NextRequest, NextResponse, connection } from "next/server";
-import { queryPgOutfits } from "@/lib/pg-queries";
+import { NextRequest, connection } from "next/server";
+import { apiError, apiSuccess, getRequestId } from "@/lib/api/response";
+import { logger } from "@/lib/observability/logger";
 import {
   createSupabaseServerClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { CreateOutfitRequestSchema } from "@/lib/validation";
+import { SupabaseOutfitRepository } from "@/modules/outfits/repositories/supabase-outfit-repository";
 
-export async function GET() {
+export async function GET(req?: NextRequest) {
   await connection();
+  const requestId = getRequestId(req);
+
   if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { error: "PostgreSQL is not configured." },
-      { status: 503 }
-    );
+    return apiError("SERVICE_UNAVAILABLE", "PostgreSQL is not configured.", {
+      requestId,
+    });
   }
 
   try {
     const supabase = await createSupabaseServerClient();
-    const outfits = await queryPgOutfits(supabase);
-    return NextResponse.json({ outfits });
+    const repo = new SupabaseOutfitRepository(supabase);
+    const outfits = await repo.listOutfits();
+    return apiSuccess({ outfits }, { requestId, source: "supabase" });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to fetch outfits." },
-      { status: 500 }
+    logger.error(
+      "api.outfits.get_failed",
+      { error: err instanceof Error ? err.message : "unknown" },
+      requestId
     );
+    return apiError("INTERNAL_ERROR", "Failed to fetch outfits.", {
+      requestId,
+    });
   }
 }
 
 export async function POST(req: NextRequest) {
+  const requestId = getRequestId(req);
+
   if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { error: "PostgreSQL is not configured." },
-      { status: 503 }
-    );
+    return apiError("SERVICE_UNAVAILABLE", "PostgreSQL is not configured.", {
+      requestId,
+    });
   }
 
   try {
@@ -43,80 +51,39 @@ export async function POST(req: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json(
-        { error: "Authentication required to save an outfit." },
-        { status: 401 }
+      return apiError(
+        "UNAUTHORIZED",
+        "Authentication required to save an outfit.",
+        { requestId }
       );
     }
 
     const body = await req.json();
     const parsed = CreateOutfitRequestSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid outfit payload.", details: parsed.error.issues },
-        { status: 400 }
-      );
+      return apiError("VALIDATION_ERROR", "Invalid outfit payload.", {
+        details: parsed.error.issues,
+        requestId,
+      });
     }
 
-    const shareCode = `MYN-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
-    const { data: outfitRow, error: outfitErr } = await supabase
-      .from("outfits")
-      .insert({
-        share_code: shareCode,
-        owner_id: user.id,
-        title: parsed.data.title,
-        occasion: parsed.data.occasion,
-        is_public: parsed.data.isPublic,
-        saves_count: 1,
-      })
-      .select("id")
-      .single();
+    const repo = new SupabaseOutfitRepository(supabase);
+    const created = await repo.saveOutfit(user.id, parsed.data);
 
-    if (outfitErr || !outfitRow) {
-      return NextResponse.json(
-        { error: "Failed to save outfit." },
-        { status: 500 }
-      );
-    }
-
-    const slots: Array<{
-      slot: "top" | "bottom" | "footwear" | "accessory";
-      productId: string | null | undefined;
-    }> = [
-      { slot: "top", productId: parsed.data.items.topId },
-      { slot: "bottom", productId: parsed.data.items.bottomId },
-      { slot: "footwear", productId: parsed.data.items.footwearId },
-      { slot: "accessory", productId: parsed.data.items.accessoryId },
-    ];
-
-    const itemRows = slots
-      .filter((s): s is { slot: typeof s.slot; productId: string } =>
-        Boolean(s.productId)
-      )
-      .map((s) => ({
-        outfit_id: outfitRow.id,
-        product_id: s.productId,
-        slot: s.slot,
-      }));
-
-    const { error: itemsErr } = await supabase
-      .from("outfit_items")
-      .insert(itemRows);
-
-    if (itemsErr) {
-      await supabase.from("outfits").delete().eq("id", outfitRow.id);
-      return NextResponse.json(
-        { error: "One or more selected products do not exist." },
-        { status: 400 }
-      );
-    }
-
-    const [created] = await queryPgOutfits(supabase, shareCode);
-    return NextResponse.json({ outfit: created }, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      { error: "Failed to save outfit." },
-      { status: 400 }
+    return apiSuccess(
+      { outfit: created },
+      { status: 201, requestId, source: "supabase" }
+    );
+  } catch (err) {
+    logger.error(
+      "api.outfits.post_failed",
+      { error: err instanceof Error ? err.message : "unknown" },
+      requestId
+    );
+    return apiError(
+      "BAD_REQUEST",
+      "Failed to save outfit. Verify all selected products exist.",
+      { requestId }
     );
   }
 }
