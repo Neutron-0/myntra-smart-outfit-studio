@@ -1,16 +1,17 @@
-# Phase 1 & Phase 2 — Data Provenance & Licensing Analysis
+# Phase 1, 2 & 5 — Data Provenance & Licensing Analysis
 
 **Project:** Myntra Smart Outfit Builder & Size-Confidence Storefront  
-**Updated:** 2026-12-22 (Phase 2 Backend Modernization)  
+**Updated:** 2026-12-22 (Phase 5 Catalogue Authenticity & Merchandising)  
 
 ---
 
-## 1. Phase 2 Status Update
+## 1. Current Catalogue Status
 
-- **Synthetic SQLite Seed Removed:** `src/lib/seed-data.ts`, `src/lib/product-art.ts`, and `src/lib/db.ts` have been removed from the repository. Production API routes no longer auto-seed fabricated products, ratings, orders, or fit feedback.
-- **Provenance-Aware Schema & Importer Live:** PostgreSQL migrations (`supabase/migrations/202612220001_initial_schema.sql`) and `src/lib/catalogue/importer.ts` enforce `catalogue_sources` (`provider`, `provider_product_id`, `licence_terms`, `verification_status`) and `product_images` (`licence_info`, `source_url`, `verified`).
-- **Isolated Dev Fixture:** `data/demo-catalogue.sample.json` contains a single explicitly labeled `isDemo: true` / `verificationStatus: "demo_only"` sample record for importer testing only.
-- **Authorized Myntra Feed Status:** Admitad (`myntra-content-10-cps-in`) and organizer-provided Myntra feeds remain **unverified / not yet provisioned** in this environment.
+- **Verified Live Myntra Feed Records:** **0** (Admitad `myntra-content-10-cps-in` publisher approval & credentials are not provisioned in this environment).
+- **Bundled Demonstration Catalogue (`src/data/catalogue/products.json`):** **24** independently sourced demonstration records (`isDemo: true`, `sourceProvider: "demo-unsplash"`, `lastVerifiedAt: "2026-12-22T00:00:00Z"`), covering Men (11), Women (11), and Unisex (2) across Tops, Bottoms, Footwear, and Accessories.
+- **Image Licensing:** All 24 images use Unsplash fashion photography URLs under the **Unsplash License (Demo Fixture)**, explicitly marked `verified: false` (not verified Myntra SKU photography).
+- **Quality Gate:** `src/lib/catalogue-quality.ts` classifies all 24 items as `Partially verified` (purchasable in demo mode only) and blocks any record with invalid pricing or missing image provenance.
+- **Synthetic SQLite Seed Removed:** `src/lib/seed-data.ts`, `src/lib/product-art.ts`, and `src/lib/db.ts` remain removed.
 
 ---
 
