@@ -8,17 +8,24 @@ import React, {
   useState,
 } from "react";
 import {
+  applyInventoryOverrides,
   createEmptyDemoStore,
+  decrementInventoryForOrder,
+  makeVariantStockKey,
   readDemoStore,
   writeDemoStore,
   type DemoFitFeedback,
   type DemoSavedOutfit,
   type DemoStoreState,
+  type InventoryOverridesMap,
 } from "@/lib/demo-store";
 import { DEV_PREVIEW_CATALOGUE } from "@/lib/dev-preview-catalogue";
+import { calculateShippingQuote } from "@/lib/shipping";
 import type { FeedbackSkew } from "@/lib/size-advisor";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
   CartItem,
+  DeliveryMethod,
   FeedbackOutcome,
   FitProfile,
   FitRating,
@@ -101,8 +108,14 @@ interface StoreContextValue {
     customerName: string;
     customerEmail: string;
     addressSummary: string;
+    pincode?: string | null;
+    deliveryMethod?: DeliveryMethod;
     couponCode: string | null;
-  }) => OrderRecord;
+  }) => { ok: true; order: OrderRecord } | { ok: false; error: string };
+
+  inventoryOverrides: InventoryOverridesMap;
+  getProductWithLiveStock: (product: Product) => Product;
+  getVariantAvailableQty: (product: Product, sizeCode: SizeCode) => number | null;
 
   demoFeedback: DemoFitFeedback[];
   submitDemoFeedback: (input: {
@@ -235,6 +248,100 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   }, [storeState, outfitDraft, hydrated]);
 
+  const getProductWithLiveStock = useCallback(
+    (product: Product): Product =>
+      applyInventoryOverrides(product, storeState.inventoryOverrides),
+    [storeState.inventoryOverrides]
+  );
+
+  const getVariantAvailableQty = useCallback(
+    (product: Product, sizeCode: SizeCode): number | null => {
+      const live = applyInventoryOverrides(product, storeState.inventoryOverrides);
+      const variant = live.variants.find((v) => v.sizeCode === sizeCode);
+      if (!variant) return null;
+      if (variant.availabilityStatus === "out_of_stock") return 0;
+      return typeof variant.stockQty === "number" ? variant.stockQty : null;
+    },
+    [storeState.inventoryOverrides]
+  );
+
+  // When Supabase is configured and user is signed in, sync cart to DB
+  useEffect(() => {
+    if (!hydrated || !authConfigured || !user) return;
+    const syncPayload = storeState.cart
+      .map((c) => {
+        const variantId =
+          c.variantId ??
+          c.product.variants?.find((v) => v.sizeCode === c.selectedSize)?.id;
+        if (!variantId || c.product.isDemo) return null;
+        return {
+          productId: c.product.id,
+          variantId,
+          quantity: c.quantity,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+    if (syncPayload.length === 0 && storeState.cart.length > 0) return;
+
+    const timer = setTimeout(() => {
+      fetch("/api/cart", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: syncPayload }),
+      }).catch(() => {
+        // Ignore transient sync errors; local state stays responsive
+      });
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [hydrated, authConfigured, user, storeState.cart]);
+
+  // Subscribe to Supabase Realtime product_variants stock updates when configured
+  useEffect(() => {
+    if (!SUPABASE_CONFIGURED_AT_BUILD || !authConfigured) return;
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const channel = supabase
+        .channel("live-stock-updates")
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "product_variants" },
+          (payload) => {
+            const row = payload.new as {
+              product_id?: string;
+              size_code?: SizeCode;
+              stock_qty?: number | null;
+              availability_status?: "in_stock" | "out_of_stock" | "unknown";
+            };
+            if (!row.product_id || !row.size_code || typeof row.stock_qty !== "number") {
+              return;
+            }
+            const key = makeVariantStockKey(row.product_id, row.size_code);
+            setStoreState((prev) => ({
+              ...prev,
+              inventoryOverrides: {
+                ...prev.inventoryOverrides,
+                [key]: {
+                  stockQty: row.stock_qty as number,
+                  availabilityStatus:
+                    row.availability_status ??
+                    ((row.stock_qty as number) <= 0 ? "out_of_stock" : "in_stock"),
+                },
+              },
+            }));
+          }
+        )
+        .subscribe();
+
+      return () => {
+        void supabase.removeChannel(channel);
+      };
+    } catch {
+      // Realtime unavailable — gracefully continue with local/API stock
+    }
+  }, [authConfigured]);
+
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => {
@@ -247,12 +354,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     selectedSize,
     meta
   ) => {
-    const variant = product.variants?.find((v) => v.sizeCode === selectedSize);
+    const liveProduct = applyInventoryOverrides(
+      product,
+      storeState.inventoryOverrides
+    );
+    const variant = liveProduct.variants?.find((v) => v.sizeCode === selectedSize);
+    if (variant?.availabilityStatus === "out_of_stock" || variant?.stockQty === 0) {
+      showToast(`${product.brand} (${selectedSize}) is currently out of stock`);
+      return;
+    }
+
+    const existing = storeState.cart.find(
+      (c) => c.product.id === product.id && c.selectedSize === selectedSize
+    );
+    const nextQty = (existing?.quantity ?? 0) + 1;
+    if (typeof variant?.stockQty === "number" && nextQty > variant.stockQty) {
+      showToast(
+        `Only ${variant.stockQty} left in stock for ${product.brand} (${selectedSize})`
+      );
+      return;
+    }
+
     setStoreState((prev) => {
-      const existing = prev.cart.find(
+      const prevExisting = prev.cart.find(
         (c) => c.product.id === product.id && c.selectedSize === selectedSize
       );
-      const nextCart = existing
+      const nextCart = prevExisting
         ? prev.cart.map((c) =>
             c.product.id === product.id && c.selectedSize === selectedSize
               ? { ...c, quantity: c.quantity + 1 }
@@ -261,7 +388,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         : [
             ...prev.cart,
             {
-              product,
+              product: liveProduct,
               variantId: variant?.id,
               selectedSize,
               quantity: 1,
@@ -276,40 +403,60 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addOutfitToCart: StoreContextValue["addOutfitToCart"] = (items) => {
     if (items.length === 0) return;
-    setStoreState((prev) => {
-      let nextCart = [...prev.cart];
-      for (const item of items) {
-        const variant = item.product.variants?.find(
-          (v) => v.sizeCode === item.selectedSize
-        );
-        const existing = nextCart.find(
-          (c) =>
+    let addedCount = 0;
+    let nextCart = [...storeState.cart];
+    for (const item of items) {
+      const liveProduct = applyInventoryOverrides(
+        item.product,
+        storeState.inventoryOverrides
+      );
+      const variant = liveProduct.variants?.find(
+        (v) => v.sizeCode === item.selectedSize
+      );
+      if (
+        variant?.availabilityStatus === "out_of_stock" ||
+        variant?.stockQty === 0
+      ) {
+        continue;
+      }
+      const existing = nextCart.find(
+        (c) =>
+          c.product.id === item.product.id &&
+          c.selectedSize === item.selectedSize
+      );
+      if (
+        typeof variant?.stockQty === "number" &&
+        (existing?.quantity ?? 0) + 1 > variant.stockQty
+      ) {
+        continue;
+      }
+      addedCount++;
+      nextCart = existing
+        ? nextCart.map((c) =>
             c.product.id === item.product.id &&
             c.selectedSize === item.selectedSize
-        );
-        nextCart = existing
-          ? nextCart.map((c) =>
-              c.product.id === item.product.id &&
-              c.selectedSize === item.selectedSize
-                ? { ...c, quantity: c.quantity + 1 }
-                : c
-            )
-          : [
-              ...nextCart,
-              {
-                product: item.product,
-                variantId: variant?.id,
-                selectedSize: item.selectedSize,
-                quantity: 1,
-                recommendedSize: item.recommendedSize,
-                fitConfidence: item.fitConfidence,
-              },
-            ];
-      }
-      return { ...prev, cart: nextCart };
-    });
+              ? { ...c, quantity: c.quantity + 1 }
+              : c
+          )
+        : [
+            ...nextCart,
+            {
+              product: liveProduct,
+              variantId: variant?.id,
+              selectedSize: item.selectedSize,
+              quantity: 1,
+              recommendedSize: item.recommendedSize,
+              fitConfidence: item.fitConfidence,
+            },
+          ];
+    }
+    if (addedCount === 0) {
+      showToast("Selected outfit sizes are out of stock or at max quantity");
+      return;
+    }
+    setStoreState((prev) => ({ ...prev, cart: nextCart }));
     showToast(
-      `Added ${items.length} ${items.length === 1 ? "item" : "items"} from outfit to bag`
+      `Added ${addedCount} ${addedCount === 1 ? "item" : "items"} from outfit to bag`
     );
   };
 
@@ -318,6 +465,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     selectedSize: SizeCode,
     delta: number
   ) => {
+    if (delta > 0) {
+      const current = storeState.cart.find(
+        (c) => c.product.id === productId && c.selectedSize === selectedSize
+      );
+      if (current) {
+        const live = applyInventoryOverrides(
+          current.product,
+          storeState.inventoryOverrides
+        );
+        const variant = live.variants.find((v) => v.sizeCode === selectedSize);
+        if (
+          typeof variant?.stockQty === "number" &&
+          current.quantity + delta > variant.stockQty
+        ) {
+          showToast(`Only ${variant.stockQty} available in size ${selectedSize}`);
+          return;
+        }
+      }
+    }
     setStoreState((prev) => ({
       ...prev,
       cart: prev.cart
@@ -344,18 +510,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleWishlist = (product: Product) => {
-    setStoreState((prev) => {
-      const exists = prev.wishlist.some((p) => p.id === product.id);
-      const nextWishlist = exists
+    const exists = storeState.wishlist.some((p) => p.id === product.id);
+    setStoreState((prev) => ({
+      ...prev,
+      wishlist: exists
         ? prev.wishlist.filter((p) => p.id !== product.id)
-        : [product, ...prev.wishlist];
-      showToast(
-        exists
-          ? `Removed ${product.name} from wishlist`
-          : `Saved ${product.name} to wishlist`
-      );
-      return { ...prev, wishlist: nextWishlist };
-    });
+        : [product, ...prev.wishlist],
+    }));
+    showToast(
+      exists
+        ? `Removed ${product.name} from wishlist`
+        : `Saved ${product.name} to wishlist`
+    );
   };
 
   const isWishlisted = (productId: string) =>
@@ -441,20 +607,49 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     customerName,
     customerEmail,
     addressSummary,
+    pincode,
+    deliveryMethod = "standard",
     couponCode,
   }) => {
+    const stockResult = decrementInventoryForOrder(
+      storeState.inventoryOverrides,
+      storeState.cart
+    );
+    if (!stockResult.ok) {
+      return { ok: false, error: stockResult.error };
+    }
+
     const subtotalPaise = storeState.cart.reduce(
       (sum, item) => sum + item.product.pricePaise * item.quantity,
       0
     );
     const normCoupon = couponCode ? couponCode.trim().toUpperCase() : null;
+    if (normCoupon && normCoupon !== "OUTFIT15" && normCoupon !== "MYNTRA10") {
+      return {
+        ok: false,
+        error: `Invalid coupon code: ${normCoupon}. Try OUTFIT15 or MYNTRA10.`,
+      };
+    }
     const discountPaise =
       normCoupon === "OUTFIT15"
         ? Math.round(subtotalPaise * 0.15)
         : normCoupon === "MYNTRA10"
         ? Math.round(subtotalPaise * 0.1)
         : 0;
-    const totalPaise = Math.max(0, subtotalPaise - discountPaise);
+    const shippingQuote = pincode
+      ? calculateShippingQuote({ pincode, subtotalPaise, deliveryMethod })
+      : null;
+    if (shippingQuote && !shippingQuote.serviceable) {
+      return { ok: false, error: shippingQuote.note };
+    }
+    const shippingPaise = shippingQuote
+      ? shippingQuote.shippingPaise
+      : deliveryMethod === "express"
+      ? 14900
+      : subtotalPaise >= 149900
+      ? 0
+      : 7900;
+    const totalPaise = Math.max(0, subtotalPaise - discountPaise) + shippingPaise;
     const orderId = `demo-ord-${Date.now()}`;
     const orderNumber = `DEMO-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -464,6 +659,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       customerName,
       customerEmail,
       addressSummary,
+      pincode: pincode ?? null,
+      deliveryMethod,
+      shippingPaise,
+      shipping: Math.round(shippingPaise / 100),
       couponCode: discountPaise > 0 ? normCoupon : null,
       subtotalPaise,
       discountPaise,
@@ -471,7 +670,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       subtotal: Math.round(subtotalPaise / 100),
       discount: Math.round(discountPaise / 100),
       total: Math.round(totalPaise / 100),
-      status: "Confirmed (Local Demo)",
+      status: "Reserved (Pay on Myntra)",
       isSimulation: true,
       createdAt: new Date().toISOString(),
       items: storeState.cart.map((c, idx) => ({
@@ -497,9 +696,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setStoreState((prev) => ({
       ...prev,
       orders: [order, ...prev.orders],
+      inventoryOverrides: stockResult.nextOverrides,
       cart: [],
     }));
-    return order;
+    return { ok: true, order };
   };
 
   const submitDemoFeedback: StoreContextValue["submitDemoFeedback"] = (input) => {
@@ -604,6 +804,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         deleteLocalOutfit,
         demoOrders: storeState.orders,
         placeDemoOrder,
+        inventoryOverrides: storeState.inventoryOverrides,
+        getProductWithLiveStock,
+        getVariantAvailableQty,
         demoFeedback: storeState.feedback,
         submitDemoFeedback,
         getLocalFeedbackSkew,

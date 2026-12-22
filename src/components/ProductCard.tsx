@@ -24,9 +24,11 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
     toggleWishlist,
     isWishlisted,
     getLocalFeedbackSkew,
+    getProductWithLiveStock,
     showToast,
   } = useStore();
   const [imgError, setImgError] = useState(false);
+  const liveProduct = getProductWithLiveStock(product);
 
   const discountPct =
     product.mrp > product.price
@@ -177,9 +179,9 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
 
           <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#F5F5F6] pt-2.5">
             <span className="truncate text-[11px] font-semibold text-[#686B78]">
-              {product.sizes.length > 0
-                ? `Sizes: ${product.sizes.join(", ")}`
-                : "Check sizes"}
+              {liveProduct.sizes.length > 0
+                ? `Sizes: ${liveProduct.sizes.join(", ")}`
+                : "Out of stock"}
             </span>
             <Button
               type="button"

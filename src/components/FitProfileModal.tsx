@@ -126,8 +126,9 @@ export function FitProfileModal() {
                 required
               />
               <span className="mt-1 block text-[11px] tabular-nums text-[#686B78]">
-                ~{Math.floor(heightCm / 30.48)}&apos;
-                {Math.round((heightCm % 30.48) / 2.54)}&quot;
+                {heightCm > 0
+                  ? `~${Math.floor(heightCm / 30.48)}'${Math.round((heightCm % 30.48) / 2.54)}"`
+                  : "Enter height (cm)"}
               </span>
             </div>
             <div>
@@ -148,7 +149,9 @@ export function FitProfileModal() {
                 required
               />
               <span className="mt-1 block text-[11px] tabular-nums text-[#686B78]">
-                BMI: {(weightKg / Math.pow(heightCm / 100, 2)).toFixed(1)}
+                {heightCm > 0 && weightKg > 0
+                  ? `BMI: ${(weightKg / Math.pow(heightCm / 100, 2)).toFixed(1)}`
+                  : "BMI: —"}
               </span>
             </div>
           </div>

@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useStore } from "@/context/StoreContext";
+import { getMyntraRedirectTarget } from "@/lib/myntra-redirect";
 import { calculateSizeRecommendation } from "@/lib/size-advisor";
 import type {
   PreferredFit,
@@ -50,6 +51,7 @@ export function ProductDetailModal({
     toggleWishlist,
     isWishlisted,
     getLocalFeedbackSkew,
+    getProductWithLiveStock,
     showToast,
   } = useStore();
 
@@ -79,11 +81,15 @@ export function ProductDetailModal({
       setPreferredFit(f);
     });
 
+    const liveAtOpen = getProductWithLiveStock(product);
     const firstAvailable =
-      product.variants.find((v) => v.availabilityStatus !== "out_of_stock")
-        ?.sizeCode ?? product.sizes[0] ?? "M";
+      liveAtOpen.variants.find(
+        (v) => v.availabilityStatus !== "out_of_stock" && v.stockQty !== 0
+      )?.sizeCode ??
+      liveAtOpen.sizes[0] ??
+      "M";
 
-    if (product.isDemo) {
+    if (liveAtOpen.isDemo) {
       queueMicrotask(() => {
         if (!active) return;
         const localAdvice = calculateSizeRecommendation(
@@ -92,13 +98,13 @@ export function ProductDetailModal({
             weightKg: fitProfile?.weightKg ?? weightKg,
             preferredFit: fitProfile?.preferredFit ?? preferredFit,
           },
-          product.garmentFit,
-          getLocalFeedbackSkew(product.id),
-          product.variants
+          liveAtOpen.garmentFit,
+          getLocalFeedbackSkew(liveAtOpen.id),
+          liveAtOpen.variants
         );
         setAdvice(localAdvice);
         setSelectedSize(
-          product.sizes.includes(localAdvice.recommendedSize)
+          liveAtOpen.sizes.includes(localAdvice.recommendedSize)
             ? localAdvice.recommendedSize
             : firstAvailable
         );
@@ -115,21 +121,27 @@ export function ProductDetailModal({
         heightCm: fitProfile?.heightCm ?? heightCm,
         weightKg: fitProfile?.weightKg ?? weightKg,
         preferredFit: fitProfile?.preferredFit ?? preferredFit,
-        productId: product.id,
+        productId: liveAtOpen.id,
       }),
     })
-      .then((res) => res.json())
-      .then((data: SizeAdviceResult) => {
-        if (!active) return;
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return (await res.json()) as SizeAdviceResult;
+      })
+      .then((data) => {
+        if (!active || !data || !Array.isArray(data.sizeBreakdown)) return;
         setAdvice(data);
         if (
-          !product.sizes.includes("Free Size") &&
-          product.sizes.includes(data.recommendedSize)
+          !liveAtOpen.sizes.includes("Free Size") &&
+          liveAtOpen.sizes.includes(data.recommendedSize)
         ) {
           setSelectedSize(data.recommendedSize);
         } else {
           setSelectedSize(firstAvailable);
         }
+      })
+      .catch(() => {
+        // Fallback silently; user can still select sizes manually
       })
       .finally(() => {
         if (active) setLoadingAdvice(false);
@@ -143,14 +155,15 @@ export function ProductDetailModal({
 
   const recalculate = async () => {
     if (!product) return;
+    const current = getProductWithLiveStock(product);
     setLoadingAdvice(true);
     try {
-      if (product.isDemo) {
+      if (current.isDemo) {
         const local = calculateSizeRecommendation(
           { heightCm, weightKg, preferredFit },
-          product.garmentFit,
-          getLocalFeedbackSkew(product.id),
-          product.variants
+          current.garmentFit,
+          getLocalFeedbackSkew(current.id),
+          current.variants
         );
         setAdvice(local);
         setFitProfile({
@@ -159,7 +172,7 @@ export function ProductDetailModal({
           preferredFit,
           recommendedSize: local.recommendedSize,
         });
-        if (product.sizes.includes(local.recommendedSize)) {
+        if (current.sizes.includes(local.recommendedSize)) {
           setSelectedSize(local.recommendedSize);
         }
         return;
@@ -172,10 +185,12 @@ export function ProductDetailModal({
           heightCm,
           weightKg,
           preferredFit,
-          productId: product.id,
+          productId: current.id,
         }),
       });
+      if (!res.ok) return;
       const data = (await res.json()) as SizeAdviceResult;
+      if (!Array.isArray(data.sizeBreakdown)) return;
       setAdvice(data);
       setFitProfile({
         heightCm,
@@ -183,7 +198,7 @@ export function ProductDetailModal({
         preferredFit,
         recommendedSize: data.recommendedSize,
       });
-      if (product.sizes.includes(data.recommendedSize)) {
+      if (current.sizes.includes(data.recommendedSize)) {
         setSelectedSize(data.recommendedSize);
       }
     } finally {
@@ -218,6 +233,15 @@ export function ProductDetailModal({
       ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
       : 0;
 
+  const liveProduct = product ? getProductWithLiveStock(product) : null;
+  const myntraTarget = liveProduct ? getMyntraRedirectTarget(liveProduct) : null;
+  const selectedVariant = liveProduct?.variants.find(
+    (v) => v.sizeCode === selectedSize
+  );
+  const selectedOutOfStock =
+    selectedVariant?.availabilityStatus === "out_of_stock" ||
+    selectedVariant?.stockQty === 0;
+
   return (
     <Dialog
       open={Boolean(product)}
@@ -226,17 +250,17 @@ export function ProductDetailModal({
       }}
     >
       <DialogContent className="max-h-[90dvh] w-full max-w-3xl sm:max-w-3xl overflow-y-auto rounded-2xl bg-white p-0 shadow-2xl">
-        {product && (
+        {liveProduct && (
           <div className="grid grid-cols-1 md:grid-cols-12">
             {/* Left Image & Provenance Column */}
             <div className="bg-[#F5F5F6] p-5 md:col-span-5 space-y-4">
               <div className="relative overflow-hidden rounded-xl bg-white shadow-xs">
                 <img
-                  src={product.imageUrl}
-                  alt={product.name}
+                  src={liveProduct.imageUrl}
+                  alt={liveProduct.name}
                   className="aspect-[3/4] w-full object-cover"
                 />
-                {product.isDemo && (
+                {liveProduct.isDemo && (
                   <Badge
                     variant="secondary"
                     className="absolute left-2.5 top-2.5 bg-white/95 text-[10px] font-bold uppercase text-[#535766]"
@@ -248,36 +272,36 @@ export function ProductDetailModal({
 
               <div className="space-y-1.5 rounded-xl border border-[#EAEAEC] bg-white p-3.5 text-xs text-[#535766]">
                 <p>
-                  <strong>Fabric:</strong> {product.fabric}
+                  <strong>Fabric:</strong> {liveProduct.fabric}
                 </p>
                 <p>
-                  <strong>Occasion:</strong> {product.occasion}
+                  <strong>Occasion:</strong> {liveProduct.occasion}
                 </p>
                 <p>
-                  <strong>Garment Cut:</strong> {product.garmentFit} Fit
+                  <strong>Garment Cut:</strong> {liveProduct.garmentFit} Fit
                 </p>
                 <p>
-                  <strong>Colour:</strong> {product.color}
+                  <strong>Colour:</strong> {liveProduct.color}
                 </p>
-                {product.department && (
+                {liveProduct.department && (
                   <p>
-                    <strong>Department:</strong> {product.department}
+                    <strong>Department:</strong> {liveProduct.department}
                   </p>
                 )}
                 <p>
                   <strong>Source:</strong>{" "}
-                  {product.isDemo
+                  {liveProduct.isDemo
                     ? "Demo Fixture — Editorial Unsplash Photography"
-                    : product.sourceProvider ?? "Verified Feed"}
+                    : liveProduct.sourceProvider ?? "Verified Feed"}
                 </p>
-                {product.isDemo && (
+                {liveProduct.isDemo && (
                   <p>
-                    <strong>Snapshot:</strong> 2026-12-22 (not live Myntra SKU stock)
+                    <strong>Snapshot:</strong> 2026-12-22 (local live inventory)
                   </p>
                 )}
-                {!product.isDemo && product.sourceUrl && (
+                {!liveProduct.isDemo && liveProduct.sourceUrl && (
                   <a
-                    href={product.sourceUrl}
+                    href={liveProduct.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-2 inline-flex items-center gap-1 font-bold text-[#FF3F6C] hover:underline"
@@ -292,24 +316,24 @@ export function ProductDetailModal({
             <div className="p-5 sm:p-6 md:col-span-7 space-y-4">
               <DialogHeader className="text-left space-y-1">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-[#FF3F6C]">
-                  {product.brand}
+                  {liveProduct.brand}
                 </p>
                 <DialogTitle className="text-xl font-extrabold text-[#282C3F]">
-                  {product.name}
+                  {liveProduct.name}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-[#535766] leading-relaxed">
-                  {product.description}
+                  {liveProduct.description}
                 </DialogDescription>
               </DialogHeader>
 
               <div className="flex flex-wrap items-baseline gap-2.5 border-b border-[#EAEAEC] pb-3 tabular-nums">
                 <span className="text-2xl font-extrabold text-[#282C3F]">
-                  ₹{product.price.toLocaleString("en-IN")}
+                  ₹{liveProduct.price.toLocaleString("en-IN")}
                 </span>
-                {product.mrp > product.price && (
+                {liveProduct.mrp > liveProduct.price && (
                   <>
                     <span className="text-sm text-[#686B78] line-through">
-                      ₹{product.mrp.toLocaleString("en-IN")}
+                      ₹{liveProduct.mrp.toLocaleString("en-IN")}
                     </span>
                     <Badge className="bg-[#FFF0F4] text-[#FF3F6C] font-bold">
                       {discountPct}% OFF
@@ -327,7 +351,7 @@ export function ProductDetailModal({
                 </TabsList>
 
                 <TabsContent value="fit" className="mt-3 space-y-4">
-                  {!product.sizes.includes("Free Size") && (
+                  {!liveProduct.sizes.includes("Free Size") && (
                     <div className="rounded-xl border border-[#03A685]/30 bg-[#F4FBF9] p-3.5 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="flex items-center gap-1.5 text-xs font-extrabold text-[#282C3F]">
@@ -429,11 +453,13 @@ export function ProductDetailModal({
                   {/* Size Variants Selector */}
                   <div>
                     <p className="text-xs font-extrabold uppercase tracking-wide text-[#535766]">
-                      Select Size
+                      Select Size (Live Stock)
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {product.variants.map((v) => {
-                        const isOos = v.availabilityStatus === "out_of_stock";
+                      {liveProduct.variants.map((v) => {
+                        const isOos =
+                          v.availabilityStatus === "out_of_stock" ||
+                          v.stockQty === 0;
                         const breakdown = advice?.sizeBreakdown.find(
                           (b) => b.size === v.sizeCode
                         );
@@ -457,6 +483,19 @@ export function ProductDetailModal({
                             {breakdown && !isOos && (
                               <span className="ml-1 text-[10px] font-semibold tabular-nums text-[#686B78]">
                                 ({breakdown.confidencePct}%)
+                              </span>
+                            )}
+                            {typeof v.stockQty === "number" && (
+                              <span
+                                className={`block text-[9px] font-bold tabular-nums ${
+                                  isOos
+                                    ? "text-[#94969F]"
+                                    : v.stockQty <= 3
+                                    ? "text-[#C2410C]"
+                                    : "text-[#03A685]"
+                                }`}
+                              >
+                                {isOos ? "Out of stock" : `${v.stockQty} left`}
                               </span>
                             )}
                             {isRec && !isOos && (
@@ -484,7 +523,7 @@ export function ProductDetailModal({
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#F5F5F6]">
-                          {product.variants.map((v) => (
+                          {liveProduct.variants.map((v) => (
                             <tr key={v.id}>
                               <td className="px-3 py-2 font-bold">
                                 {v.sizeCode}
@@ -502,50 +541,67 @@ export function ProductDetailModal({
               </Tabs>
 
               {/* Actions */}
-              <div className="flex flex-col gap-2.5 pt-2 sm:flex-row">
-                <Button
-                  type="button"
-                  size="lg"
-                  onClick={() => {
-                    addToCart(product, selectedSize, {
-                      recommendedSize: advice?.recommendedSize,
-                      fitConfidence: advice?.confidencePct,
-                    });
-                    onClose();
-                  }}
-                  className="flex-1 bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
-                >
-                  <ShoppingBag className="h-4 w-4" />
-                  Add to Bag ({selectedSize})
-                </Button>
+              <div className="space-y-2.5 pt-2">
+                <div className="flex flex-col gap-2.5 sm:flex-row">
+                  <Button
+                    type="button"
+                    size="lg"
+                    disabled={selectedOutOfStock}
+                    onClick={() => {
+                      addToCart(liveProduct, selectedSize, {
+                        recommendedSize: advice?.recommendedSize,
+                        fitConfidence: advice?.confidencePct,
+                      });
+                      onClose();
+                    }}
+                    className="flex-1 bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A] disabled:opacity-50"
+                  >
+                    <ShoppingBag className="h-4 w-4" />
+                    {selectedOutOfStock
+                      ? `Out of Stock (${selectedSize})`
+                      : `Add to Bag (${selectedSize})`}
+                  </Button>
 
-                <Button
-                  type="button"
-                  size="lg"
-                  variant="outline"
-                  onClick={handleBuildOutfitFromHere}
-                  className="border-[#282C3F] text-xs font-extrabold uppercase tracking-wider text-[#282C3F]"
-                >
-                  <Layers className="h-4 w-4 text-[#FF3F6C]" />
-                  Build Outfit
-                </Button>
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    onClick={handleBuildOutfitFromHere}
+                    className="border-[#282C3F] text-xs font-extrabold uppercase tracking-wider text-[#282C3F]"
+                  >
+                    <Layers className="h-4 w-4 text-[#FF3F6C]" />
+                    Build Outfit
+                  </Button>
 
-                <Button
-                  type="button"
-                  size="icon-lg"
-                  variant="outline"
-                  onClick={() => toggleWishlist(product)}
-                  aria-label="Toggle wishlist"
-                  className="border-[#D4D5D9]"
-                >
-                  <Heart
-                    className={`h-4 w-4 ${
-                      isWishlisted(product.id)
-                        ? "fill-[#FF3F6C] text-[#FF3F6C]"
-                        : "text-[#535766]"
-                    }`}
-                  />
-                </Button>
+                  <Button
+                    type="button"
+                    size="icon-lg"
+                    variant="outline"
+                    onClick={() => toggleWishlist(liveProduct)}
+                    aria-label="Toggle wishlist"
+                    className="border-[#D4D5D9]"
+                  >
+                    <Heart
+                      className={`h-4 w-4 ${
+                        isWishlisted(liveProduct.id)
+                          ? "fill-[#FF3F6C] text-[#FF3F6C]"
+                          : "text-[#535766]"
+                      }`}
+                    />
+                  </Button>
+                </div>
+
+                {myntraTarget && (
+                  <a
+                    href={myntraTarget.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#FF3F6C]/30 bg-[#FFF5F7] px-3 py-2 text-[11px] font-extrabold text-[#FF3F6C] transition hover:bg-[#FFE8EE]"
+                  >
+                    {myntraTarget.label}
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
               </div>
             </div>
           </div>

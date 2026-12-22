@@ -6,6 +6,7 @@ export type PreferredFit = "Slim" | "Regular" | "Relaxed";
 export type SizeCode = "S" | "M" | "L" | "XL" | "Free Size";
 export type ApparelSize = "S" | "M" | "L" | "XL";
 export type AvailabilityStatus = "in_stock" | "out_of_stock" | "unknown";
+export type DeliveryMethod = "standard" | "express";
 
 export type FitRating =
   | "Perfect Fit"
@@ -151,6 +152,10 @@ export interface OrderRecord {
   customerEmail: string;
   addressSummary: string;
   couponCode: string | null;
+  pincode?: string | null;
+  deliveryMethod?: DeliveryMethod;
+  shippingPaise?: number;
+  shipping?: number;
   subtotalPaise: number;
   discountPaise: number;
   totalPaise: number;
