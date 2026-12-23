@@ -65,10 +65,10 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
     <motion.article
       layout="position"
       transition={MOTION_TRANSITIONS.standard}
-      className="group flex h-full flex-col bg-white transition-shadow duration-200 hover:shadow-[0_4px_20px_rgba(40,44,63,0.08)]"
+      className="group flex h-full flex-col bg-white transition-shadow duration-200 hover:shadow-[0_2px_16px_4px_rgba(40,44,63,0.07)]"
     >
       {/* Clean Unobstructed 3:4 Fashion Photography */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F4F4F5]">
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F5F5F6]">
         <button
           type="button"
           onClick={() => onSelect(product)}
@@ -168,15 +168,15 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
           </button>
 
           <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5 tabular-nums">
-            <span className="text-[13px] font-bold text-[#282C3F]">
-              ₹{product.price.toLocaleString("en-IN")}
+            <span className="text-[14px] font-bold text-[#282C3F]">
+              Rs. {product.price.toLocaleString("en-IN")}
             </span>
             {product.mrp > product.price && (
               <>
-                <span className="text-[11px] text-[#7E818C] line-through">
-                  ₹{product.mrp.toLocaleString("en-IN")}
+                <span className="text-[12px] text-[#7E818C] line-through">
+                  Rs. {product.mrp.toLocaleString("en-IN")}
                 </span>
-                <span className="text-[11px] font-bold text-[#FF905A]">
+                <span className="text-[12px] font-bold text-[#FF905A]">
                   ({discountPct}% OFF)
                 </span>
               </>

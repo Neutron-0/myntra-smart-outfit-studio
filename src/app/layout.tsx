@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Assistant, Geist_Mono } from "next/font/google";
 import { AiStylistModal } from "@/components/AiStylistModal";
 import { AuthModal } from "@/components/AuthModal";
 import { CartDrawer } from "@/components/CartDrawer";
 import { FitProfileModal } from "@/components/FitProfileModal";
+import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/motion/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
 import { WishlistDrawer } from "@/components/WishlistDrawer";
 import { StoreProvider } from "@/context/StoreContext";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const assistant = Assistant({
+  variable: "--font-assistant",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
@@ -30,13 +32,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${assistant.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-[#282C3F]">
         <MotionProvider>
           <StoreProvider>
             <Navbar />
             <main className="flex-1 pb-16 xl:pb-0">{children}</main>
+            <Footer />
             <AuthModal />
             <WishlistDrawer />
             <CartDrawer />
