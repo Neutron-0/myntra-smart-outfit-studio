@@ -126,7 +126,8 @@ export function ProductDetailModal({
     })
       .then(async (res) => {
         if (!res.ok) return null;
-        return (await res.json()) as SizeAdviceResult;
+        const raw = await res.json();
+        return (raw?.success ? raw.data : raw) as SizeAdviceResult;
       })
       .then((data) => {
         if (!active || !data || !Array.isArray(data.sizeBreakdown)) return;
@@ -189,8 +190,9 @@ export function ProductDetailModal({
         }),
       });
       if (!res.ok) return;
-      const data = (await res.json()) as SizeAdviceResult;
-      if (!Array.isArray(data.sizeBreakdown)) return;
+      const raw = await res.json();
+      const data = (raw?.success ? raw.data : raw) as SizeAdviceResult;
+      if (!Array.isArray(data?.sizeBreakdown)) return;
       setAdvice(data);
       setFitProfile({
         heightCm,
