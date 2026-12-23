@@ -36,11 +36,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useStore } from "@/context/StoreContext";
 import { MOTION_TRANSITIONS } from "@/lib/motion/presets";
 
@@ -341,35 +336,8 @@ export function Navbar() {
             </button>
           </div>
 
-          {/* Right Action Cluster — Clean Myntra Vertical Icon + Label */}
-          <div className="flex items-center gap-3 sm:gap-5 shrink-0">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    onClick={() => setFitModalOpen(true)}
-                    aria-label={
-                      fitProfile
-                        ? `Edit fit profile, recommended size ${fitProfile.recommendedSize ?? "M"}`
-                        : "Open Size Advisor"
-                    }
-                    className={`hidden sm:flex relative flex-col items-center justify-center gap-0.5 px-1 py-1 transition ${
-                      fitProfile
-                        ? "text-[#FF3F6C]"
-                        : "text-[#282C3F] hover:text-[#FF3F6C]"
-                    }`}
-                  />
-                }
-              >
-                <Ruler className="h-[18px] w-[18px]" strokeWidth={1.5} />
-                <span className="text-[11px] font-bold">
-                  {fitProfile ? `Fit: ${fitProfile.recommendedSize ?? "M"}` : "Fit"}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>Size &amp; Fit Confidence Profile</TooltipContent>
-            </Tooltip>
-
+          {/* Right Action Cluster — Official Myntra 3-Icon Stack (Profile, Wishlist, Bag) */}
+          <div className="flex items-center gap-4 sm:gap-6 shrink-0">
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
@@ -382,13 +350,11 @@ export function Navbar() {
               }
               className="flex flex-col items-center justify-center gap-0.5 px-1 py-1 text-[#282C3F] transition hover:text-[#FF3F6C]"
             >
-              <User className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <User className="h-[18px] w-[18px]" strokeWidth={1.5} />
               <span className="hidden md:block text-[11px] font-bold">
                 {user
                   ? user.displayName?.split(" ")[0] || "Profile"
-                  : authConfigured
-                  ? "Profile"
-                  : "Guest"}
+                  : "Profile"}
               </span>
             </button>
 
@@ -398,7 +364,7 @@ export function Navbar() {
               aria-label={`Open wishlist (${wishlist.length} items)`}
               className="relative flex flex-col items-center justify-center gap-0.5 px-1 py-1 text-[#282C3F] transition hover:text-[#FF3F6C]"
             >
-              <Heart className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
               <span className="hidden md:block text-[11px] font-bold">
                 Wishlist
               </span>
@@ -415,7 +381,7 @@ export function Navbar() {
               aria-label={`Open shopping bag (${cartCount} items)`}
               className="relative flex flex-col items-center justify-center gap-0.5 px-1 py-1 text-[#282C3F] transition hover:text-[#FF3F6C]"
             >
-              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
               <span className="hidden md:block text-[11px] font-bold">Bag</span>
               {cartCount > 0 && (
                 <motion.span

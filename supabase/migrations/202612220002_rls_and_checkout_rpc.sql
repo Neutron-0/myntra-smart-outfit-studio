@@ -16,30 +16,43 @@ ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.fit_feedback ENABLE ROW LEVEL SECURITY;
 
 -- Catalogue: publicly readable, never publicly writable
+DROP POLICY IF EXISTS "Public read catalogue_sources" ON public.catalogue_sources;
 CREATE POLICY "Public read catalogue_sources" ON public.catalogue_sources FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read products" ON public.products;
 CREATE POLICY "Public read products" ON public.products FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read product_images" ON public.product_images;
 CREATE POLICY "Public read product_images" ON public.product_images FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read product_variants" ON public.product_variants;
 CREATE POLICY "Public read product_variants" ON public.product_variants FOR SELECT USING (true);
 
 -- Profiles: user-owned
+DROP POLICY IF EXISTS "Users read own profile" ON public.profiles;
 CREATE POLICY "Users read own profile" ON public.profiles FOR SELECT USING (auth.uid() = id);
+DROP POLICY IF EXISTS "Users insert own profile" ON public.profiles;
 CREATE POLICY "Users insert own profile" ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
+DROP POLICY IF EXISTS "Users update own profile" ON public.profiles;
 CREATE POLICY "Users update own profile" ON public.profiles FOR UPDATE USING (auth.uid() = id);
 
 -- Fit Profiles: strictly private to owner
+DROP POLICY IF EXISTS "Users manage own fit_profile" ON public.fit_profiles;
 CREATE POLICY "Users manage own fit_profile" ON public.fit_profiles
   FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
 -- Outfits: public read when is_public = true, owner full control
+DROP POLICY IF EXISTS "Read public or own outfits" ON public.outfits;
 CREATE POLICY "Read public or own outfits" ON public.outfits
   FOR SELECT USING (is_public = true OR auth.uid() = owner_id);
+DROP POLICY IF EXISTS "Insert own outfit" ON public.outfits;
 CREATE POLICY "Insert own outfit" ON public.outfits
   FOR INSERT WITH CHECK (auth.uid() = owner_id);
+DROP POLICY IF EXISTS "Update own outfit" ON public.outfits;
 CREATE POLICY "Update own outfit" ON public.outfits
   FOR UPDATE USING (auth.uid() = owner_id);
+DROP POLICY IF EXISTS "Delete own outfit" ON public.outfits;
 CREATE POLICY "Delete own outfit" ON public.outfits
   FOR DELETE USING (auth.uid() = owner_id);
 
+DROP POLICY IF EXISTS "Read outfit_items of visible outfits" ON public.outfit_items;
 CREATE POLICY "Read outfit_items of visible outfits" ON public.outfit_items
   FOR SELECT USING (
     EXISTS (
@@ -47,6 +60,7 @@ CREATE POLICY "Read outfit_items of visible outfits" ON public.outfit_items
       WHERE o.id = outfit_id AND (o.is_public = true OR o.owner_id = auth.uid())
     )
   );
+DROP POLICY IF EXISTS "Manage outfit_items of own outfits" ON public.outfit_items;
 CREATE POLICY "Manage outfit_items of own outfits" ON public.outfit_items
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.outfits o WHERE o.id = outfit_id AND o.owner_id = auth.uid())
@@ -55,8 +69,10 @@ CREATE POLICY "Manage outfit_items of own outfits" ON public.outfit_items
   );
 
 -- Carts & Cart Items: strictly owner-only
+DROP POLICY IF EXISTS "Users manage own cart" ON public.carts;
 CREATE POLICY "Users manage own cart" ON public.carts
   FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users manage own cart_items" ON public.cart_items;
 CREATE POLICY "Users manage own cart_items" ON public.cart_items
   FOR ALL USING (
     EXISTS (SELECT 1 FROM public.carts c WHERE c.id = cart_id AND c.user_id = auth.uid())
@@ -65,23 +81,29 @@ CREATE POLICY "Users manage own cart_items" ON public.cart_items
   );
 
 -- Orders & Order Items: strictly owner-only
+DROP POLICY IF EXISTS "Users read own orders" ON public.orders;
 CREATE POLICY "Users read own orders" ON public.orders
   FOR SELECT USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users insert own orders" ON public.orders;
 CREATE POLICY "Users insert own orders" ON public.orders
   FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users read own order_items" ON public.order_items;
 CREATE POLICY "Users read own order_items" ON public.order_items
   FOR SELECT USING (
     EXISTS (SELECT 1 FROM public.orders o WHERE o.id = order_id AND o.user_id = auth.uid())
   );
+DROP POLICY IF EXISTS "Users insert own order_items" ON public.order_items;
 CREATE POLICY "Users insert own order_items" ON public.order_items
   FOR INSERT WITH CHECK (
     EXISTS (SELECT 1 FROM public.orders o WHERE o.id = order_id AND o.user_id = auth.uid())
   );
 
 -- Fit Feedback: owner can insert/read own; aggregated insights exposed via SECURITY DEFINER RPC
+DROP POLICY IF EXISTS "Users read own fit_feedback" ON public.fit_feedback;
 CREATE POLICY "Users read own fit_feedback" ON public.fit_feedback
   FOR SELECT USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users insert own fit_feedback" ON public.fit_feedback;
 CREATE POLICY "Users insert own fit_feedback" ON public.fit_feedback
   FOR INSERT WITH CHECK (
     auth.uid() = user_id AND
