@@ -17,6 +17,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AnimatedValue } from "@/components/motion/MotionPrimitives";
+import { LookbookConnectorVector } from "@/components/motion/FashionVectors";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { OutfitDraft, useStore } from "@/context/StoreContext";
@@ -295,6 +296,7 @@ function LookbookContent() {
               <Layers className="h-4 w-4 text-[#FF3F6C]" />
               Outfit Canvas ({selectedItems.length}/4)
             </span>
+            <LookbookConnectorVector activeCount={selectedItems.length} />
             {compatibility.insufficientData ? (
               <span className="rounded-full bg-[#F5F5F6] px-3 py-1 text-xs font-bold text-[#535766]">
                 {compatibility.verdict}

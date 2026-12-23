@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductDetailModal } from "@/components/ProductDetailModal";
-import { Badge } from "@/components/ui/badge";
+import { AtelierThreadVector } from "@/components/motion/FashionVectors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -469,26 +469,28 @@ function CatalogContent() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
-      {/* Editorial Fashion Hero */}
+    <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 space-y-6">
+      {/* Editorial Fashion Campaign Masthead */}
       <motion.section
         initial="hidden"
         animate="visible"
         variants={fadeUpVariants}
-        className="overflow-hidden rounded-2xl border border-[#EAEAEC] bg-[#FAFAFB]"
+        className="relative overflow-hidden border-b border-[#EAEAEC] bg-white pb-6 pt-2"
       >
-        <div className="grid grid-cols-1 gap-6 p-5 sm:p-8 lg:grid-cols-12 lg:items-center">
+        <AtelierThreadVector className="absolute -right-10 -top-6 h-72 w-[560px] opacity-80" />
+
+        <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           <div className="space-y-4 lg:col-span-7">
-            <Badge className="bg-[#FFF0F4] text-[#FF3F6C] font-extrabold uppercase tracking-wider text-[10px]">
-              Smart Outfit Builder &amp; Fit Confidence
-            </Badge>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#282C3F] sm:text-4xl leading-tight">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#FF3F6C]">
+              Myntra Smart Outfit Studio
+            </p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#282C3F] sm:text-4xl lg:text-[42px] leading-[1.12]">
               Build Complete Looks. Buy Your Exact Fit First Time.
             </h1>
             <p className="max-w-xl text-sm text-[#535766] leading-relaxed">
-              Explore Men, Women &amp; Unisex fashion across Casual, Ethnic,
-              Party, and Office occasions. Pair outfits with explainable
-              compatibility and chart-backed size confidence.
+              Curated Men, Women &amp; Unisex wardrobes across Casual, Ethnic,
+              Party, and Office occasions—paired with explainable compatibility
+              and garment-measured size confidence.
             </p>
 
             <div className="flex flex-wrap gap-2.5 pt-1">
@@ -496,7 +498,7 @@ function CatalogContent() {
                 type="button"
                 size="lg"
                 onClick={() => setFitModalOpen(true)}
-                className="bg-[#03A685] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#028D71]"
+                className="rounded-sm bg-[#03A685] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#028D71]"
               >
                 <Ruler className="h-4 w-4" />
                 {fitProfile
@@ -509,7 +511,7 @@ function CatalogContent() {
                 variant="outline"
                 nativeButton={false}
                 render={<Link href="/lookbook" />}
-                className="border-[#282C3F] bg-white text-xs font-extrabold uppercase tracking-wider text-[#282C3F]"
+                className="rounded-sm border-[#282C3F] bg-white text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:bg-[#F5F5F6]"
               >
                 <Layers className="h-4 w-4 text-[#FF3F6C]" />
                 Open Lookbook
@@ -519,7 +521,7 @@ function CatalogContent() {
                 type="button"
                 size="lg"
                 onClick={() => setStylistOpen(true)}
-                className="bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
+                className="rounded-sm bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
               >
                 <Sparkles className="h-4 w-4" />
                 Look Recommender
@@ -528,22 +530,22 @@ function CatalogContent() {
           </div>
 
           {/* Editorial Lookbook Preview Pair */}
-          <div className="hidden lg:grid lg:col-span-5 grid-cols-2 gap-3">
+          <div className="hidden lg:grid lg:col-span-5 grid-cols-2 gap-4">
             {[heroLookA, heroLookB].map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectProduct(item)}
-                className="group relative overflow-hidden rounded-xl border border-[#EAEAEC] bg-white text-left shadow-xs transition hover:shadow-md"
+                className="group relative overflow-hidden bg-[#F5F5F6] text-left transition hover:shadow-md"
               >
-                <div className="aspect-[3/4] w-full overflow-hidden bg-[#F5F5F6]">
+                <div className="aspect-[3/4] w-full overflow-hidden">
                   <img
                     src={item.imageUrl}
                     alt={item.name}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                 </div>
-                <div className="p-2.5">
+                <div className="border border-t-0 border-[#EAEAEC] bg-white px-3 py-2.5">
                   <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#FF3F6C]">
                     {item.department} · {item.occasion}
                   </p>
@@ -557,50 +559,45 @@ function CatalogContent() {
         </div>
 
         {/* Shop by Department & Category */}
-        <div className="border-t border-[#EAEAEC] bg-white/70 px-5 py-4 sm:px-8">
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {[
-              { label: "Men's Edit (12)", dept: "Men" as const, cat: "All" as const },
-              { label: "Women's Edit (10)", dept: "Women" as const, cat: "All" as const },
-              { label: "Footwear (4)", dept: "All" as const, cat: "Footwear" as const },
-              { label: "Accessories (3)", dept: "All" as const, cat: "Accessories" as const },
-            ].map((tile) => {
-              const active = department === tile.dept && category === tile.cat;
-              return (
-                <button
-                  key={tile.label}
-                  type="button"
-                  onClick={() => {
-                    setDepartment(tile.dept);
-                    setCategory(tile.cat);
-                  }}
-                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-extrabold transition ${active
-                    ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
-                    : "border-[#EAEAEC] bg-white text-[#282C3F] hover:border-[#282C3F]/30"
-                    }`}
-                >
-                  <span>{tile.label}</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-                </button>
-              );
-            })}
-          </div>
+        <div className="relative mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {[
+            { label: "Men's Edit (12)", dept: "Men" as const, cat: "All" as const },
+            { label: "Women's Edit (10)", dept: "Women" as const, cat: "All" as const },
+            { label: "Footwear (4)", dept: "All" as const, cat: "Footwear" as const },
+            { label: "Accessories (3)", dept: "All" as const, cat: "Accessories" as const },
+          ].map((tile) => {
+            const active = department === tile.dept && category === tile.cat;
+            return (
+              <button
+                key={tile.label}
+                type="button"
+                onClick={() => {
+                  setDepartment(tile.dept);
+                  setCategory(tile.cat);
+                }}
+                className={`flex items-center justify-between border px-4 py-3 text-left text-xs font-extrabold uppercase tracking-wider transition ${active
+                  ? "border-[#FF3F6C] bg-[#FFF0F4] text-[#FF3F6C]"
+                  : "border-[#EAEAEC] bg-[#FAFAFB] text-[#282C3F] hover:border-[#282C3F]"
+                  }`}
+              >
+                <span>{tile.label}</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+              </button>
+            );
+          })}
         </div>
       </motion.section>
 
-      {/* Honest Catalogue Provenance Banner */}
-      {devPreviewEnabled && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EAEAEC] bg-[#FAFAFB] px-4 py-2.5 text-xs text-[#535766]">
-          <span>
-            <strong className="text-[#282C3F]">
-              Demonstration Catalogue (Independently Sourced):
-            </strong>{" "}
-            {DEV_PREVIEW_CATALOGUE.length} curated Men, Women &amp; Unisex demo
-            items using editorial Unsplash fashion photography (snapshot
-            2026-12-22). Not live Myntra inventory or verified SKU stock.
-          </span>
-        </div>
-      )}
+      {/* Honest Catalogue Provenance Note */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F5F5F6] pb-3 text-[11px] text-[#686B78]">
+        <span>
+          <strong className="text-[#282C3F]">
+            Demonstration Catalogue (Independently Sourced):
+          </strong>{" "}
+          24 curated Men, Women &amp; Unisex demo items using editorial Unsplash
+          photography (snapshot 2026-12-22). Not live Myntra inventory.
+        </span>
+      </div>
 
       {/* Search + Mobile Filter Trigger + Occasion Chips */}
       <section className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

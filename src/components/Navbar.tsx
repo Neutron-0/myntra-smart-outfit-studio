@@ -17,6 +17,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
+import { StudioLogoVector } from "@/components/motion/FashionVectors";
 import { CommandSearch } from "@/components/navigation/CommandSearch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Link000 } from "@/components/ui/skiper-ui/skiper40";
 import {
   Tooltip,
   TooltipContent,
@@ -111,10 +111,10 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#EAEAEC] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-6">
-          {/* Left: Mobile Drawer Trigger + Brand + Mega Menu */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+      <header className="sticky top-0 z-40 border-b border-[#F0F0F2] bg-white shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
+        <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+          {/* Left: Mobile Drawer + Brand Ribbon Logo + Myntra Nav */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger
                 render={
@@ -131,10 +131,10 @@ export function Navbar() {
               <SheetContent side="left" className="w-80 bg-white p-0">
                 <SheetHeader className="border-b border-[#EAEAEC] px-5 py-4 text-left">
                   <SheetTitle className="flex items-center gap-2 text-sm font-extrabold tracking-tight text-[#282C3F]">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF3F6C] text-xs font-extrabold text-white">
-                      M
+                    <StudioLogoVector className="h-7 w-7" />
+                    <span>
+                      MYNTRA <span className="text-[#FF3F6C]">STUDIO</span>
                     </span>
-                    MYNTRA <span className="text-[#FF3F6C]">STUDIO</span>
                   </SheetTitle>
                 </SheetHeader>
                 <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
@@ -142,7 +142,7 @@ export function Navbar() {
                     <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#686B78]">
                       Departments
                     </p>
-                    <div className="mt-2 grid gap-1.5">
+                    <div className="mt-2 grid gap-1">
                       {[
                         { label: "All Catalogue (24)", href: "/" },
                         { label: "Men's Edit (12)", href: "/?department=Men" },
@@ -155,7 +155,7 @@ export function Navbar() {
                           key={item.label}
                           href={item.href}
                           onClick={() => setMobileMenuOpen(false)}
-                          className="rounded-lg px-3 py-2 text-sm font-semibold text-[#282C3F] hover:bg-[#F5F5F6]"
+                          className="rounded-md px-3 py-2 text-sm font-semibold text-[#282C3F] hover:bg-[#F5F5F6]"
                         >
                           {item.label}
                         </Link>
@@ -167,11 +167,11 @@ export function Navbar() {
                     <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#686B78]">
                       Studio &amp; Tools
                     </p>
-                    <div className="mt-2 grid gap-1.5">
+                    <div className="mt-2 grid gap-1">
                       <Link
                         href="/lookbook"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-[#282C3F] hover:bg-[#FFF0F4]"
+                        className="flex items-center justify-between rounded-md px-3 py-2 text-sm font-semibold text-[#282C3F] hover:bg-[#FFF0F4]"
                       >
                         <span>Interactive Lookbook</span>
                         {outfitCount > 0 && (
@@ -183,14 +183,14 @@ export function Navbar() {
                       <Link
                         href="/orders"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="rounded-lg px-3 py-2 text-sm font-semibold text-[#282C3F] hover:bg-[#F5F5F6]"
+                        className="rounded-md px-3 py-2 text-sm font-semibold text-[#282C3F] hover:bg-[#F5F5F6]"
                       >
                         Orders &amp; Fit Feedback
                       </Link>
                       <Link
                         href="/insights"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="rounded-lg px-3 py-2 text-sm font-semibold text-[#282C3F] hover:bg-[#F5F5F6]"
+                        className="rounded-md px-3 py-2 text-sm font-semibold text-[#282C3F] hover:bg-[#F5F5F6]"
                       >
                         Store Insights
                       </Link>
@@ -200,7 +200,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           setStylistOpen(true);
                         }}
-                        className="rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#FF3F6C] hover:bg-[#FFF0F4]"
+                        className="rounded-md px-3 py-2 text-left text-sm font-semibold text-[#FF3F6C] hover:bg-[#FFF0F4]"
                       >
                         Smart Look Recommender
                       </button>
@@ -210,7 +210,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           setFitModalOpen(true);
                         }}
-                        className="rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#03A685] hover:bg-[#E6F7F3]"
+                        className="rounded-md px-3 py-2 text-left text-sm font-semibold text-[#03A685] hover:bg-[#E6F7F3]"
                       >
                         Size &amp; Fit Confidence Advisor
                       </button>
@@ -220,25 +220,29 @@ export function Navbar() {
               </SheetContent>
             </Sheet>
 
-            <Link href="/" className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF3F6C] text-white font-extrabold text-base shadow-xs">
-                M
+            <Link href="/" className="flex items-center gap-2 shrink-0 group">
+              <StudioLogoVector className="h-8 w-8 transition-transform duration-200 group-hover:scale-105" />
+              <div className="flex flex-col leading-none">
+                <span className="text-xs sm:text-sm font-black tracking-tight text-[#282C3F] whitespace-nowrap">
+                  MYNTRA{" "}
+                  <span className="hidden sm:inline text-[#FF3F6C]">STUDIO</span>
+                </span>
+                <span className="hidden sm:block text-[9px] font-bold uppercase tracking-[0.18em] text-[#686B78]">
+                  Outfit &amp; Fit Lab
+                </span>
               </div>
-              <span className="text-xs sm:text-sm font-extrabold tracking-tight text-[#282C3F] whitespace-nowrap">
-                MYNTRA <span className="hidden sm:inline text-[#FF3F6C]">STUDIO</span>
-              </span>
             </Link>
 
-            {/* Desktop Mega Menu Navigation */}
-            <div className="hidden xl:flex items-center gap-1 ml-2">
+            {/* Desktop Mega Menu + Studio Links with Animated Underline */}
+            <div className="hidden xl:flex items-center gap-1 ml-3">
               <NavigationMenu>
-                <NavigationMenuList className="gap-0.5">
+                <NavigationMenuList className="gap-0">
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className="h-9 bg-transparent px-2.5 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:bg-[#F5F5F6] hover:text-[#FF3F6C]">
+                    <NavigationMenuTrigger className="h-[72px] rounded-none bg-transparent px-3 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:bg-transparent hover:text-[#FF3F6C]">
                       Men
                     </NavigationMenuTrigger>
-                    <NavigationMenuContent className="w-[460px] p-4">
-                      <div className="grid grid-cols-2 gap-4">
+                    <NavigationMenuContent className="w-[460px] p-5">
+                      <div className="grid grid-cols-2 gap-5">
                         {MEN_MEGA.map((group) => (
                           <div key={group.heading} className="space-y-2">
                             <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#FF3F6C]">
@@ -249,7 +253,7 @@ export function Navbar() {
                                 <li key={item.label}>
                                   <NavigationMenuLink
                                     render={<Link href={item.href} />}
-                                    className="block rounded-md px-2 py-1.5 text-xs font-semibold text-[#282C3F] hover:bg-[#F5F5F6] hover:text-[#FF3F6C]"
+                                    className="block rounded-sm px-2 py-1.5 text-xs font-medium text-[#282C3F] hover:bg-[#F5F5F6] hover:font-bold hover:text-[#FF3F6C]"
                                   >
                                     {item.label}
                                   </NavigationMenuLink>
@@ -263,11 +267,11 @@ export function Navbar() {
                   </NavigationMenuItem>
 
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className="h-9 bg-transparent px-2.5 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:bg-[#F5F5F6] hover:text-[#FF3F6C]">
+                    <NavigationMenuTrigger className="h-[72px] rounded-none bg-transparent px-3 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:bg-transparent hover:text-[#FF3F6C]">
                       Women
                     </NavigationMenuTrigger>
-                    <NavigationMenuContent className="w-[460px] p-4">
-                      <div className="grid grid-cols-2 gap-4">
+                    <NavigationMenuContent className="w-[460px] p-5">
+                      <div className="grid grid-cols-2 gap-5">
                         {WOMEN_MEGA.map((group) => (
                           <div key={group.heading} className="space-y-2">
                             <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#FF3F6C]">
@@ -278,7 +282,7 @@ export function Navbar() {
                                 <li key={item.label}>
                                   <NavigationMenuLink
                                     render={<Link href={item.href} />}
-                                    className="block rounded-md px-2 py-1.5 text-xs font-semibold text-[#282C3F] hover:bg-[#F5F5F6] hover:text-[#FF3F6C]"
+                                    className="block rounded-sm px-2 py-1.5 text-xs font-medium text-[#282C3F] hover:bg-[#F5F5F6] hover:font-bold hover:text-[#FF3F6C]"
                                   >
                                     {item.label}
                                   </NavigationMenuLink>
@@ -293,86 +297,76 @@ export function Navbar() {
                 </NavigationMenuList>
               </NavigationMenu>
 
-              <span className="mx-1 h-4 w-px bg-[#EAEAEC]" aria-hidden="true" />
-
               <nav
                 aria-label="Studio navigation"
-                className="flex items-center gap-1"
+                className="flex h-[72px] items-center gap-1"
               >
-                <Link000
-                  href="/lookbook"
-                  className={`rounded-md px-2.5 py-1.5 text-xs font-extrabold uppercase tracking-wider whitespace-nowrap ${
-                    pathname === "/lookbook"
-                      ? "bg-[#FFF0F4] text-[#FF3F6C]"
-                      : "text-[#282C3F] hover:text-[#FF3F6C]"
-                  }`}
-                >
-                  <Layers className="mr-1 inline h-3.5 w-3.5" />
-                  Lookbook
-                  {outfitCount > 0 && (
-                    <span className="ml-1.5 rounded-full bg-[#FF3F6C] px-1.5 py-0.5 text-[10px] font-extrabold text-white">
-                      {outfitCount}
-                    </span>
-                  )}
-                </Link000>
-
-                <Link000
-                  href="/orders"
-                  className={`rounded-md px-2.5 py-1.5 text-xs font-extrabold uppercase tracking-wider whitespace-nowrap ${
-                    pathname === "/orders"
-                      ? "bg-[#FFF0F4] text-[#FF3F6C]"
-                      : "text-[#282C3F] hover:text-[#FF3F6C]"
-                  }`}
-                >
-                  Orders
-                </Link000>
-
-                <Link000
-                  href="/insights"
-                  className={`rounded-md px-2.5 py-1.5 text-xs font-extrabold uppercase tracking-wider whitespace-nowrap ${
-                    pathname === "/insights"
-                      ? "bg-[#FFF0F4] text-[#FF3F6C]"
-                      : "text-[#282C3F] hover:text-[#FF3F6C]"
-                  }`}
-                >
-                  Insights
-                </Link000>
+                {[
+                  { href: "/lookbook", label: "Lookbook", badge: outfitCount },
+                  { href: "/orders", label: "Orders", badge: 0 },
+                  { href: "/insights", label: "Insights", badge: 0 },
+                ].map((navItem) => {
+                  const active = pathname === navItem.href;
+                  return (
+                    <Link
+                      key={navItem.href}
+                      href={navItem.href}
+                      className={`relative flex h-full items-center gap-1.5 px-3 text-xs font-extrabold uppercase tracking-wider whitespace-nowrap transition-colors ${
+                        active
+                          ? "text-[#FF3F6C]"
+                          : "text-[#282C3F] hover:text-[#FF3F6C]"
+                      }`}
+                    >
+                      <span>{navItem.label}</span>
+                      {navItem.badge > 0 && (
+                        <span className="rounded-full bg-[#FF3F6C] px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-white">
+                          {navItem.badge}
+                        </span>
+                      )}
+                      {active && (
+                        <motion.span
+                          layoutId="desktop-nav-underline"
+                          transition={MOTION_TRANSITIONS.layout}
+                          className="absolute inset-x-2 bottom-0 h-[3px] bg-[#FF3F6C]"
+                        />
+                      )}
+                    </Link>
+                  );
+                })}
               </nav>
             </div>
           </div>
 
-          {/* Center-Right: Command Search Trigger */}
-          <div className="flex shrink-0 xl:flex-1 justify-end xl:justify-center xl:max-w-xs">
+          {/* Center: Clean Myntra Search Bar */}
+          <div className="flex shrink-0 xl:flex-1 justify-end xl:justify-center xl:max-w-md">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search products and brands"
-              className="flex h-8 w-8 lg:h-9 lg:w-full items-center justify-center lg:justify-between gap-2 rounded-lg border border-[#EAEAEC] bg-[#F5F5F6] lg:px-2.5 text-xs text-[#686B78] transition hover:border-[#D4D5D9] hover:bg-white"
+              className="flex h-9 w-9 lg:h-10 lg:w-full items-center justify-center lg:justify-between gap-2 rounded-sm border border-[#F5F5F6] bg-[#F5F5F6] lg:px-3.5 text-xs text-[#686B78] transition hover:border-[#D4D5D9] hover:bg-white"
             >
-              <span className="flex items-center gap-2 truncate">
-                <Search className="h-3.5 w-3.5 shrink-0 text-[#535766]" />
-                <span className="hidden lg:inline truncate">
-                  Search shirts, kurtas, heels...
+              <span className="flex items-center gap-2.5 truncate">
+                <Search className="h-4 w-4 shrink-0 text-[#535766]" />
+                <span className="hidden lg:inline truncate font-normal">
+                  Search for products, brands and more
                 </span>
               </span>
-              <kbd className="hidden xl:inline-flex items-center rounded border border-[#D4D5D9] bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#686B78]">
+              <kbd className="hidden xl:inline-flex items-center rounded-sm border border-[#EAEAEC] bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#686B78]">
                 ⌘K
               </kbd>
             </button>
           </div>
 
           {/* Right Action Cluster */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Tooltip>
               <TooltipTrigger
                 render={
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    size="sm"
                     onClick={() => setStylistOpen(true)}
                     aria-label="Open Smart Look Recommender"
-                    className="hidden sm:inline-flex rounded-full border-[#FFD1DC] bg-[#FFF5F7] text-[#FF3F6C] hover:bg-[#FFE6EC] hover:text-[#FF3F6C]"
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-sm border border-[#FF3F6C]/30 bg-[#FFF5F7] px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#FF3F6C] transition hover:bg-[#FFE6EC]"
                   />
                 }
               >
@@ -385,20 +379,18 @@ export function Navbar() {
             <Tooltip>
               <TooltipTrigger
                 render={
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    size="sm"
                     onClick={() => setFitModalOpen(true)}
                     aria-label={
                       fitProfile
                         ? `Edit fit profile, recommended size ${fitProfile.recommendedSize ?? "M"}`
                         : "Open Size Advisor"
                     }
-                    className={`rounded-full ${
+                    className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider transition ${
                       fitProfile
-                        ? "border-[#03A685]/40 bg-[#E6F7F3] text-[#03A685] hover:bg-[#D5F3EC] hover:text-[#03A685]"
-                        : "border-[#D4D5D9] bg-white text-[#282C3F]"
+                        ? "border-[#03A685]/40 bg-[#E6F7F3] text-[#03A685] hover:bg-[#D5F3EC]"
+                        : "border-[#D4D5D9] bg-white text-[#282C3F] hover:border-[#282C3F]"
                     }`}
                   />
                 }
@@ -411,76 +403,65 @@ export function Navbar() {
               <TooltipContent>Size &amp; Fit Confidence Profile</TooltipContent>
             </Tooltip>
 
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setAuthModalOpen(true)}
-                    aria-label={
-                      user
-                        ? "Account profile"
-                        : authConfigured
-                        ? "Sign in"
-                        : "Guest demo mode info"
-                    }
-                    className="rounded-full border-[#EAEAEC] px-2.5 text-[#282C3F]"
-                  />
-                }
-              >
-                <User className="h-3.5 w-3.5" />
-                <span className="hidden 2xl:inline">
-                  {user
-                    ? user.displayName || "Account"
-                    : authConfigured
-                    ? "Sign In"
-                    : "Guest Demo"}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>
-                {authConfigured ? "Account & Profile" : "Guest Demo Mode Active"}
-              </TooltipContent>
-            </Tooltip>
-
-            <Button
+            <button
               type="button"
-              variant="outline"
-              size="icon-sm"
+              onClick={() => setAuthModalOpen(true)}
+              aria-label={
+                user
+                  ? "Account profile"
+                  : authConfigured
+                  ? "Sign in"
+                  : "Guest demo mode info"
+              }
+              className="flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 text-[#282C3F] transition hover:text-[#FF3F6C]"
+            >
+              <User className="h-4 w-4" />
+              <span className="hidden md:block text-[10px] font-bold">
+                {user
+                  ? user.displayName?.split(" ")[0] || "Profile"
+                  : authConfigured
+                  ? "Profile"
+                  : "Guest"}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setWishlistOpen(true)}
               aria-label={`Open wishlist (${wishlist.length} items)`}
-              className="relative rounded-full border-[#EAEAEC] text-[#282C3F]"
+              className="relative flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 text-[#282C3F] transition hover:text-[#FF3F6C]"
             >
-              <Heart className="h-3.5 w-3.5" />
+              <Heart className="h-4 w-4" />
+              <span className="hidden md:block text-[10px] font-bold">
+                Wishlist
+              </span>
               {wishlist.length > 0 && (
-                <span className="absolute -right-1 -top-1 rounded-full bg-[#FF3F6C] px-1.5 text-[10px] font-extrabold text-white tabular-nums">
+                <span className="absolute right-0 top-0 rounded-full bg-[#FF3F6C] px-1.5 text-[9px] font-extrabold text-white tabular-nums">
                   {wishlist.length}
                 </span>
               )}
-            </Button>
+            </button>
 
-            <Button
+            <button
               type="button"
-              size="sm"
               onClick={() => setCartOpen(true)}
               aria-label={`Open shopping bag (${cartCount} items)`}
-              className="rounded-full bg-[#282C3F] text-white hover:bg-[#3E4152]"
+              className="relative flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 text-[#282C3F] transition hover:text-[#FF3F6C]"
             >
-              <ShoppingBag className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Bag</span>
+              <ShoppingBag className="h-4 w-4" />
+              <span className="hidden md:block text-[10px] font-bold">Bag</span>
               {cartCount > 0 && (
                 <motion.span
                   key={cartCount}
                   initial={{ scale: 0.75 }}
                   animate={{ scale: 1 }}
                   transition={MOTION_TRANSITIONS.snappySpring}
-                  className="rounded-full bg-[#FF3F6C] px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums"
+                  className="absolute right-0 top-0 rounded-full bg-[#FF3F6C] px-1.5 text-[9px] font-extrabold text-white tabular-nums"
                 >
                   {cartCount}
                 </motion.span>
               )}
-            </Button>
+            </button>
           </div>
         </div>
       </header>
@@ -517,7 +498,7 @@ export function Navbar() {
               key={item.href}
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              className={`relative flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 text-[10px] font-bold transition ${
+              className={`relative flex flex-col items-center gap-0.5 rounded-md px-3 py-1 text-[10px] font-bold transition ${
                 item.active ? "text-[#FF3F6C]" : "text-[#535766]"
               }`}
             >
@@ -525,7 +506,7 @@ export function Navbar() {
                 <motion.span
                   layoutId="mobile-nav-pill"
                   transition={MOTION_TRANSITIONS.layout}
-                  className="absolute inset-0 -z-10 rounded-lg bg-[#FFF0F4]"
+                  className="absolute inset-0 -z-10 rounded-md bg-[#FFF0F4]"
                 />
               )}
               <Icon className="h-4 w-4" />
@@ -536,7 +517,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setFitModalOpen(true)}
-          className="flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 text-[10px] font-bold text-[#03A685]"
+          className="flex flex-col items-center gap-0.5 rounded-md px-3 py-1 text-[10px] font-bold text-[#03A685]"
         >
           <Ruler className="h-4 w-4" />
           <span>{fitProfile ? `Fit ${fitProfile.recommendedSize}` : "Fit"}</span>

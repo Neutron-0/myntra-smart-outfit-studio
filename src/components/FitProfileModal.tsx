@@ -2,7 +2,8 @@
 
 import React, { useEffect, useId, useState } from "react";
 import { motion } from "motion/react";
-import { CheckCircle2, Ruler } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
+import { FitTapeVector } from "@/components/motion/FashionVectors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -95,8 +96,8 @@ export function FitProfileModal() {
       <DialogContent className="max-h-[90dvh] w-full max-w-lg sm:max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
         <DialogHeader className="border-b border-[#EAEAEC] pb-4 text-left">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF0F4] text-[#FF3F6C]">
-              <Ruler className="h-5 w-5" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F4FBF9]">
+              <FitTapeVector className="h-9 w-9" />
             </div>
             <div>
               <DialogTitle className="text-lg font-extrabold text-[#282C3F]">

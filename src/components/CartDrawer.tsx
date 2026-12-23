@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertCircle,
-  CheckCircle2,
   ExternalLink,
   MapPin,
   Minus,
@@ -16,6 +15,7 @@ import {
   Truck,
 } from "lucide-react";
 import { AnimatedValue } from "@/components/motion/MotionPrimitives";
+import { ConfirmedSealVector } from "@/components/motion/FashionVectors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -296,7 +296,7 @@ export function CartDrawer() {
               animate={{ opacity: 1, scale: 1 }}
               className="space-y-4 rounded-2xl border border-[#03A685]/30 bg-[#E6F7F3] p-5 text-center"
             >
-              <CheckCircle2 className="mx-auto h-11 w-11 text-[#03A685]" />
+              <ConfirmedSealVector className="mx-auto h-12 w-12" />
               <div>
                 <h2 className="text-lg font-extrabold text-[#282C3F]">
                   Stock Reserved — Complete Payment on Myntra
