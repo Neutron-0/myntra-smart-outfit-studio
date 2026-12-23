@@ -69,8 +69,9 @@ export function ProductCard({
   return (
     <motion.article
       layout="position"
+      whileHover={{ y: -2 }}
       transition={MOTION_TRANSITIONS.standard}
-      className="group flex h-full flex-col bg-white transition-shadow duration-200 hover:shadow-[0_2px_16px_4px_rgba(40,44,63,0.07)]"
+      className="group flex h-full flex-col bg-white transition-shadow duration-300 ease-out hover:shadow-[0_4px_20px_rgba(40,44,63,0.08)]"
     >
       {/* Clean Unobstructed 3:4 Fashion Photography */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F5F5F6]">

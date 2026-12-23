@@ -12,7 +12,6 @@ import {
   Layers,
   Ruler,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
@@ -517,7 +516,7 @@ function CatalogContent() {
                 onClick={() => setStylistOpen(true)}
                 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#535766] hover:text-[#FF3F6C]"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <SlidersHorizontal className="h-3.5 w-3.5" />
                 Look Finder
               </button>
             </div>

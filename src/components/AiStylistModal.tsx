@@ -3,7 +3,7 @@
 import React, { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { AlertTriangle, ShoppingBag, Sparkles, Wand2 } from "lucide-react";
+import { AlertTriangle, Layers, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -139,7 +139,7 @@ export function AiStylistModal() {
         <DialogHeader className="border-b border-[#EAEAEC] px-5 py-4 sm:px-6 text-left">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F4] text-[#FF3F6C]">
-              <Sparkles className="h-5 w-5" />
+              <Layers className="h-5 w-5" />
             </div>
             <div>
               <DialogTitle className="text-base font-extrabold text-[#282C3F]">
@@ -192,7 +192,7 @@ export function AiStylistModal() {
                 type="submit"
                 className="shrink-0 bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
               >
-                <Wand2 className="h-4 w-4" />
+                <SlidersHorizontal className="h-4 w-4" />
                 Find Looks
               </Button>
             </div>

@@ -14,7 +14,6 @@ import {
   Ruler,
   Search,
   ShoppingBag,
-  Sparkles,
   User,
 } from "lucide-react";
 import { MyntraStudioLockup } from "@/components/motion/FashionVectors";
@@ -342,27 +341,8 @@ export function Navbar() {
             </button>
           </div>
 
-          {/* Right Action Cluster — Myntra Vertical Icon + Label */}
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    onClick={() => setStylistOpen(true)}
-                    aria-label="Open Smart Look Recommender"
-                    className="hidden sm:flex flex-col items-center justify-center gap-0.5 px-1 py-1 text-[#282C3F] transition hover:text-[#FF3F6C]"
-                  />
-                }
-              >
-                <Sparkles className="h-[18px] w-[18px]" strokeWidth={1.75} />
-                <span className="hidden lg:block text-[11px] font-bold">
-                  Stylist
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>Smart Look Recommender</TooltipContent>
-            </Tooltip>
-
+          {/* Right Action Cluster — Clean Myntra Vertical Icon + Label */}
+          <div className="flex items-center gap-3 sm:gap-5 shrink-0">
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -374,7 +354,7 @@ export function Navbar() {
                         ? `Edit fit profile, recommended size ${fitProfile.recommendedSize ?? "M"}`
                         : "Open Size Advisor"
                     }
-                    className={`relative flex flex-col items-center justify-center gap-0.5 px-1 py-1 transition ${
+                    className={`hidden sm:flex relative flex-col items-center justify-center gap-0.5 px-1 py-1 transition ${
                       fitProfile
                         ? "text-[#FF3F6C]"
                         : "text-[#282C3F] hover:text-[#FF3F6C]"
@@ -382,7 +362,7 @@ export function Navbar() {
                   />
                 }
               >
-                <Ruler className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                <Ruler className="h-[18px] w-[18px]" strokeWidth={1.5} />
                 <span className="text-[11px] font-bold">
                   {fitProfile ? `Fit: ${fitProfile.recommendedSize ?? "M"}` : "Fit"}
                 </span>
