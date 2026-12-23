@@ -354,15 +354,15 @@ export function ProductDetailModal({
 
                 <TabsContent value="fit" className="mt-3 space-y-4">
                   {!liveProduct.sizes.includes("Free Size") && (
-                    <div className="rounded-xl border border-[#03A685]/30 bg-[#F4FBF9] p-3.5 space-y-3">
+                    <div className="rounded-sm border border-[#EAEAEC] bg-[#FAFAFB] p-3.5 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="flex items-center gap-1.5 text-xs font-extrabold text-[#282C3F]">
-                          <Ruler className="h-4 w-4 text-[#03A685]" />
+                          <Ruler className="h-4 w-4 text-[#FF3F6C]" />
                           Size &amp; Fit Confidence
                         </span>
                         {advice && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#03A685] px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-white">
-                            <ShieldCheck className="h-3.5 w-3.5" />
+                          <span className="inline-flex items-center gap-1 rounded-xs border border-[#D4D5D9] bg-white px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-[#282C3F]">
+                            <ShieldCheck className="h-3.5 w-3.5 text-[#14958F]" />
                             {advice.recommendedSize} · {advice.confidencePct}% (
                             {advice.evidenceLevel} evidence)
                           </span>
@@ -501,7 +501,7 @@ export function ProductDetailModal({
                               </span>
                             )}
                             {isRec && !isOos && (
-                              <span className="absolute -top-2 right-1 rounded bg-[#03A685] px-1 text-[9px] font-extrabold text-white">
+                              <span className="absolute -top-2 right-1 rounded-xs bg-[#282C3F] px-1 text-[9px] font-extrabold text-white">
                                 BEST
                               </span>
                             )}

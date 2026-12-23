@@ -210,7 +210,7 @@ export function Navbar() {
                           setMobileMenuOpen(false);
                           setFitModalOpen(true);
                         }}
-                        className="rounded-md px-3 py-2 text-left text-sm font-semibold text-[#03A685] hover:bg-[#E6F7F3]"
+                        className="rounded-md px-3 py-2 text-left text-sm font-semibold text-[#282C3F] hover:bg-[#F5F5F6]"
                       >
                         Size &amp; Fit Confidence Advisor
                       </button>
@@ -357,8 +357,8 @@ export function Navbar() {
             </button>
           </div>
 
-          {/* Right Action Cluster */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          {/* Right Action Cluster — Myntra Vertical Icon + Label Style */}
+          <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -366,12 +366,14 @@ export function Navbar() {
                     type="button"
                     onClick={() => setStylistOpen(true)}
                     aria-label="Open Smart Look Recommender"
-                    className="hidden sm:inline-flex items-center gap-1.5 rounded-sm border border-[#FF3F6C]/30 bg-[#FFF5F7] px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#FF3F6C] transition hover:bg-[#FFE6EC]"
+                    className="hidden sm:flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 text-[#282C3F] transition hover:text-[#FF3F6C]"
                   />
                 }
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">Recommender</span>
+                <Sparkles className="h-4 w-4" />
+                <span className="hidden lg:block text-[10px] font-bold">
+                  Stylist
+                </span>
               </TooltipTrigger>
               <TooltipContent>Smart Look Recommender</TooltipContent>
             </Tooltip>
@@ -387,16 +389,16 @@ export function Navbar() {
                         ? `Edit fit profile, recommended size ${fitProfile.recommendedSize ?? "M"}`
                         : "Open Size Advisor"
                     }
-                    className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider transition ${
+                    className={`flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 transition ${
                       fitProfile
-                        ? "border-[#03A685]/40 bg-[#E6F7F3] text-[#03A685] hover:bg-[#D5F3EC]"
-                        : "border-[#D4D5D9] bg-white text-[#282C3F] hover:border-[#282C3F]"
+                        ? "text-[#FF3F6C]"
+                        : "text-[#282C3F] hover:text-[#FF3F6C]"
                     }`}
                   />
                 }
               >
-                <Ruler className="h-3.5 w-3.5" />
-                <span>
+                <Ruler className="h-4 w-4" />
+                <span className="text-[10px] font-bold">
                   {fitProfile ? `Fit: ${fitProfile.recommendedSize ?? "M"}` : "Fit"}
                 </span>
               </TooltipTrigger>
@@ -517,7 +519,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setFitModalOpen(true)}
-          className="flex flex-col items-center gap-0.5 rounded-md px-3 py-1 text-[10px] font-bold text-[#03A685]"
+          className="flex flex-col items-center gap-0.5 rounded-md px-3 py-1 text-[10px] font-bold text-[#282C3F]"
         >
           <Ruler className="h-4 w-4" />
           <span>{fitProfile ? `Fit ${fitProfile.recommendedSize}` : "Fit"}</span>

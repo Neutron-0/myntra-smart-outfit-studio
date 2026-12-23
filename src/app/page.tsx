@@ -388,9 +388,9 @@ function CatalogContent() {
               key={fit}
               type="button"
               onClick={() => setGarmentFit(fit)}
-              className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition ${
+              className={`rounded-xs border px-2.5 py-1 text-xs font-semibold transition ${
                 garmentFit === fit
-                  ? "border-[#03A685] bg-[#E6F7F3] text-[#03A685]"
+                  ? "border-[#282C3F] bg-[#282C3F] text-white"
                   : "border-[#EAEAEC] text-[#535766] hover:border-[#282C3F]"
               }`}
             >
@@ -493,37 +493,38 @@ function CatalogContent() {
               and garment-measured size confidence.
             </p>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <Button
-                type="button"
-                size="lg"
-                onClick={() => setFitModalOpen(true)}
-                className="rounded-sm bg-[#03A685] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#028D71]"
-              >
-                <Ruler className="h-4 w-4" />
-                {fitProfile
-                  ? `Fit Profile: ${fitProfile.recommendedSize} (${fitProfile.preferredFit})`
-                  : "Set Fit Profile"}
-              </Button>
-
+            <div className="flex flex-wrap gap-3 pt-1">
               <Button
                 size="lg"
-                variant="outline"
                 nativeButton={false}
                 render={<Link href="/lookbook" />}
-                className="rounded-sm border-[#282C3F] bg-white text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:bg-[#F5F5F6]"
+                className="rounded-xs bg-[#FF3F6C] px-6 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
               >
-                <Layers className="h-4 w-4 text-[#FF3F6C]" />
+                <Layers className="h-4 w-4" />
                 Open Lookbook
               </Button>
 
               <Button
                 type="button"
                 size="lg"
-                onClick={() => setStylistOpen(true)}
-                className="rounded-sm bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
+                variant="outline"
+                onClick={() => setFitModalOpen(true)}
+                className="rounded-xs border-[#D4D5D9] bg-white px-5 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:border-[#282C3F] hover:bg-[#FAFAFB]"
               >
-                <Sparkles className="h-4 w-4" />
+                <Ruler className="h-4 w-4 text-[#535766]" />
+                {fitProfile
+                  ? `Fit Profile: ${fitProfile.recommendedSize} (${fitProfile.preferredFit})`
+                  : "Set Fit Profile"}
+              </Button>
+
+              <Button
+                type="button"
+                size="lg"
+                variant="outline"
+                onClick={() => setStylistOpen(true)}
+                className="rounded-xs border-[#D4D5D9] bg-white px-5 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:border-[#282C3F] hover:bg-[#FAFAFB]"
+              >
+                <Sparkles className="h-4 w-4 text-[#FF3F6C]" />
                 Look Recommender
               </Button>
             </div>

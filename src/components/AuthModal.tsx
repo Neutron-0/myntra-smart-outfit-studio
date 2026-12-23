@@ -115,9 +115,9 @@ export function AuthModal() {
 
         {!authConfigured ? (
           <div className="mt-2 space-y-4">
-            <div className="rounded-xl border border-[#03A685]/30 bg-[#F4FBF9] p-4 text-xs text-[#282C3F] space-y-2">
-              <div className="flex items-center gap-2 font-extrabold text-[#03A685]">
-                <User className="h-4 w-4 shrink-0" />
+            <div className="rounded-sm border border-[#EAEAEC] bg-[#FAFAFB] p-4 text-xs text-[#282C3F] space-y-2">
+              <div className="flex items-center gap-2 font-extrabold text-[#282C3F]">
+                <User className="h-4 w-4 shrink-0 text-[#FF3F6C]" />
                 <span>Guest Demo Mode Active</span>
               </div>
               <p className="text-[#535766] leading-relaxed">
@@ -138,7 +138,7 @@ export function AuthModal() {
                   setAuthModalOpen(false);
                   setFitModalOpen(true);
                 }}
-                className="flex-1 bg-[#03A685] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#028D71]"
+                className="flex-1 rounded-xs bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
               >
                 Open Fit Profile
               </Button>
@@ -146,7 +146,7 @@ export function AuthModal() {
                 type="button"
                 variant="outline"
                 onClick={() => setAuthModalOpen(false)}
-                className="flex-1 border-[#D4D5D9] text-xs font-extrabold uppercase tracking-wider text-[#282C3F]"
+                className="flex-1 rounded-xs border-[#D4D5D9] text-xs font-extrabold uppercase tracking-wider text-[#282C3F]"
               >
                 Continue Browsing
               </Button>

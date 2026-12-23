@@ -400,7 +400,7 @@ function LookbookContent() {
                 Compatibility Breakdown
               </p>
               {!compatibility.insufficientData && compatibility.overallScore !== null && (
-                <span className="text-xs font-extrabold tabular-nums text-[#03A685]">
+                <span className="text-xs font-extrabold tabular-nums text-[#282C3F]">
                   {compatibility.overallScore}/100
                 </span>
               )}
@@ -408,7 +408,7 @@ function LookbookContent() {
             {!compatibility.insufficientData && compatibility.overallScore !== null && (
               <Progress
                 value={compatibility.overallScore}
-                className="h-1.5 bg-[#E6F7F3] **:data-[slot=progress-indicator]:bg-[#03A685]"
+                className="h-1.5 bg-[#F5F5F6] **:data-[slot=progress-indicator]:bg-[#FF3F6C]"
               />
             )}
             <p className="text-xs text-[#535766] leading-relaxed">

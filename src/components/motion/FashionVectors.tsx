@@ -62,8 +62,8 @@ export function AtelierThreadVector({ className = "" }: { className?: string }) 
       />
       <motion.path
         d="M-10 165 C 120 75, 240 210, 360 105 C 460 20, 540 120, 620 45"
-        stroke="#03A685"
-        strokeOpacity="0.16"
+        stroke="#282C3F"
+        strokeOpacity="0.10"
         strokeWidth="1.25"
         initial={{ pathLength: 0, opacity: 0 }}
         animate={{ pathLength: 1, opacity: 1 }}
@@ -87,7 +87,7 @@ export function FitTapeVector({ className = "h-10 w-10" }: { className?: string 
     >
       <motion.path
         d="M15 11L10 16V22L14 21V37H34V21L38 22V16L33 11L28 13C25.5 14 22.5 14 20 13L15 11Z"
-        stroke="#03A685"
+        stroke="#282C3F"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -108,7 +108,7 @@ export function FitTapeVector({ className = "h-10 w-10" }: { className?: string 
         cx="24"
         cy="24"
         r="2.5"
-        fill="#03A685"
+        fill="#FF3F6C"
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={MOTION_TRANSITIONS.gentleSpring}

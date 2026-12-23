@@ -115,10 +115,10 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
           />
         </motion.button>
 
-        {/* Fit Confidence Badge (only when Fit Profile is active) */}
+        {/* Fit Confidence Badge (Myntra-style clean white pill, only when Fit Profile is active) */}
         {fitAdvice && (
-          <div className="pointer-events-none absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-sm bg-white/95 px-2 py-1 text-[10px] font-extrabold tabular-nums text-[#03A685] shadow-xs backdrop-blur-xs">
-            <ShieldCheck className="h-3 w-3 shrink-0" />
+          <div className="pointer-events-none absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-xs bg-white/95 px-2 py-0.5 text-[10px] font-bold tabular-nums text-[#282C3F] shadow-xs backdrop-blur-xs">
+            <ShieldCheck className="h-3 w-3 shrink-0 text-[#14958F]" />
             <span>
               {fitAdvice.recommendedSize} · {fitAdvice.confidencePct}% Fit
             </span>

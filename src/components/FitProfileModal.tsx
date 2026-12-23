@@ -96,7 +96,7 @@ export function FitProfileModal() {
       <DialogContent className="max-h-[90dvh] w-full max-w-lg sm:max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
         <DialogHeader className="border-b border-[#EAEAEC] pb-4 text-left">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F4FBF9]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-sm bg-[#F5F5F6]">
               <FitTapeVector className="h-9 w-9" />
             </div>
             <div>
@@ -198,16 +198,16 @@ export function FitProfileModal() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={MOTION_TRANSITIONS.standard}
-            className="mt-2 rounded-xl border border-[#03A685]/30 bg-[#E6F7F3]/60 p-4"
+            className="mt-2 rounded-sm border border-[#EAEAEC] bg-[#FAFAFB] p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-[#03A685]" />
+                <CheckCircle2 className="h-5 w-5 text-[#14958F]" />
                 <span className="text-sm font-extrabold text-[#282C3F]">
                   Recommended Size: {result.recommendedSize}
                 </span>
               </div>
-              <Badge className="rounded-full bg-[#03A685] px-2.5 py-1 text-xs font-extrabold tabular-nums text-white">
+              <Badge className="rounded-xs border border-[#D4D5D9] bg-white px-2.5 py-1 text-xs font-extrabold tabular-nums text-[#282C3F]">
                 {result.confidencePct}% · {result.evidenceLevel} evidence
               </Badge>
             </div>
@@ -222,16 +222,16 @@ export function FitProfileModal() {
               {result.sizeBreakdown.map((item) => (
                 <div
                   key={item.size}
-                  className={`rounded-lg border p-2 text-center ${
+                  className={`rounded-xs border p-2 text-center ${
                     item.size === result.recommendedSize
-                      ? "border-[#03A685] bg-white shadow-xs"
+                      ? "border-[#282C3F] bg-white shadow-xs"
                       : "border-[#EAEAEC] bg-white/70"
                   }`}
                 >
                   <div className="text-xs font-extrabold text-[#282C3F]">
                     {item.size}
                   </div>
-                  <div className="text-[11px] font-bold tabular-nums text-[#03A685]">
+                  <div className="text-[11px] font-bold tabular-nums text-[#14958F]">
                     {item.confidencePct}%
                   </div>
                   <div className="text-[10px] text-[#686B78]">{item.label}</div>
