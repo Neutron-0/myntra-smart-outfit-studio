@@ -77,9 +77,10 @@ export function Footer() {
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#282C3F]">
               Catalogue Provenance
             </h2>
-            <MyntraRibbonBar className="h-[3px] w-16" />
+            <MyntraRibbonBar className="h-[2px] w-16" />
             <p className="text-xs leading-relaxed text-[#686B78]">
-              Independent hackathon prototype. Bundled 24-item demonstration
+              Independent hackathon prototype inspired by Myntra&apos;s
+              fashion-commerce experience. Bundled 24-item demonstration
               catalogue with editorial Unsplash photography (not live Myntra
               SKU inventory).
             </p>
@@ -87,7 +88,10 @@ export function Footer() {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E9E9ED] pt-5 text-[11px] text-[#7E818C]">
-          <span>Myntra Smart Outfit Builder &amp; Size-Confidence Storefront</span>
+          <span>
+            Myntra Studio — Independent Hackathon Prototype (Not an Official
+            Myntra Service)
+          </span>
           <span>Snapshot 2026-12-22</span>
         </div>
       </div>
