@@ -369,7 +369,7 @@ export function ProductDetailModal({
                         )}
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2">
+                      <div className="grid grid-cols-3 gap-2.5 items-end">
                         <div>
                           <Label
                             htmlFor={heightId}
@@ -382,7 +382,7 @@ export function ProductDetailModal({
                             type="number"
                             value={heightCm}
                             onChange={(e) => setHeightCm(Number(e.target.value))}
-                            className="mt-1 h-8 bg-white px-2 text-xs font-semibold tabular-nums"
+                            className="mt-1 h-9 bg-white px-2.5 text-xs font-semibold tabular-nums"
                           />
                         </div>
                         <div>
@@ -397,7 +397,7 @@ export function ProductDetailModal({
                             type="number"
                             value={weightKg}
                             onChange={(e) => setWeightKg(Number(e.target.value))}
-                            className="mt-1 h-8 bg-white px-2 text-xs font-semibold tabular-nums"
+                            className="mt-1 h-9 bg-white px-2.5 text-xs font-semibold tabular-nums"
                           />
                         </div>
                         <div>
@@ -413,7 +413,7 @@ export function ProductDetailModal({
                             onChange={(e) =>
                               setPreferredFit(e.target.value as PreferredFit)
                             }
-                            className="mt-1 h-8 w-full rounded-md border border-[#D4D5D9] bg-white px-2 text-xs font-semibold"
+                            className="mt-1 h-9 w-full rounded-md border border-[#D4D5D9] bg-white px-2.5 text-xs font-semibold text-[#282C3F]"
                           >
                             <option value="Slim">Slim</option>
                             <option value="Regular">Regular</option>
@@ -422,14 +422,16 @@ export function ProductDetailModal({
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={recalculate}
-                        disabled={loadingAdvice}
-                        className="text-[11px] font-extrabold text-[#FF3F6C] hover:underline"
-                      >
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={recalculate}
+                          disabled={loadingAdvice}
+                          className="rounded-xs border border-[#FF3F6C]/30 bg-white px-3 py-1 text-[11px] font-extrabold text-[#FF3F6C] transition hover:bg-[#FFF0F4]"
+                        >
                         {loadingAdvice ? "Calculating..." : "Recalculate Fit →"}
                       </button>
+                      </div>
 
                       {advice?.rationale && (
                         <p className="text-[11px] text-[#535766]">

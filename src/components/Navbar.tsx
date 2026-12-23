@@ -17,7 +17,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
-import { StudioLogoVector } from "@/components/motion/FashionVectors";
+import { MyntraStudioLockup } from "@/components/motion/FashionVectors";
 import { CommandSearch } from "@/components/navigation/CommandSearch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -112,8 +112,8 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 bg-white shadow-[0_4px_12px_0_rgba(0,0,0,0.05)]">
-        <div className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
-          {/* Left: Mobile Drawer + 4-Color Myntra M + Department Mega Menu */}
+        <div className="mx-auto flex h-16 xl:h-20 max-w-[1400px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+          {/* Left: Mobile Drawer + Myntra Studio Brand Lockup + Department Mega Menu */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-4">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger
@@ -131,8 +131,7 @@ export function Navbar() {
               <SheetContent side="left" className="w-80 bg-white p-0">
                 <SheetHeader className="border-b border-[#E9E9ED] px-5 py-4 text-left">
                   <SheetTitle className="flex items-center gap-2.5 text-sm font-extrabold tracking-tight text-[#282C3F]">
-                    <StudioLogoVector className="h-7 w-9" />
-                    <span>MYNTRA</span>
+                    <MyntraStudioLockup />
                   </SheetTitle>
                 </SheetHeader>
                 <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
@@ -219,7 +218,7 @@ export function Navbar() {
             </Sheet>
 
             <Link href="/" className="flex items-center gap-2 shrink-0 group" aria-label="Myntra Studio Home">
-              <StudioLogoVector className="h-8 w-10 transition-transform duration-200 group-hover:scale-105" />
+              <MyntraStudioLockup className="transition-opacity duration-150 group-hover:opacity-90" />
             </Link>
 
             {/* Desktop Myntra Category & Studio Bar */}
@@ -227,7 +226,7 @@ export function Navbar() {
               <NavigationMenu>
                 <NavigationMenuList className="gap-0">
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className="h-[76px] rounded-none border-b-[3px] border-transparent bg-transparent px-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#282C3F] hover:border-[#EE5F73] hover:bg-transparent hover:text-[#282C3F]">
+                    <NavigationMenuTrigger className="h-20 rounded-none border-b-[3px] border-transparent bg-transparent px-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#282C3F] hover:border-[#EE5F73] hover:bg-transparent hover:text-[#282C3F]">
                       Men
                     </NavigationMenuTrigger>
                     <NavigationMenuContent className="w-[480px] p-5">
@@ -256,7 +255,7 @@ export function Navbar() {
                   </NavigationMenuItem>
 
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className="h-[76px] rounded-none border-b-[3px] border-transparent bg-transparent px-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#282C3F] hover:border-[#FB56C1] hover:bg-transparent hover:text-[#282C3F]">
+                    <NavigationMenuTrigger className="h-20 rounded-none border-b-[3px] border-transparent bg-transparent px-3.5 text-[13px] font-bold uppercase tracking-[0.04em] text-[#282C3F] hover:border-[#FB56C1] hover:bg-transparent hover:text-[#282C3F]">
                       Women
                     </NavigationMenuTrigger>
                     <NavigationMenuContent className="w-[480px] p-5">
@@ -288,11 +287,11 @@ export function Navbar() {
 
               <nav
                 aria-label="Studio navigation"
-                className="flex h-[76px] items-center"
+                className="flex h-20 items-center"
               >
                 {[
                   { href: "/?department=Unisex", label: "Unisex", accent: "#F26A10", badge: 0, isNew: false },
-                  { href: "/lookbook", label: "Studio", accent: "#FF3F6C", badge: outfitCount, isNew: true },
+                  { href: "/lookbook", label: "Lookbook", accent: "#FF3F6C", badge: outfitCount, isNew: true },
                   { href: "/orders", label: "Orders", accent: "#FF3F6C", badge: 0, isNew: false },
                   { href: "/insights", label: "Insights", accent: "#FF3F6C", badge: 0, isNew: false },
                 ].map((navItem) => {

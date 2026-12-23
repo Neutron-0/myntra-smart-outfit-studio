@@ -5,49 +5,35 @@ import { motion } from "motion/react";
 import { MOTION_TRANSITIONS } from "@/lib/motion/presets";
 
 /**
- * Authentic 4-color folded-ribbon M brand mark inspired by Myntra's multi-color identity
- * (Coral Orange #F16565, Warm Amber #FD9F28, Magenta Pink #FF3F6C, Deep Crimson #E72744).
+ * Official Myntra brand mark extracted from MyntraWebSprite_27_01_2021.png (52x36).
  */
-export function StudioLogoVector({ className = "h-9 w-11" }: { className?: string }) {
+export function MyntraStudioLockup({
+  compact = false,
+  className = "",
+}: {
+  compact?: boolean;
+  className?: string;
+}) {
   return (
-    <svg
-      viewBox="0 0 48 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      {/* Left outer fold — Coral / Tangerine */}
-      <path
-        d="M4 30.5L11.8 6.8C12.6 4.4 15.8 4.2 16.9 6.5L21.5 16.5L15.4 26.8L11.2 17.5L8.6 30.5H4Z"
-        fill="#F16565"
+    <span className={`inline-flex items-center gap-2 select-none ${className}`}>
+      <img
+        src="/myntra-logo.png"
+        alt="Myntra"
+        width={52}
+        height={36}
+        className={compact ? "h-7 w-auto object-contain" : "h-9 w-[52px] object-contain"}
       />
-      {/* Left inner fold — Warm Amber Gold */}
-      <path
-        d="M15.4 26.8L21.5 16.5L24.5 23.2L19.6 30.5H13.8L15.4 26.8Z"
-        fill="#FD9F28"
-      />
-      {/* Right inner fold — Myntra Magenta Pink */}
-      <path
-        d="M32.6 26.8L26.5 16.5L21.5 26.8L24.5 30.5H30.4L32.6 26.8Z"
-        fill="#FF3F6C"
-      />
-      {/* Right outer fold — Deep Crimson */}
-      <path
-        d="M44 30.5L36.2 6.8C35.4 4.4 32.2 4.2 31.1 6.5L24 21.8L29.6 29.8L36.8 17.5L39.4 30.5H44Z"
-        fill="#E72744"
-      />
-    </svg>
+    </span>
   );
 }
 
 /**
- * 4-color Myntra ribbon accent bar for editorial campaign sections.
+ * Subtle hairline divider matching Myntra editorial sections.
  */
-export function MyntraRibbonBar({ className = "h-[3px] w-24" }: { className?: string }) {
+export function MyntraRibbonBar({ className = "h-px w-16" }: { className?: string }) {
   return (
     <div
-      className={`rounded-full bg-gradient-to-r from-[#F26A10] via-[#FD9F28] via-50% to-[#FF3F6C] ${className}`}
+      className={`bg-[#EAEAEC] ${className}`}
       aria-hidden="true"
     />
   );
