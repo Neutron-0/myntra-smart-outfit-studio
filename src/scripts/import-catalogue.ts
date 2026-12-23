@@ -31,11 +31,52 @@ async function main() {
     process.exit(1);
   }
 
+  const normalized = raw.map((item) => {
+    if (
+      item &&
+      typeof item === "object" &&
+      !("source" in item) &&
+      !("images" in item) &&
+      "imageUrl" in item
+    ) {
+      const rec = item as Record<string, unknown>;
+      const licence =
+        typeof rec.licenceInfo === "string"
+          ? rec.licenceInfo
+          : "Unsplash License (Demo Fixture)";
+      return {
+        ...rec,
+        source: {
+          provider:
+            typeof rec.sourceProvider === "string"
+              ? rec.sourceProvider
+              : "demo-unsplash",
+          providerProductId: String(rec.externalId ?? rec.slug ?? ""),
+          sourceUrl: (rec.sourceUrl as string | null) ?? null,
+          licenceTerms: licence,
+          verificationStatus: rec.isDemo ? "demo_only" : "verified",
+        },
+        images: [
+          {
+            imageUrl: String(rec.imageUrl),
+            altText: String(rec.altText ?? rec.name ?? "Product image"),
+            isPrimary: true,
+            sourceUrl: (rec.sourceUrl as string | null) ?? null,
+            licenceInfo: licence,
+            attribution: "Unsplash",
+            verified: !rec.isDemo,
+          },
+        ],
+      };
+    }
+    return item;
+  });
+
   const supabaseAdmin = createClient(url, serviceRoleKey, {
     auth: { persistSession: false },
   });
 
-  const summary = await importCatalogueToSupabase(supabaseAdmin, raw);
+  const summary = await importCatalogueToSupabase(supabaseAdmin, normalized);
   console.log(JSON.stringify(summary, null, 2));
 }
 
