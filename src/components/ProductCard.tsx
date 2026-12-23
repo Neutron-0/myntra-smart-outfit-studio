@@ -11,9 +11,14 @@ import type { Product } from "@/lib/types";
 interface ProductCardProps {
   product: Product;
   onSelect: (product: Product) => void;
+  priority?: boolean;
 }
 
-export function ProductCard({ product, onSelect }: ProductCardProps) {
+export function ProductCard({
+  product,
+  onSelect,
+  priority = false,
+}: ProductCardProps) {
   const {
     fitProfile,
     setOutfitSlot,
@@ -79,7 +84,9 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
             <img
               src={product.imageUrl}
               alt={`${product.brand} ${product.name}`}
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              decoding="async"
               onError={() => setImgError(true)}
               className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
             />

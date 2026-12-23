@@ -97,8 +97,10 @@ function CatalogContent() {
 
   const brandSelectId = useId();
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [catalogueSource, setCatalogueSource] = useState<Product[]>(
+    DEV_PREVIEW_CATALOGUE
+  );
+  const [loading] = useState(false);
   const [backendError, setBackendError] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isMobileFilterOpen, setMobileFilterOpen] = useState(false);
@@ -146,65 +148,19 @@ function CatalogContent() {
     });
   }, [urlDepartment, urlCategory, urlOccasion, urlQuery]);
 
+  // Background-refresh live catalogue once on mount when backend mode is active (never blocks initial paint)
   useEffect(() => {
     if (devPreviewEnabled) {
       queueMicrotask(() => {
-        let items = [...DEV_PREVIEW_CATALOGUE];
-        if (department !== "All") {
-          items = items.filter((p) => p.department === department);
-        }
-        if (category !== "All") items = items.filter((p) => p.category === category);
-        if (occasion !== "All") items = items.filter((p) => p.occasion === occasion);
-        if (garmentFit !== "All") {
-          items = items.filter((p) => p.garmentFit === garmentFit);
-        }
-        if (brand !== "All") items = items.filter((p) => p.brand === brand);
-        if (size !== "All") {
-          items = items.filter((p) =>
-            getProductWithLiveStock(p).sizes.includes(size as Product["sizes"][number])
-          );
-        }
-        if (minPrice > 0) items = items.filter((p) => p.price >= minPrice);
-        if (maxPrice < 6000) items = items.filter((p) => p.price <= maxPrice);
-        if (search.trim()) {
-          const q = search.trim().toLowerCase();
-          items = items.filter(
-            (p) =>
-              p.name.toLowerCase().includes(q) ||
-              p.brand.toLowerCase().includes(q) ||
-              p.productType.toLowerCase().includes(q) ||
-              p.color.toLowerCase().includes(q) ||
-              p.fabric.toLowerCase().includes(q) ||
-              p.tags.some((t) => t.toLowerCase().includes(q))
-          );
-        }
-        if (sort === "price_asc") items.sort((a, b) => a.price - b.price);
-        if (sort === "price_desc") items.sort((a, b) => b.price - a.price);
-        if (sort === "name_asc") items.sort((a, b) => a.name.localeCompare(b.name));
-        setProducts(items);
+        setCatalogueSource(DEV_PREVIEW_CATALOGUE);
         setBackendError(null);
-        setLoading(false);
       });
       return;
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      setBackendError(null);
-      try {
-        const params = new URLSearchParams();
-        if (category !== "All") params.set("category", category);
-        if (occasion !== "All") params.set("occasion", occasion);
-        if (size !== "All") params.set("size", size);
-        if (minPrice > 0) params.set("minPrice", String(minPrice));
-        if (maxPrice < 6000) params.set("maxPrice", String(maxPrice));
-        if (search.trim()) params.set("q", search.trim());
-        if (sort) params.set("sort", sort);
-
-        const res = await fetch(`/api/products?${params.toString()}`, {
-          signal: controller.signal,
-        });
+    fetch("/api/products", { signal: controller.signal })
+      .then(async (res) => {
         const json = await res.json();
         if (!res.ok) {
           const errMsg =
@@ -212,38 +168,64 @@ function CatalogContent() {
               ? json.error
               : json?.error?.message;
           setBackendError(errMsg || "Catalogue service unavailable.");
-          setProducts([]);
           return;
         }
         const payload = json?.success ? json.data : json;
-        let items: Product[] = (payload?.products ?? []).map(
-          getProductWithLiveStock
-        );
-        if (department !== "All") {
-          items = items.filter((p) => p.department === department);
+        const remoteItems: Product[] = payload?.products ?? [];
+        if (remoteItems.length > 0) {
+          setCatalogueSource(remoteItems);
+          setBackendError(null);
         }
-        if (garmentFit !== "All") {
-          items = items.filter((p) => p.garmentFit === garmentFit);
-        }
-        if (brand !== "All") {
-          items = items.filter((p) => p.brand === brand);
-        }
-        if (sort === "name_asc") {
-          items.sort((a, b) => a.name.localeCompare(b.name));
-        }
-        setProducts(items);
-      } catch {
-        // ignore abort
-      } finally {
-        setLoading(false);
-      }
-    }, 150);
+      })
+      .catch(() => {
+        // Keep instant bundled catalogue if aborted or unreachable
+      });
 
     return () => {
-      clearTimeout(timer);
       controller.abort();
     };
+  }, [devPreviewEnabled]);
+
+  // Synchronous 0ms client-side filtering & sorting
+  const products = useMemo(() => {
+    const base = devPreviewEnabled ? DEV_PREVIEW_CATALOGUE : catalogueSource;
+    let items = base.map(getProductWithLiveStock);
+    if (department !== "All") {
+      items = items.filter((p) => p.department === department);
+    }
+    if (category !== "All") items = items.filter((p) => p.category === category);
+    if (occasion !== "All") items = items.filter((p) => p.occasion === occasion);
+    if (garmentFit !== "All") {
+      items = items.filter((p) => p.garmentFit === garmentFit);
+    }
+    if (brand !== "All") items = items.filter((p) => p.brand === brand);
+    if (size !== "All") {
+      items = items.filter((p) =>
+        p.sizes.includes(size as Product["sizes"][number])
+      );
+    }
+    if (minPrice > 0) items = items.filter((p) => p.price >= minPrice);
+    if (maxPrice < 6000) items = items.filter((p) => p.price <= maxPrice);
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      items = items.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.productType.toLowerCase().includes(q) ||
+          p.color.toLowerCase().includes(q) ||
+          p.fabric.toLowerCase().includes(q) ||
+          p.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    }
+    if (sort === "price_asc") items.sort((a, b) => a.price - b.price);
+    if (sort === "price_desc") items.sort((a, b) => b.price - a.price);
+    if (sort === "name_asc") items.sort((a, b) => a.name.localeCompare(b.name));
+    return items;
   }, [
+    devPreviewEnabled,
+    catalogueSource,
+    getProductWithLiveStock,
     department,
     category,
     occasion,
@@ -254,22 +236,20 @@ function CatalogContent() {
     maxPrice,
     search,
     sort,
-    devPreviewEnabled,
-    getProductWithLiveStock,
   ]);
 
   const availableBrands = useMemo(() => {
-    const source = devPreviewEnabled ? DEV_PREVIEW_CATALOGUE : products;
+    const source = devPreviewEnabled ? DEV_PREVIEW_CATALOGUE : catalogueSource;
     return ["All", ...Array.from(new Set(source.map((p) => p.brand))).sort()];
-  }, [devPreviewEnabled, products]);
+  }, [devPreviewEnabled, catalogueSource]);
 
   const recentlyViewedProducts = useMemo(() => {
-    const pool = devPreviewEnabled ? DEV_PREVIEW_CATALOGUE : products;
+    const pool = devPreviewEnabled ? DEV_PREVIEW_CATALOGUE : catalogueSource;
     const byId = new Map(pool.map((p) => [p.id, p]));
     return recentlyViewedIds
       .map((id) => byId.get(id))
       .filter((p): p is Product => Boolean(p));
-  }, [recentlyViewedIds, devPreviewEnabled, products]);
+  }, [recentlyViewedIds, devPreviewEnabled, catalogueSource]);
 
   const outfitCount = Object.values(outfitDraft).filter(Boolean).length;
   const outfitTotal = Object.values(outfitDraft).reduce(
@@ -769,10 +749,11 @@ function CatalogContent() {
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-              {products.map((product) => (
+              {products.map((product, idx) => (
                 <ProductCard
                   key={product.id}
                   product={product}
+                  priority={idx < 8}
                   onSelect={handleSelectProduct}
                 />
               ))}
