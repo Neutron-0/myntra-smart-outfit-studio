@@ -21,11 +21,11 @@ import { fadeUpVariants } from "@/lib/motion/presets";
 import type { InsightsSummary } from "@/lib/types";
 
 export default function InsightsPage() {
-  const { authConfigured, demoStoreSnapshot, resetDemoData } = useStore();
+  const { user, authConfigured, demoStoreSnapshot, resetDemoData } = useStore();
   const [remoteData, setRemoteData] = useState<InsightsSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const isLocalDemoMode = !authConfigured;
+  const isLocalDemoMode = !authConfigured || !user;
 
   const localInsights = useMemo(
     () => computeDemoInsights(demoStoreSnapshot, DEV_PREVIEW_CATALOGUE),
@@ -37,8 +37,9 @@ export default function InsightsPage() {
     try {
       const res = await fetch("/api/insights");
       if (res.ok) {
-        const json = (await res.json()) as InsightsSummary;
-        setRemoteData(json);
+        const json = await res.json();
+        const payload = (json?.success ? json.data : json) as InsightsSummary;
+        setRemoteData(payload);
       } else {
         setRemoteData(null);
       }
@@ -57,7 +58,10 @@ export default function InsightsPage() {
     let active = true;
     fetch("/api/insights")
       .then(async (res) => {
-        const json = res.ok ? ((await res.json()) as InsightsSummary) : null;
+        const raw = res.ok ? await res.json() : null;
+        const json = raw
+          ? ((raw?.success ? raw.data : raw) as InsightsSummary)
+          : null;
         if (active) {
           setRemoteData(json);
           setLoading(false);

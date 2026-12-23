@@ -112,7 +112,9 @@ export const ProductQuerySchema = z.object({
   minPrice: z.coerce.number().finite().min(0).max(1000000).optional(),
   maxPrice: z.coerce.number().finite().min(0).max(1000000).optional(),
   q: z.string().trim().max(120).optional(),
-  sort: z.enum(["default", "price_asc", "price_desc"]).optional(),
+  sort: z
+    .enum(["default", "recommended", "price_asc", "price_desc", "name_asc"])
+    .optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
   offset: z.coerce.number().int().min(0).max(10000).optional(),
 });

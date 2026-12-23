@@ -65,9 +65,12 @@ export function FitProfileModal() {
             saveProfile: true,
           }),
         });
-        data = res.ok
-          ? ((await res.json()) as SizeAdviceResult)
-          : calculateSizeRecommendation({ heightCm, weightKg, preferredFit });
+        if (res.ok) {
+          const raw = await res.json();
+          data = (raw?.success ? raw.data : raw) as SizeAdviceResult;
+        } else {
+          data = calculateSizeRecommendation({ heightCm, weightKg, preferredFit });
+        }
       } else {
         data = calculateSizeRecommendation({ heightCm, weightKg, preferredFit });
       }

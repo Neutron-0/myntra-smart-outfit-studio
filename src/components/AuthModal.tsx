@@ -54,7 +54,11 @@ export function AuthModal() {
       const data = await res.json();
 
       if (!res.ok) {
-        setErrorMsg(data.error || "Authentication failed.");
+        const errMsg =
+          typeof data?.error === "string"
+            ? data.error
+            : data?.error?.message;
+        setErrorMsg(errMsg || "Authentication failed.");
         return;
       }
 

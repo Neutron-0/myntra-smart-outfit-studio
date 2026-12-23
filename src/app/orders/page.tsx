@@ -66,9 +66,10 @@ export default function OrdersPage() {
     let active = true;
     fetch("/api/orders")
       .then(async (res) => {
-        const data = res.ok ? await res.json() : { orders: [] };
+        const raw = res.ok ? await res.json() : { orders: [] };
+        const payload = raw?.success ? raw.data : raw;
         if (active) {
-          setRemoteOrders(data.orders ?? []);
+          setRemoteOrders(payload?.orders ?? []);
           setLoading(false);
         }
       })
@@ -137,7 +138,11 @@ export default function OrdersPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        showToast(data.error || "Failed to record feedback");
+        const errMsg =
+          typeof data?.error === "string"
+            ? data.error
+            : data?.error?.message;
+        showToast(errMsg || "Failed to record feedback");
         return;
       }
       setRemoteOrders((prev) =>

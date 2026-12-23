@@ -209,13 +209,33 @@ function CatalogContent() {
         const res = await fetch(`/api/products?${params.toString()}`, {
           signal: controller.signal,
         });
-        const data = await res.json();
+        const json = await res.json();
         if (!res.ok) {
-          setBackendError(data.error || "Catalogue service unavailable.");
+          const errMsg =
+            typeof json?.error === "string"
+              ? json.error
+              : json?.error?.message;
+          setBackendError(errMsg || "Catalogue service unavailable.");
           setProducts([]);
           return;
         }
-        setProducts(data.products ?? []);
+        const payload = json?.success ? json.data : json;
+        let items: Product[] = (payload?.products ?? []).map(
+          getProductWithLiveStock
+        );
+        if (department !== "All") {
+          items = items.filter((p) => p.department === department);
+        }
+        if (garmentFit !== "All") {
+          items = items.filter((p) => p.garmentFit === garmentFit);
+        }
+        if (brand !== "All") {
+          items = items.filter((p) => p.brand === brand);
+        }
+        if (sort === "name_asc") {
+          items.sort((a, b) => a.name.localeCompare(b.name));
+        }
+        setProducts(items);
       } catch {
         // ignore abort
       } finally {
