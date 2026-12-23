@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductDetailModal } from "@/components/ProductDetailModal";
-import { MyntraRibbonBar } from "@/components/motion/FashionVectors";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -467,32 +466,35 @@ function CatalogContent() {
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 space-y-8">
-      {/* Editorial Fashion Campaign Masthead — Image-Led Myntra Composition */}
+      {/* Official Myntra-Style Editorial Split Campaign Banner */}
       <motion.section
         initial="hidden"
         animate="visible"
         variants={fadeUpVariants}
-        className="relative overflow-hidden bg-[#FAF7F5]"
+        className="border-b border-[#F0EFF2] bg-white"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-center">
           {/* Campaign Visuals Left */}
-          <div className="grid grid-cols-2 gap-3 p-4 sm:p-6 lg:col-span-7">
-            {[heroLookA, heroLookB].map((item) => (
+          <div className="grid grid-cols-2 gap-3 lg:col-span-8">
+            {[
+              DEV_PREVIEW_CATALOGUE.find((p) => p.id === "11111111-1111-4111-8111-111111111103") ?? heroLookA,
+              DEV_PREVIEW_CATALOGUE.find((p) => p.id === "11111111-1111-4111-8111-111111111116") ?? heroLookB,
+            ].map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectProduct(item)}
-                className="group relative overflow-hidden bg-white text-left transition hover:shadow-md"
+                className="group relative overflow-hidden bg-[#F5F5F6] text-left"
               >
-                <div className="aspect-[3/4] w-full overflow-hidden bg-[#F5F5F6]">
+                <div className="aspect-[4/3] w-full overflow-hidden bg-[#F5F5F6]">
                   <img
                     src={item.imageUrl}
                     alt={item.name}
                     className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="border-t border-[#F0EFF2] px-3 py-2.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#FF905A]">
+                <div className="border-t border-[#F0EFF2] bg-white px-3 py-2">
+                  <p className="truncate text-[11px] font-bold uppercase tracking-wider text-[#535766]">
                     {item.department} · {item.occasion}
                   </p>
                   <p className="truncate text-xs font-bold text-[#282C3F]">
@@ -503,63 +505,52 @@ function CatalogContent() {
             ))}
           </div>
 
-          {/* Campaign Copy & Primary Actions Right */}
-          <div className="space-y-4 px-5 pb-7 pt-2 sm:px-9 lg:col-span-5 lg:py-8">
-            <h1 className="text-3xl font-extrabold tracking-[-0.02em] text-[#282C3F] sm:text-4xl leading-[1.12]">
-              Build Complete Looks. Buy Your Exact Fit First Time.
+          {/* Right Editorial Panel (Myntra Banner Style) */}
+          <div className="space-y-4 px-5 py-6 sm:px-8 lg:col-span-4 lg:py-8">
+            <h1 className="text-2xl font-bold tracking-[0.02em] text-[#282C3F] sm:text-3xl leading-tight">
+              SEASON EDIT &amp; EXACT FIT
             </h1>
-            <p className="max-w-md text-sm text-[#535766] leading-relaxed">
-              Curated Men, Women &amp; Unisex wardrobes across Casual, Ethnic,
-              Party, and Office edits—paired with explainable outfit
-              compatibility and garment-measured size confidence.
+            <p className="text-sm text-[#535766] leading-relaxed">
+              Coordinate complete outfits across Casual, Ethnic, Party &amp;
+              Office edits with garment-measured size confidence.
             </p>
-
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <Button
-                size="lg"
-                nativeButton={false}
-                render={<Link href="/lookbook" />}
-                className="rounded-[2px] bg-[#FF3F6C] px-7 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
+            <div className="border-t border-[#EAEAEC] pt-4 flex flex-wrap items-center gap-4">
+              <Link
+                href="/lookbook"
+                className="inline-flex items-center gap-1.5 bg-[#FF3F6C] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#E62E5A]"
               >
-                <Layers className="h-4 w-4" />
-                Open Lookbook
-              </Button>
-
-              <Button
+                <Layers className="h-3.5 w-3.5" />
+                Explore Lookbook
+              </Link>
+              <button
                 type="button"
-                size="lg"
-                variant="outline"
                 onClick={() => setFitModalOpen(true)}
-                className="rounded-[2px] border-[#D4D5D9] bg-white px-5 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:border-[#282C3F] hover:bg-white"
+                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#282C3F] hover:text-[#FF3F6C]"
               >
-                <Ruler className="h-4 w-4 text-[#535766]" />
+                <Ruler className="h-3.5 w-3.5" />
                 {fitProfile
-                  ? `Fit Profile: ${fitProfile.recommendedSize} (${fitProfile.preferredFit})`
-                  : "Set Fit Profile"}
-              </Button>
-
-              <Button
+                  ? `Fit: ${fitProfile.recommendedSize}`
+                  : "+ Fit Advisor"}
+              </button>
+              <button
                 type="button"
-                size="lg"
-                variant="outline"
                 onClick={() => setStylistOpen(true)}
-                className="rounded-[2px] border-[#D4D5D9] bg-white px-5 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:border-[#282C3F] hover:bg-white"
+                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#535766] hover:text-[#FF3F6C]"
               >
-                <Sparkles className="h-4 w-4 text-[#FF3F6C]" />
-                Look Recommender
-              </Button>
+                <Sparkles className="h-3.5 w-3.5" />
+                Look Finder
+              </button>
             </div>
           </div>
         </div>
       </motion.section>
 
-      {/* Shop by Department — Image-Backed Myntra Category Tiles */}
+      {/* Shop by Category — Myntra Style */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-[0.16em] text-[#3E4152]">
+          <h2 className="text-base sm:text-[18px] font-bold uppercase tracking-[0.2em] text-[#3E4152]">
             Shop By Category
           </h2>
-          <MyntraRibbonBar className="hidden sm:block h-[2px] w-16" />
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
@@ -567,7 +558,7 @@ function CatalogContent() {
               label: "Men's Edit (12)",
               dept: "Men" as const,
               cat: "All" as const,
-              img: "https://images.unsplash.com/photo-1659464760621-dba37ec7be08?auto=format&fit=crop&w=480&q=80",
+              img: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=480&q=80",
             },
             {
               label: "Women's Edit (10)",
@@ -611,7 +602,7 @@ function CatalogContent() {
                     className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.04]"
                   />
                 </div>
-                <div className="flex items-center justify-between px-3.5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#282C3F]">
+                <div className="flex items-center justify-between px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#282C3F]">
                   <span>{tile.label}</span>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#535766]" />
                 </div>

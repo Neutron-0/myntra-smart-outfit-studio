@@ -5,8 +5,7 @@ import { motion } from "motion/react";
 import { MOTION_TRANSITIONS } from "@/lib/motion/presets";
 
 /**
- * Clean typographic brand lockup for Myntra Studio (independent hackathon prototype).
- * Uses typography + restrained Studio badge instead of redrawing the proprietary Myntra M.
+ * Official Myntra brand mark extracted from MyntraWebSprite_27_01_2021.png (52x36).
  */
 export function MyntraStudioLockup({
   compact = false,
@@ -17,30 +16,24 @@ export function MyntraStudioLockup({
 }) {
   return (
     <span className={`inline-flex items-center gap-2 select-none ${className}`}>
-      <span className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] bg-[#FF3F6C] text-[13px] font-extrabold tracking-tight text-white">
-        MS
-      </span>
-      {!compact && (
-        <span className="flex flex-col leading-none">
-          <span className="text-[17px] font-extrabold tracking-[-0.03em] text-[#282C3F]">
-            Myntra
-          </span>
-          <span className="mt-0.5 text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#FF3F6C]">
-            Studio
-          </span>
-        </span>
-      )}
+      <img
+        src="/myntra-logo.png"
+        alt="Myntra"
+        width={52}
+        height={36}
+        className={compact ? "h-7 w-auto object-contain" : "h-9 w-[52px] object-contain"}
+      />
     </span>
   );
 }
 
 /**
- * Restrained brand accent divider for editorial campaign headers and footer provenance.
+ * Subtle hairline divider matching Myntra editorial sections.
  */
-export function MyntraRibbonBar({ className = "h-[2px] w-20" }: { className?: string }) {
+export function MyntraRibbonBar({ className = "h-px w-16" }: { className?: string }) {
   return (
     <div
-      className={`rounded-full bg-[#FF3F6C] ${className}`}
+      className={`bg-[#EAEAEC] ${className}`}
       aria-hidden="true"
     />
   );

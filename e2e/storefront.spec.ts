@@ -12,7 +12,7 @@ test.describe("Myntra Studio E2E Storefront Journey", () => {
 
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /Build Complete Looks/i })
+      page.getByRole("heading", { name: /SEASON EDIT & EXACT FIT/i })
     ).toBeVisible();
     await expect(page.getByText(/Showing 24 items/i)).toBeVisible();
 
