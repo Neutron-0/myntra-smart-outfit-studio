@@ -759,16 +759,18 @@ export function CartDrawer() {
                   the Myntra app/site.
                 </p>
 
-                <Button
-                  type="submit"
-                  disabled={placing || !effectiveShippingQuote.serviceable}
-                  size="lg"
-                  className="w-full bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
-                >
-                  {placing
-                    ? "Reserving Stock..."
-                    : `Reserve & Continue to Myntra · ₹${total.toLocaleString("en-IN")}`}
-                </Button>
+                <div className="sticky bottom-0 -mx-1 border-t border-[#EAEAEC] bg-white pt-3 pb-4">
+                  <Button
+                    type="submit"
+                    disabled={placing || !effectiveShippingQuote.serviceable}
+                    size="lg"
+                    className="w-full bg-[#FF3F6C] text-xs font-extrabold uppercase tracking-wider text-white hover:bg-[#E62E5A]"
+                  >
+                    {placing
+                      ? "Reserving Stock..."
+                      : `Reserve & Continue to Myntra · ₹${total.toLocaleString("en-IN")}`}
+                  </Button>
+                </div>
               </form>
             </div>
           )}

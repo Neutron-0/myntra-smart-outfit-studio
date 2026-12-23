@@ -81,7 +81,7 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
               alt={`${product.brand} ${product.name}`}
               loading="lazy"
               onError={() => setImgError(true)}
-              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center text-xs text-[#686B78]">

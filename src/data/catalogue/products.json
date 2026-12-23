@@ -17,15 +17,59 @@
     "fabric": "100% Linen",
     "garmentFit": "Relaxed",
     "variants": [
-      { "id": "v-101-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 6, "chestCm": 98, "waistCm": null, "lengthCm": 70, "shoulderCm": 44, "sizeChartSource": "Demo Spec" },
-      { "id": "v-101-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 11, "chestCm": 104, "waistCm": null, "lengthCm": 72, "shoulderCm": 46, "sizeChartSource": "Demo Spec" },
-      { "id": "v-101-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 4, "chestCm": 110, "waistCm": null, "lengthCm": 74, "shoulderCm": 48, "sizeChartSource": "Demo Spec" },
-      { "id": "v-101-xl", "sizeCode": "XL", "availabilityStatus": "out_of_stock", "stockQty": 0, "chestCm": 116, "waistCm": null, "lengthCm": 76, "shoulderCm": 50, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-101-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 6,
+        "chestCm": 98,
+        "waistCm": null,
+        "lengthCm": 70,
+        "shoulderCm": 44,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-101-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 11,
+        "chestCm": 104,
+        "waistCm": null,
+        "lengthCm": 72,
+        "shoulderCm": 46,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-101-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 4,
+        "chestCm": 110,
+        "waistCm": null,
+        "lengthCm": 74,
+        "shoulderCm": 48,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-101-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "out_of_stock",
+        "stockQty": 0,
+        "chestCm": 116,
+        "waistCm": null,
+        "lengthCm": 76,
+        "shoulderCm": 50,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=720&q=80",
+    "imageUrl": "https://images.unsplash.com/photo-1659464760621-dba37ec7be08?auto=format&fit=crop&w=720&q=80",
     "altText": "Olive linen casual overshirt",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["linen", "casual", "shirt"],
+    "tags": [
+      "linen",
+      "casual",
+      "shirt"
+    ],
     "description": "Demonstration item: breathable pure-linen overshirt with relaxed shoulder drape.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -50,15 +94,59 @@
     "fabric": "Cotton Silk",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-102-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": 96, "waistCm": null, "lengthCm": 98, "shoulderCm": 43, "sizeChartSource": "Demo Spec" },
-      { "id": "v-102-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 9, "chestCm": 102, "waistCm": null, "lengthCm": 100, "shoulderCm": 45, "sizeChartSource": "Demo Spec" },
-      { "id": "v-102-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 7, "chestCm": 108, "waistCm": null, "lengthCm": 102, "shoulderCm": 47, "sizeChartSource": "Demo Spec" },
-      { "id": "v-102-xl", "sizeCode": "XL", "availabilityStatus": "unknown", "stockQty": null, "chestCm": 114, "waistCm": null, "lengthCm": 104, "shoulderCm": 49, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-102-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": 96,
+        "waistCm": null,
+        "lengthCm": 98,
+        "shoulderCm": 43,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-102-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 9,
+        "chestCm": 102,
+        "waistCm": null,
+        "lengthCm": 100,
+        "shoulderCm": 45,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-102-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 7,
+        "chestCm": 108,
+        "waistCm": null,
+        "lengthCm": 102,
+        "shoulderCm": 47,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-102-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "unknown",
+        "stockQty": null,
+        "chestCm": 114,
+        "waistCm": null,
+        "lengthCm": 104,
+        "shoulderCm": 49,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=720&q=80",
     "altText": "Ivory textured festive kurta",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["ethnic", "festive", "kurta"],
+    "tags": [
+      "ethnic",
+      "festive",
+      "kurta"
+    ],
     "description": "Demonstration item: tonal textured festive kurta with mandarin collar.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -83,15 +171,59 @@
     "fabric": "Viscose Satin",
     "garmentFit": "Slim",
     "variants": [
-      { "id": "v-103-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 3, "chestCm": 94, "waistCm": null, "lengthCm": 69, "shoulderCm": 42, "sizeChartSource": "Demo Spec" },
-      { "id": "v-103-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 8, "chestCm": 100, "waistCm": null, "lengthCm": 71, "shoulderCm": 44, "sizeChartSource": "Demo Spec" },
-      { "id": "v-103-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 6, "chestCm": 106, "waistCm": null, "lengthCm": 73, "shoulderCm": 46, "sizeChartSource": "Demo Spec" },
-      { "id": "v-103-xl", "sizeCode": "XL", "availabilityStatus": "in_stock", "stockQty": 2, "chestCm": 112, "waistCm": null, "lengthCm": 75, "shoulderCm": 48, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-103-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 3,
+        "chestCm": 94,
+        "waistCm": null,
+        "lengthCm": 69,
+        "shoulderCm": 42,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-103-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 8,
+        "chestCm": 100,
+        "waistCm": null,
+        "lengthCm": 71,
+        "shoulderCm": 44,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-103-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 6,
+        "chestCm": 106,
+        "waistCm": null,
+        "lengthCm": 73,
+        "shoulderCm": 46,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-103-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "in_stock",
+        "stockQty": 2,
+        "chestCm": 112,
+        "waistCm": null,
+        "lengthCm": 75,
+        "shoulderCm": 48,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=720&q=80",
     "altText": "Black satin party shirt",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["party", "satin", "slim"],
+    "tags": [
+      "party",
+      "satin",
+      "slim"
+    ],
     "description": "Demonstration item: fluid viscose satin shirt in a tailored slim cut.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -102,7 +234,7 @@
     "id": "11111111-1111-4111-8111-111111111104",
     "slug": "demo-men-powder-blue-oxford",
     "externalId": "DEMO-M-TOP-04",
-    "name": "Powder Blue Cotton Oxford",
+    "name": "Navy Striped Poplin Formal Shirt",
     "brand": "Demo Tailors",
     "department": "Men",
     "category": "Tops",
@@ -116,16 +248,60 @@
     "fabric": "Supima Cotton",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-104-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 10, "chestCm": 96, "waistCm": null, "lengthCm": 71, "shoulderCm": 43, "sizeChartSource": "Demo Spec" },
-      { "id": "v-104-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 14, "chestCm": 102, "waistCm": null, "lengthCm": 73, "shoulderCm": 45, "sizeChartSource": "Demo Spec" },
-      { "id": "v-104-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 9, "chestCm": 108, "waistCm": null, "lengthCm": 75, "shoulderCm": 47, "sizeChartSource": "Demo Spec" },
-      { "id": "v-104-xl", "sizeCode": "XL", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": 114, "waistCm": null, "lengthCm": 77, "shoulderCm": 49, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-104-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 10,
+        "chestCm": 96,
+        "waistCm": null,
+        "lengthCm": 71,
+        "shoulderCm": 43,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-104-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 14,
+        "chestCm": 102,
+        "waistCm": null,
+        "lengthCm": 73,
+        "shoulderCm": 45,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-104-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 9,
+        "chestCm": 108,
+        "waistCm": null,
+        "lengthCm": 75,
+        "shoulderCm": 47,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-104-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": 114,
+        "waistCm": null,
+        "lengthCm": 77,
+        "shoulderCm": 49,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&w=720&q=80",
     "altText": "Light blue formal oxford shirt",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["office", "formal", "oxford"],
-    "description": "Demonstration item: crisp Supima cotton oxford shirt for office wear.",
+    "tags": [
+      "office",
+      "formal",
+      "oxford"
+    ],
+    "description": "Demonstration item: crisp blue-and-white striped cotton poplin shirt with semi-cutaway collar.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
     "sourceUrl": null,
@@ -149,15 +325,59 @@
     "fabric": "Stretch Denim",
     "garmentFit": "Slim",
     "variants": [
-      { "id": "v-105-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 7, "chestCm": null, "waistCm": 76, "lengthCm": 101, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-105-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 12, "chestCm": null, "waistCm": 81, "lengthCm": 102, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-105-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 6, "chestCm": null, "waistCm": 86, "lengthCm": 103, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-105-xl", "sizeCode": "XL", "availabilityStatus": "in_stock", "stockQty": 3, "chestCm": null, "waistCm": 91, "lengthCm": 104, "shoulderCm": null, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-105-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 7,
+        "chestCm": null,
+        "waistCm": 76,
+        "lengthCm": 101,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-105-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 12,
+        "chestCm": null,
+        "waistCm": 81,
+        "lengthCm": 102,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-105-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 6,
+        "chestCm": null,
+        "waistCm": 86,
+        "lengthCm": 103,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-105-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "in_stock",
+        "stockQty": 3,
+        "chestCm": null,
+        "waistCm": 91,
+        "lengthCm": 104,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=720&q=80",
     "altText": "Deep indigo tapered denim jeans",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["denim", "jeans", "casual"],
+    "tags": [
+      "denim",
+      "jeans",
+      "casual"
+    ],
     "description": "Demonstration item: slim-tapered indigo denim with stretch comfort.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -168,7 +388,7 @@
     "id": "11111111-1111-4111-8111-111111111106",
     "slug": "demo-men-charcoal-pleated-trousers",
     "externalId": "DEMO-M-BOT-02",
-    "name": "Charcoal Pleated Formal Trousers",
+    "name": "Slate Plaid Tailored Trousers",
     "brand": "Demo Tailors",
     "department": "Men",
     "category": "Bottoms",
@@ -182,16 +402,60 @@
     "fabric": "Poly-Wool Blend",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-106-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 4, "chestCm": null, "waistCm": 76, "lengthCm": 102, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-106-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 10, "chestCm": null, "waistCm": 81, "lengthCm": 103, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-106-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 8, "chestCm": null, "waistCm": 86, "lengthCm": 104, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-106-xl", "sizeCode": "XL", "availabilityStatus": "out_of_stock", "stockQty": 0, "chestCm": null, "waistCm": 91, "lengthCm": 105, "shoulderCm": null, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-106-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 4,
+        "chestCm": null,
+        "waistCm": 76,
+        "lengthCm": 102,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-106-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 10,
+        "chestCm": null,
+        "waistCm": 81,
+        "lengthCm": 103,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-106-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 8,
+        "chestCm": null,
+        "waistCm": 86,
+        "lengthCm": 104,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-106-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "out_of_stock",
+        "stockQty": 0,
+        "chestCm": null,
+        "waistCm": 91,
+        "lengthCm": 105,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=720&q=80",
     "altText": "Charcoal pleated formal trousers",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["office", "trousers", "formal"],
-    "description": "Demonstration item: single-pleat tailored trousers with flex waistband.",
+    "tags": [
+      "office",
+      "trousers",
+      "formal"
+    ],
+    "description": "Demonstration item: tailored windowpane plaid suiting trousers with double front pleats.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
     "sourceUrl": null,
@@ -215,15 +479,59 @@
     "fabric": "Vegan Leather",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-107-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 6, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-107-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 9, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-107-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-107-xl", "sizeCode": "XL", "availabilityStatus": "in_stock", "stockQty": 3, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null }
+      {
+        "id": "v-107-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 6,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-107-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 9,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-107-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-107-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "in_stock",
+        "stockQty": 3,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=720&q=80",
     "altText": "Minimalist white sneakers",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["sneakers", "white", "casual"],
+    "tags": [
+      "sneakers",
+      "white",
+      "casual"
+    ],
     "description": "Demonstration item: clean low-top court sneakers with cushioned footbed.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -248,12 +556,26 @@
     "fabric": "Steel & Leather",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-108-fs", "sizeCode": "Free Size", "availabilityStatus": "in_stock", "stockQty": 8, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null }
+      {
+        "id": "v-108-fs",
+        "sizeCode": "Free Size",
+        "availabilityStatus": "in_stock",
+        "stockQty": 8,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=720&q=80",
     "altText": "Cognac leather strap chronograph watch",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["watch", "office", "leather"],
+    "tags": [
+      "watch",
+      "office",
+      "leather"
+    ],
     "description": "Demonstration item: 42mm sunray dial watch with cognac leather strap.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -278,15 +600,59 @@
     "fabric": "Sateen Cotton",
     "garmentFit": "Slim",
     "variants": [
-      { "id": "v-109-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 4, "chestCm": null, "waistCm": 76, "lengthCm": 101, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-109-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 8, "chestCm": null, "waistCm": 81, "lengthCm": 102, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-109-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 6, "chestCm": null, "waistCm": 86, "lengthCm": 103, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-109-xl", "sizeCode": "XL", "availabilityStatus": "in_stock", "stockQty": 2, "chestCm": null, "waistCm": 91, "lengthCm": 104, "shoulderCm": null, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-109-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 4,
+        "chestCm": null,
+        "waistCm": 76,
+        "lengthCm": 101,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-109-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 8,
+        "chestCm": null,
+        "waistCm": 81,
+        "lengthCm": 102,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-109-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 6,
+        "chestCm": null,
+        "waistCm": 86,
+        "lengthCm": 103,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-109-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "in_stock",
+        "stockQty": 2,
+        "chestCm": null,
+        "waistCm": 91,
+        "lengthCm": 104,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=720&q=80",
     "altText": "Black tailored party trousers",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["party", "black", "slim"],
+    "tags": [
+      "party",
+      "black",
+      "slim"
+    ],
     "description": "Demonstration item: sleek sateen-finish black trousers for evening wear.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -311,15 +677,59 @@
     "fabric": "Suede",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-110-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 3, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-110-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-110-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 4, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-110-xl", "sizeCode": "XL", "availabilityStatus": "in_stock", "stockQty": 2, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null }
+      {
+        "id": "v-110-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 3,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-110-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-110-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 4,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-110-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "in_stock",
+        "stockQty": 2,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=720&q=80",
     "altText": "Black suede chelsea boots",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["boots", "party", "suede"],
+    "tags": [
+      "boots",
+      "party",
+      "suede"
+    ],
     "description": "Demonstration item: sleek suede Chelsea boots with crepe outsole.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -344,15 +754,59 @@
     "fabric": "Combed Cotton",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-111-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 12, "chestCm": 96, "waistCm": null, "lengthCm": 68, "shoulderCm": 43, "sizeChartSource": "Demo Spec" },
-      { "id": "v-111-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 18, "chestCm": 102, "waistCm": null, "lengthCm": 70, "shoulderCm": 45, "sizeChartSource": "Demo Spec" },
-      { "id": "v-111-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 15, "chestCm": 108, "waistCm": null, "lengthCm": 72, "shoulderCm": 47, "sizeChartSource": "Demo Spec" },
-      { "id": "v-111-xl", "sizeCode": "XL", "availabilityStatus": "in_stock", "stockQty": 8, "chestCm": 114, "waistCm": null, "lengthCm": 74, "shoulderCm": 49, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-111-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 12,
+        "chestCm": 96,
+        "waistCm": null,
+        "lengthCm": 68,
+        "shoulderCm": 43,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-111-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 18,
+        "chestCm": 102,
+        "waistCm": null,
+        "lengthCm": 70,
+        "shoulderCm": 45,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-111-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 15,
+        "chestCm": 108,
+        "waistCm": null,
+        "lengthCm": 72,
+        "shoulderCm": 47,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-111-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "in_stock",
+        "stockQty": 8,
+        "chestCm": 114,
+        "waistCm": null,
+        "lengthCm": 74,
+        "shoulderCm": 49,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=720&q=80",
     "altText": "White heavyweight crewneck t-shirt",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["t-shirt", "basics", "casual"],
+    "tags": [
+      "t-shirt",
+      "basics",
+      "casual"
+    ],
     "description": "Demonstration item: 240gsm combed cotton crewneck tee.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -377,15 +831,59 @@
     "fabric": "Full-Grain Leather",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-112-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 4, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-112-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 7, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-112-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-112-xl", "sizeCode": "XL", "availabilityStatus": "unknown", "stockQty": null, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null }
+      {
+        "id": "v-112-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 4,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-112-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 7,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-112-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-112-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "unknown",
+        "stockQty": null,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=720&q=80",
     "altText": "Brown leather penny loafers",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["loafers", "office", "leather"],
+    "tags": [
+      "loafers",
+      "office",
+      "leather"
+    ],
     "description": "Demonstration item: hand-burnished leather penny loafers.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -396,29 +894,63 @@
     "id": "11111111-1111-4111-8111-111111111113",
     "slug": "demo-women-terracotta-wrap-top",
     "externalId": "DEMO-W-TOP-01",
-    "name": "Terracotta Linen Wrap Top",
+    "name": "Amber Cropped Lounge Top",
     "brand": "Demo Studio",
     "department": "Women",
     "category": "Tops",
-    "productType": "Top",
+    "productType": "Crop Top",
     "occasion": "Casual",
     "pricePaise": 139900,
     "mrpPaise": 219900,
     "currency": "INR",
-    "color": "Terracotta",
+    "color": "Amber",
     "colorHex": "#C2593F",
-    "fabric": "Linen Viscose",
-    "garmentFit": "Regular",
+    "fabric": "Cotton French Terry",
+    "garmentFit": "Relaxed",
     "variants": [
-      { "id": "v-113-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 8, "chestCm": 88, "waistCm": 72, "lengthCm": 54, "shoulderCm": 37, "sizeChartSource": "Demo Spec" },
-      { "id": "v-113-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 10, "chestCm": 94, "waistCm": 78, "lengthCm": 56, "shoulderCm": 39, "sizeChartSource": "Demo Spec" },
-      { "id": "v-113-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": 100, "waistCm": 84, "lengthCm": 58, "shoulderCm": 41, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-113-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 8,
+        "chestCm": 88,
+        "waistCm": 72,
+        "lengthCm": 54,
+        "shoulderCm": 37,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-113-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 10,
+        "chestCm": 94,
+        "waistCm": 78,
+        "lengthCm": 56,
+        "shoulderCm": 39,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-113-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": 100,
+        "waistCm": 84,
+        "lengthCm": 58,
+        "shoulderCm": 41,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=720&q=80",
     "altText": "Terracotta casual top",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["women", "top", "casual"],
-    "description": "Demonstration item: breathable linen-viscose wrap top.",
+    "tags": [
+      "women",
+      "top",
+      "casual"
+    ],
+    "description": "Demonstration item: warm amber cropped hoodie top styled for relaxed weekend layering.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
     "sourceUrl": null,
@@ -442,15 +974,59 @@
     "fabric": "Chanderi Silk",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-114-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": 88, "waistCm": null, "lengthCm": 106, "shoulderCm": 37, "sizeChartSource": "Demo Spec" },
-      { "id": "v-114-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 9, "chestCm": 94, "waistCm": null, "lengthCm": 108, "shoulderCm": 39, "sizeChartSource": "Demo Spec" },
-      { "id": "v-114-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 6, "chestCm": 100, "waistCm": null, "lengthCm": 110, "shoulderCm": 41, "sizeChartSource": "Demo Spec" },
-      { "id": "v-114-xl", "sizeCode": "XL", "availabilityStatus": "in_stock", "stockQty": 3, "chestCm": 106, "waistCm": null, "lengthCm": 112, "shoulderCm": 43, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-114-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": 88,
+        "waistCm": null,
+        "lengthCm": 106,
+        "shoulderCm": 37,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-114-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 9,
+        "chestCm": 94,
+        "waistCm": null,
+        "lengthCm": 108,
+        "shoulderCm": 39,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-114-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 6,
+        "chestCm": 100,
+        "waistCm": null,
+        "lengthCm": 110,
+        "shoulderCm": 41,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-114-xl",
+        "sizeCode": "XL",
+        "availabilityStatus": "in_stock",
+        "stockQty": 3,
+        "chestCm": 106,
+        "waistCm": null,
+        "lengthCm": 112,
+        "shoulderCm": 43,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=720&q=80",
     "altText": "Emerald green festive kurta",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["ethnic", "festive", "women"],
+    "tags": [
+      "ethnic",
+      "festive",
+      "women"
+    ],
     "description": "Demonstration item: Chanderi weave festive kurta with subtle zari border.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -475,14 +1051,48 @@
     "fabric": "Silk Satin",
     "garmentFit": "Slim",
     "variants": [
-      { "id": "v-115-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 6, "chestCm": 86, "waistCm": null, "lengthCm": 58, "shoulderCm": 36, "sizeChartSource": "Demo Spec" },
-      { "id": "v-115-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 8, "chestCm": 92, "waistCm": null, "lengthCm": 60, "shoulderCm": 38, "sizeChartSource": "Demo Spec" },
-      { "id": "v-115-l", "sizeCode": "L", "availabilityStatus": "out_of_stock", "stockQty": 0, "chestCm": 98, "waistCm": null, "lengthCm": 62, "shoulderCm": 40, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-115-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 6,
+        "chestCm": 86,
+        "waistCm": null,
+        "lengthCm": 58,
+        "shoulderCm": 36,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-115-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 8,
+        "chestCm": 92,
+        "waistCm": null,
+        "lengthCm": 60,
+        "shoulderCm": 38,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-115-l",
+        "sizeCode": "L",
+        "availabilityStatus": "out_of_stock",
+        "stockQty": 0,
+        "chestCm": 98,
+        "waistCm": null,
+        "lengthCm": 62,
+        "shoulderCm": 40,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=720&q=80",
     "altText": "Black satin party blouse",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["party", "satin", "women"],
+    "tags": [
+      "party",
+      "satin",
+      "women"
+    ],
     "description": "Demonstration item: cowl-neck satin evening blouse.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -507,14 +1117,48 @@
     "fabric": "Stretch Poplin",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-116-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 7, "chestCm": 88, "waistCm": null, "lengthCm": 64, "shoulderCm": 37, "sizeChartSource": "Demo Spec" },
-      { "id": "v-116-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 11, "chestCm": 94, "waistCm": null, "lengthCm": 66, "shoulderCm": 39, "sizeChartSource": "Demo Spec" },
-      { "id": "v-116-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 6, "chestCm": 100, "waistCm": null, "lengthCm": 68, "shoulderCm": 41, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-116-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 7,
+        "chestCm": 88,
+        "waistCm": null,
+        "lengthCm": 64,
+        "shoulderCm": 37,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-116-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 11,
+        "chestCm": 94,
+        "waistCm": null,
+        "lengthCm": 66,
+        "shoulderCm": 39,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-116-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 6,
+        "chestCm": 100,
+        "waistCm": null,
+        "lengthCm": 68,
+        "shoulderCm": 41,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=720&q=80",
     "altText": "Ivory poplin office shirt",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["office", "workwear", "women"],
+    "tags": [
+      "office",
+      "workwear",
+      "women"
+    ],
     "description": "Demonstration item: crisp stretch-poplin button-down shirt.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -539,14 +1183,48 @@
     "fabric": "Tencel Twill",
     "garmentFit": "Relaxed",
     "variants": [
-      { "id": "v-117-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 6, "chestCm": null, "waistCm": 68, "lengthCm": 102, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-117-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 9, "chestCm": null, "waistCm": 74, "lengthCm": 103, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-117-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": null, "waistCm": 80, "lengthCm": 104, "shoulderCm": null, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-117-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 6,
+        "chestCm": null,
+        "waistCm": 68,
+        "lengthCm": 102,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-117-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 9,
+        "chestCm": null,
+        "waistCm": 74,
+        "lengthCm": 103,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-117-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": null,
+        "waistCm": 80,
+        "lengthCm": 104,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=720&q=80",
     "altText": "Sand beige wide leg trousers",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["office", "wide-leg", "women"],
+    "tags": [
+      "office",
+      "wide-leg",
+      "women"
+    ],
     "description": "Demonstration item: fluid high-rise wide-leg trousers in Tencel twill.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -557,29 +1235,63 @@
     "id": "11111111-1111-4111-8111-111111111118",
     "slug": "demo-women-pleated-midi-skirt",
     "externalId": "DEMO-W-BOT-02",
-    "name": "Champagne Pleated Midi Skirt",
+    "name": "Noir Pleated Mini Skirt",
     "brand": "Demo Atelier",
     "department": "Women",
     "category": "Bottoms",
-    "productType": "Skirt",
+    "productType": "Mini Skirt",
     "occasion": "Party",
     "pricePaise": 199900,
     "mrpPaise": 319900,
     "currency": "INR",
-    "color": "Champagne",
+    "color": "Black",
     "colorHex": "#E7D7C1",
-    "fabric": "Georgette Satin",
+    "fabric": "Structured Twill",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-118-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": null, "waistCm": 68, "lengthCm": 82, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-118-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 7, "chestCm": null, "waistCm": 74, "lengthCm": 84, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-118-l", "sizeCode": "L", "availabilityStatus": "unknown", "stockQty": null, "chestCm": null, "waistCm": 80, "lengthCm": 86, "shoulderCm": null, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-118-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": null,
+        "waistCm": 68,
+        "lengthCm": 82,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-118-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 7,
+        "chestCm": null,
+        "waistCm": 74,
+        "lengthCm": 84,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-118-l",
+        "sizeCode": "L",
+        "availabilityStatus": "unknown",
+        "stockQty": null,
+        "chestCm": null,
+        "waistCm": 80,
+        "lengthCm": 86,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=720&q=80",
     "altText": "Champagne pleated midi skirt",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["skirt", "party", "women"],
-    "description": "Demonstration item: knife-pleated midi skirt with elasticated waist.",
+    "tags": [
+      "skirt",
+      "party",
+      "women"
+    ],
+    "description": "Demonstration item: flared black pleated skirt with clean high-rise waistband.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
     "sourceUrl": null,
@@ -603,14 +1315,48 @@
     "fabric": "100% Cotton Denim",
     "garmentFit": "Relaxed",
     "variants": [
-      { "id": "v-119-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 8, "chestCm": null, "waistCm": 68, "lengthCm": 98, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-119-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 11, "chestCm": null, "waistCm": 74, "lengthCm": 100, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-119-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": null, "waistCm": 80, "lengthCm": 102, "shoulderCm": null, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-119-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 8,
+        "chestCm": null,
+        "waistCm": 68,
+        "lengthCm": 98,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-119-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 11,
+        "chestCm": null,
+        "waistCm": 74,
+        "lengthCm": 100,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-119-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": null,
+        "waistCm": 80,
+        "lengthCm": 102,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=720&q=80",
     "altText": "Vintage blue high-rise jeans",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["jeans", "casual", "women"],
+    "tags": [
+      "jeans",
+      "casual",
+      "women"
+    ],
     "description": "Demonstration item: relaxed straight-leg vintage wash denim.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -635,14 +1381,48 @@
     "fabric": "Cotton Silk",
     "garmentFit": "Relaxed",
     "variants": [
-      { "id": "v-120-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 6, "chestCm": null, "waistCm": 70, "lengthCm": 98, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-120-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 9, "chestCm": null, "waistCm": 76, "lengthCm": 100, "shoulderCm": null, "sizeChartSource": "Demo Spec" },
-      { "id": "v-120-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 4, "chestCm": null, "waistCm": 82, "lengthCm": 102, "shoulderCm": null, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-120-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 6,
+        "chestCm": null,
+        "waistCm": 70,
+        "lengthCm": 98,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-120-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 9,
+        "chestCm": null,
+        "waistCm": 76,
+        "lengthCm": 100,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-120-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 4,
+        "chestCm": null,
+        "waistCm": 82,
+        "lengthCm": 102,
+        "shoulderCm": null,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=720&q=80",
     "altText": "Ivory ethnic palazzo trousers",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["ethnic", "palazzo", "women"],
+    "tags": [
+      "ethnic",
+      "palazzo",
+      "women"
+    ],
     "description": "Demonstration item: flared ethnic palazzo tailored for festive kurtas.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -653,7 +1433,7 @@
     "id": "11111111-1111-4111-8111-111111111121",
     "slug": "demo-women-nude-block-heels",
     "externalId": "DEMO-W-FTW-01",
-    "name": "Warm Nude Strappy Block Heels",
+    "name": "Black Strappy Block Heels",
     "brand": "Demo Footwear",
     "department": "Women",
     "category": "Footwear",
@@ -662,20 +1442,54 @@
     "pricePaise": 249900,
     "mrpPaise": 379900,
     "currency": "INR",
-    "color": "Warm Nude",
+    "color": "Black",
     "colorHex": "#D4A373",
-    "fabric": "Faux Suede",
+    "fabric": "Patent Vegan Leather",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-121-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-121-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 8, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null },
-      { "id": "v-121-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 4, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null }
+      {
+        "id": "v-121-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-121-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 8,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      },
+      {
+        "id": "v-121-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 4,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      }
     ],
-    "imageUrl": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=720&q=80",
+    "imageUrl": "https://images.unsplash.com/photo-1789110519471-74ac17dd1cf6?auto=format&fit=crop&w=720&q=80",
     "altText": "Warm nude strappy block heels",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["heels", "party", "women"],
-    "description": "Demonstration item: 2.5-inch cushioned block heels for evening and festive wear.",
+    "tags": [
+      "heels",
+      "party",
+      "women"
+    ],
+    "description": "Demonstration item: minimalist black patent strappy heels with cushioned footbed.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
     "sourceUrl": null,
@@ -699,12 +1513,26 @@
     "fabric": "Pebbled Faux Leather",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-122-fs", "sizeCode": "Free Size", "availabilityStatus": "in_stock", "stockQty": 10, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null }
+      {
+        "id": "v-122-fs",
+        "sizeCode": "Free Size",
+        "availabilityStatus": "in_stock",
+        "stockQty": 10,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=720&q=80",
     "altText": "Taupe structured leather tote bag",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["bag", "tote", "office"],
+    "tags": [
+      "bag",
+      "tote",
+      "office"
+    ],
     "description": "Demonstration item: laptop-compatible structured work tote.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -729,12 +1557,26 @@
     "fabric": "Acetate Frame",
     "garmentFit": "Regular",
     "variants": [
-      { "id": "v-123-fs", "sizeCode": "Free Size", "availabilityStatus": "in_stock", "stockQty": 14, "chestCm": null, "waistCm": null, "lengthCm": null, "shoulderCm": null, "sizeChartSource": null }
+      {
+        "id": "v-123-fs",
+        "sizeCode": "Free Size",
+        "availabilityStatus": "in_stock",
+        "stockQty": 14,
+        "chestCm": null,
+        "waistCm": null,
+        "lengthCm": null,
+        "shoulderCm": null,
+        "sizeChartSource": null
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=720&q=80",
     "altText": "Tortoiseshell polarized sunglasses",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["sunglasses", "casual", "travel"],
+    "tags": [
+      "sunglasses",
+      "casual",
+      "travel"
+    ],
     "description": "Demonstration item: UV400 polarized acetate sunglasses.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",
@@ -759,14 +1601,48 @@
     "fabric": "100% Cotton Twill",
     "garmentFit": "Relaxed",
     "variants": [
-      { "id": "v-124-s", "sizeCode": "S", "availabilityStatus": "in_stock", "stockQty": 4, "chestCm": 100, "waistCm": null, "lengthCm": 64, "shoulderCm": 45, "sizeChartSource": "Demo Spec" },
-      { "id": "v-124-m", "sizeCode": "M", "availabilityStatus": "in_stock", "stockQty": 7, "chestCm": 106, "waistCm": null, "lengthCm": 66, "shoulderCm": 47, "sizeChartSource": "Demo Spec" },
-      { "id": "v-124-l", "sizeCode": "L", "availabilityStatus": "in_stock", "stockQty": 5, "chestCm": 112, "waistCm": null, "lengthCm": 68, "shoulderCm": 49, "sizeChartSource": "Demo Spec" }
+      {
+        "id": "v-124-s",
+        "sizeCode": "S",
+        "availabilityStatus": "in_stock",
+        "stockQty": 4,
+        "chestCm": 100,
+        "waistCm": null,
+        "lengthCm": 64,
+        "shoulderCm": 45,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-124-m",
+        "sizeCode": "M",
+        "availabilityStatus": "in_stock",
+        "stockQty": 7,
+        "chestCm": 106,
+        "waistCm": null,
+        "lengthCm": 66,
+        "shoulderCm": 47,
+        "sizeChartSource": "Demo Spec"
+      },
+      {
+        "id": "v-124-l",
+        "sizeCode": "L",
+        "availabilityStatus": "in_stock",
+        "stockQty": 5,
+        "chestCm": 112,
+        "waistCm": null,
+        "lengthCm": 68,
+        "shoulderCm": 49,
+        "sizeChartSource": "Demo Spec"
+      }
     ],
     "imageUrl": "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=720&q=80",
     "altText": "Charcoal trucker jacket",
     "licenceInfo": "Unsplash License (Demo Fixture)",
-    "tags": ["jacket", "layering", "casual"],
+    "tags": [
+      "jacket",
+      "layering",
+      "casual"
+    ],
     "description": "Demonstration item: structured layering jacket for smart-casual looks.",
     "isDemo": true,
     "sourceProvider": "demo-unsplash",

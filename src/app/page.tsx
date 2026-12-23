@@ -11,19 +11,14 @@ import {
   Filter,
   Layers,
   Ruler,
-  Search,
   SlidersHorizontal,
   Sparkles,
   X,
 } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductDetailModal } from "@/components/ProductDetailModal";
-import {
-  AtelierThreadVector,
-  MyntraRibbonBar,
-} from "@/components/motion/FashionVectors";
+import { MyntraRibbonBar } from "@/components/motion/FashionVectors";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -101,7 +96,6 @@ function CatalogContent() {
     getProductWithLiveStock,
   } = useStore();
 
-  const searchInputId = useId();
   const brandSelectId = useId();
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -473,33 +467,54 @@ function CatalogContent() {
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 space-y-8">
-      {/* Editorial Fashion Campaign Masthead */}
+      {/* Editorial Fashion Campaign Masthead — Image-Led Myntra Composition */}
       <motion.section
         initial="hidden"
         animate="visible"
         variants={fadeUpVariants}
-        className="relative overflow-hidden border border-[#E9E9ED] bg-[#FAF7F5] px-5 py-6 sm:px-9 sm:py-8"
+        className="relative overflow-hidden bg-[#FAF7F5]"
       >
-        <AtelierThreadVector className="absolute -right-10 -top-6 h-72 w-[560px] opacity-80" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-center">
+          {/* Campaign Visuals Left */}
+          <div className="grid grid-cols-2 gap-3 p-4 sm:p-6 lg:col-span-7">
+            {[heroLookA, heroLookB].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectProduct(item)}
+                className="group relative overflow-hidden bg-white text-left transition hover:shadow-md"
+              >
+                <div className="aspect-[3/4] w-full overflow-hidden bg-[#F5F5F6]">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="border-t border-[#F0EFF2] px-3 py-2.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#FF905A]">
+                    {item.department} · {item.occasion}
+                  </p>
+                  <p className="truncate text-xs font-bold text-[#282C3F]">
+                    {item.name}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
 
-        <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="space-y-4 lg:col-span-7">
-            <div className="flex items-center gap-3">
-              <MyntraRibbonBar className="h-[3px] w-14" />
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#3E4152]">
-                Myntra Studio Edition
-              </p>
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#282C3F] sm:text-4xl lg:text-[42px] leading-[1.1]">
+          {/* Campaign Copy & Primary Actions Right */}
+          <div className="space-y-4 px-5 pb-7 pt-2 sm:px-9 lg:col-span-5 lg:py-8">
+            <h1 className="text-3xl font-extrabold tracking-[-0.02em] text-[#282C3F] sm:text-4xl leading-[1.12]">
               Build Complete Looks. Buy Your Exact Fit First Time.
             </h1>
-            <p className="max-w-xl text-sm text-[#535766] leading-relaxed">
+            <p className="max-w-md text-sm text-[#535766] leading-relaxed">
               Curated Men, Women &amp; Unisex wardrobes across Casual, Ethnic,
-              Party, and Office occasions—paired with explainable compatibility
-              and garment-measured size confidence.
+              Party, and Office edits—paired with explainable outfit
+              compatibility and garment-measured size confidence.
             </p>
 
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="flex flex-wrap gap-2.5 pt-1">
               <Button
                 size="lg"
                 nativeButton={false}
@@ -530,56 +545,48 @@ function CatalogContent() {
                 onClick={() => setStylistOpen(true)}
                 className="rounded-[2px] border-[#D4D5D9] bg-white px-5 text-xs font-extrabold uppercase tracking-wider text-[#282C3F] hover:border-[#282C3F] hover:bg-white"
               >
-                <Sparkles className="h-4 w-4 text-[#F26A10]" />
+                <Sparkles className="h-4 w-4 text-[#FF3F6C]" />
                 Look Recommender
               </Button>
             </div>
           </div>
-
-          {/* Editorial Lookbook Preview Pair */}
-          <div className="hidden lg:grid lg:col-span-5 grid-cols-2 gap-4">
-            {[heroLookA, heroLookB].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectProduct(item)}
-                className="group relative overflow-hidden bg-white text-left shadow-xs transition hover:shadow-md"
-              >
-                <div className="aspect-[3/4] w-full overflow-hidden bg-[#F5F5F6]">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.name}
-                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                  />
-                </div>
-                <div className="px-3 py-2.5">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#F26A10]">
-                    {item.department} · {item.occasion}
-                  </p>
-                  <p className="truncate text-xs font-bold text-[#282C3F]">
-                    {item.name}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
         </div>
       </motion.section>
 
-      {/* Shop by Department — Myntra Multi-Color Category Strip */}
+      {/* Shop by Department — Image-Backed Myntra Category Tiles */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-[0.16em] text-[#3E4152]">
-            Shop By Department
+            Shop By Category
           </h2>
-          <MyntraRibbonBar className="hidden sm:block h-[3px] w-20" />
+          <MyntraRibbonBar className="hidden sm:block h-[2px] w-16" />
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { label: "Men's Edit (12)", dept: "Men" as const, cat: "All" as const, accent: "#EE5F73" },
-            { label: "Women's Edit (10)", dept: "Women" as const, cat: "All" as const, accent: "#FB56C1" },
-            { label: "Footwear (4)", dept: "All" as const, cat: "Footwear" as const, accent: "#F26A10" },
-            { label: "Accessories (3)", dept: "All" as const, cat: "Accessories" as const, accent: "#FD9F28" },
+            {
+              label: "Men's Edit (12)",
+              dept: "Men" as const,
+              cat: "All" as const,
+              img: "https://images.unsplash.com/photo-1659464760621-dba37ec7be08?auto=format&fit=crop&w=480&q=80",
+            },
+            {
+              label: "Women's Edit (10)",
+              dept: "Women" as const,
+              cat: "All" as const,
+              img: "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=480&q=80",
+            },
+            {
+              label: "Footwear (4)",
+              dept: "All" as const,
+              cat: "Footwear" as const,
+              img: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=480&q=80",
+            },
+            {
+              label: "Accessories (3)",
+              dept: "All" as const,
+              cat: "Accessories" as const,
+              img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=480&q=80",
+            },
           ].map((tile) => {
             const active = department === tile.dept && category === tile.cat;
             return (
@@ -590,15 +597,24 @@ function CatalogContent() {
                   setDepartment(tile.dept);
                   setCategory(tile.cat);
                 }}
-                style={{ borderTopColor: tile.accent }}
-                className={`flex items-center justify-between border border-t-[3px] px-4 py-3.5 text-left text-xs font-extrabold uppercase tracking-wider transition ${
+                className={`group overflow-hidden border text-left transition ${
                   active
-                    ? "border-[#282C3F] bg-[#FFF0F4] text-[#282C3F]"
-                    : "border-[#E9E9ED] bg-white text-[#282C3F] hover:shadow-xs"
+                    ? "border-[#FF3F6C] bg-[#FFF0F4]"
+                    : "border-[#E9E9ED] bg-white hover:shadow-sm"
                 }`}
               >
-                <span>{tile.label}</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#535766]" />
+                <div className="aspect-[16/9] w-full overflow-hidden bg-[#F5F5F6]">
+                  <img
+                    src={tile.img}
+                    alt={tile.label}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="flex items-center justify-between px-3.5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#282C3F]">
+                  <span>{tile.label}</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#535766]" />
+                </div>
               </button>
             );
           })}
@@ -606,7 +622,7 @@ function CatalogContent() {
       </section>
 
       {/* Honest Catalogue Provenance Note */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F5F5F6] pb-3 text-[11px] text-[#686B78]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAEAEC] pb-3 text-[11px] text-[#686B78]">
         <span>
           <strong className="text-[#282C3F]">
             Demonstration Catalogue (Independently Sourced):
@@ -616,33 +632,20 @@ function CatalogContent() {
         </span>
       </div>
 
-      {/* Search + Mobile Filter Trigger + Occasion Chips */}
+      {/* Catalogue Header: Breadcrumb, Mobile Filter Trigger & Occasion Chips (No Duplicate Search Bar) */}
       <section className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-1 max-w-xl gap-2">
-          <div className="relative flex-1">
-            <Label htmlFor={searchInputId} className="sr-only">
-              Search products
-            </Label>
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#686B78]"
-              aria-hidden="true"
-            />
-            <Input
-              id={searchInputId}
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search kurtas, blazers, skirts, heels, sneakers..."
-              className="h-9 bg-[#F5F5F6] pl-9 pr-8 text-sm focus:bg-white"
-            />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="text-xs text-[#686B78]">
+            <span>Home</span>
+            <span className="mx-1.5">/</span>
+            <span className="font-bold text-[#282C3F]">Studio Catalogue</span>
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#686B78] hover:text-[#282C3F]"
+                className="ml-2 inline-flex items-center gap-1 rounded-xs bg-[#F5F5F6] px-2 py-0.5 text-[11px] font-bold text-[#282C3F] hover:bg-[#EAEAEC]"
               >
-                <X className="h-4 w-4" />
+                &ldquo;{search}&rdquo; <X className="h-3 w-3" />
               </button>
             )}
           </div>
@@ -755,13 +758,13 @@ function CatalogContent() {
               </Button>
             </div>
           ) : loading ? (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <Skeleton key={n} className="aspect-[3/4] rounded-xl" />
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                <Skeleton key={n} className="aspect-[3/4] rounded-none" />
               ))}
             </div>
           ) : products.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#D4D5D9] p-12 text-center space-y-3">
+            <div className="rounded-xl border border-dashed border-[#D4D5D9] p-12 text-center space-y-3">
               <p className="text-sm font-bold text-[#282C3F]">
                 No items match the current filters
               </p>
@@ -774,7 +777,7 @@ function CatalogContent() {
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
               {products.map((product) => (
                 <ProductCard
                   key={product.id}
